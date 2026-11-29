@@ -8476,11 +8476,14 @@ function renderTicker(){
   const tk=$("#ticker"); if(tk&&!tk._b){ tk._b=1; bindNewsPress(tk); }
   try{ o3NewsSync(); }catch(e){}
 }
-function o3NewsSync(force){ const box=$("#o3news"), t=$("#o3tickTxt"), src=$("#tickTxt"); if(!box||!t) return;
-  if(force||!src||!src.innerHTML){ try{ const news=newsList(); G._news=news; t.innerHTML=news.map((n,i)=>`<span data-i="${i}"><em style="color:${NEWS_COLOR[n[0]]||"#93B4FF"}">[${n[0]}]</em> ${esc(n[1])}</span>`).join(""); const len=news.reduce((a,n)=>a+n[1].length+12,0); t.style.animationDuration=Math.max(90,Math.round(len*0.2))+"s"; }catch(e){} }
-  else if(t.innerHTML!==src.innerHTML){ t.innerHTML=src.innerHTML; t.style.animationDuration=src.style.animationDuration; }
-  box.style.display=t.textContent.trim()?"":"none";
+function o3NewsSync(force){ const box=$("#o3news"), t=$("#o3tickTxt"); if(!box||!t) return;
+  let news=G&&G._news; if(force||!news||!news.length){ try{ news=newsList(); G._news=news; }catch(e){ news=[]; } }
+  const sig=news.length+"|"+(news[0]?news[0][1]:""); if(sig!==O3.nwSig){ O3.nwSig=sig; O3.nwI=0; o3NewsShow(); }
+  box.style.display=news.length?"":"none";
+  if(!O3.nwT){ O3.nwT=setInterval(()=>{ if(!$("#o3news")){ clearInterval(O3.nwT); O3.nwT=0; return; } if(document.hidden) return; O3.nwI=(O3.nwI||0)+1; o3NewsShow(); },5000); }
   if(!box._b){ box._b=1; bindNewsPress(box); } }
+function o3NewsShow(){ const t=$("#o3tickTxt"), news=(G&&G._news)||[]; if(!t||!news.length) return; const i=(O3.nwI||0)%news.length, n=news[i];
+  t.innerHTML=`<span data-i="${i}"><em style="color:${NEWS_COLOR[n[0]]||"#93B4FF"}">[${n[0]}]</em> ${esc(n[1])}</span>`; t.classList.remove("nw"); void t.offsetWidth; t.classList.add("nw"); }
 /* long press: 0.45s on the news bar. On a headline -> that story in detail, elsewhere -> full list. Short tap on NEWS label -> list */
 function bindNewsPress(tk){
   let tm=null, fired=false, sx=0, sy=0;
@@ -9927,6 +9930,63 @@ function mpValid(side,mode){ const ps=(side.players||[]); if(ps.length!==5||ps.s
   if(mode==="draft") return ps.every((id,i)=>{ const o=mpP(id).ovr; return o>=MP_TIERS[i].lo&&o<=MP_TIERS[i].hi; }); return true; }
 
 /* ---------------- network ---------------- */
+/* ---- relay over ntfy.sh (works through any NAT/mobile network; used when WebRTC can't connect) ---- */
+const MP_RELAY=(typeof window!=="undefined"&&window.MP_RELAY_URL)||"https://ntfy.sh/";
+function mpTopic(s){ return "vctm2mp"+String(s).toLowerCase().replace(/[^a-z0-9]/g,""); }
+async function mpZip(str){ if(str.length<2500||typeof CompressionStream==="undefined") return str; const st=new Blob([str]).stream().pipeThrough(new CompressionStream("deflate-raw")); return "Z"+xfB64(new Uint8Array(await new Response(st).arrayBuffer())); }
+async function mpUnzip(t){ if(!t||t[0]!=="Z") return t; const st=new Blob([xfUnB64(t.slice(1))]).stream().pipeThrough(new DecompressionStream("deflate-raw")); return await new Response(st).text(); }
+function mpRelay(topic,onData,since){ if(window.MP_NO_RELAY||typeof EventSource==="undefined"||typeof fetch==="undefined") return null;
+  const R={closed:false,q:Promise.resolve(),ok:false,fail:0}; let es=null;
+  const open=()=>{ if(R.closed) return; try{ es=new EventSource(MP_RELAY+mpTopic(topic)+"/sse"+(since?"?since="+since:"")); }catch(e){ return; }
+    es.onopen=()=>{ R.ok=true; R.fail=0; MPD.relay="ok"; };
+    es.onmessage=async e=>{ let d; try{ d=JSON.parse(e.data); }catch(x){ return; } if(d.event&&d.event!=="message") return; let txt=d.message||"";
+      if(d.attachment&&d.attachment.url){ try{ txt=await (await fetch(d.attachment.url)).text(); }catch(x){ return; } }
+      let o; try{ o=JSON.parse(await mpUnzip(txt)); }catch(x){ return; } if(o&&typeof o==="object"){ o._ts=d.time?d.time*1000:Date.now(); onData(o); } };
+    es.onerror=()=>{ R.fail++; if(!R.ok) MPD.relay="err"; if(es&&es.readyState===2&&!R.closed){ setTimeout(open,2000); } }; };
+  open();
+  R.send=o=>{ if(R.closed) return; const str=JSON.stringify(o); R.q=R.q.then(async()=>{ if(R.closed) return; const body=await mpZip(str);
+      for(let k=0;k<4;k++){ try{ const r=await fetch(MP_RELAY+mpTopic(topic),{method:"POST",body}); if(r.ok){ MPD.rpost=0; return; } MPD.rpost=r.status; await new Promise(z=>setTimeout(z,r.status===429?3000:900)); }catch(e){ await new Promise(z=>setTimeout(z,900)); } } }).catch(()=>{}); };
+  R.close=()=>{ R.closed=true; try{ es&&es.close(); }catch(e){} };
+  return R; }
+/* ---- MQTT over WebSocket (public brokers, real-time). Several brokers at once: a peer is reachable as long as both sides reach one of them ---- */
+const MQ_URLS=(typeof window!=="undefined"&&window.MP_MQTT_URLS)||["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
+const MQ={c:{},subs:{},st:{}};
+function mqEnc(s){ return new TextEncoder().encode(s); }
+function mqStr(s){ const b=mqEnc(s); const o=new Uint8Array(b.length+2); o[0]=b.length>>8; o[1]=b.length&255; o.set(b,2); return o; }
+function mqPkt(h,parts){ let n=0; parts.forEach(p=>n+=p.length); const len=[]; let x=n; do{ let d=x%128; x=Math.floor(x/128); if(x>0) d|=128; len.push(d); }while(x>0);
+  const o=new Uint8Array(1+len.length+n); o[0]=h; o.set(len,1); let k=1+len.length; parts.forEach(p=>{ o.set(p,k); k+=p.length; }); return o; }
+function mqConn(url){ let C=MQ.c[url]; if(C&&!C.dead) return C; C=MQ.c[url]={url,ws:null,ok:false,dead:false,buf:new Uint8Array(0),pid:1,q:[],tries:(C&&C.tries)||0};
+  let ws; try{ ws=new WebSocket(url,["mqtt"]); }catch(e){ C.dead=true; MQ.st[url]="err"; return C; } C.ws=ws; ws.binaryType="arraybuffer"; MQ.st[url]="connecting";
+  const cid="vctm2"+Math.random().toString(36).slice(2,12);
+  ws.onopen=()=>{ ws.send(mqPkt(0x10,[mqStr("MQTT"),new Uint8Array([4,2,0,30]),mqStr(cid)])); };
+  ws.onmessage=e=>{ const d=new Uint8Array(e.data); const nb=new Uint8Array(C.buf.length+d.length); nb.set(C.buf); nb.set(d,C.buf.length); C.buf=nb;
+    while(C.buf.length>=2){ let mul=1,len=0,i=1,b; do{ if(i>=C.buf.length) return; b=C.buf[i++]; len+=(b&127)*mul; mul*=128; }while(b&128);
+      if(C.buf.length<i+len) return; const t=C.buf[0]>>4, body=C.buf.subarray(i,i+len); C.buf=C.buf.slice(i+len);
+      if(t===2){ if(body[1]===0){ C.ok=true; C.tries=0; MQ.st[url]="ok"; Object.keys(MQ.subs).forEach(tp=>mqSubSend(C,tp)); const q=C.q; C.q=[]; q.forEach(p=>ws.send(p)); } else { MQ.st[url]="refused"; try{ ws.close(); }catch(x){} } }
+      else if(t===3){ const tl=(body[0]<<8)|body[1]; const tp=new TextDecoder().decode(body.subarray(2,2+tl)); const msg=new TextDecoder().decode(body.subarray(2+tl));
+        (MQ.subs[tp]||[]).slice().forEach(f=>{ try{ f(msg); }catch(x){ console.warn(x); } }); } } };
+  ws.onclose=()=>{ C.dead=true; C.ok=false; clearInterval(C.ka); if(MQ.st[url]!=="refused") MQ.st[url]="closed";
+    if(Object.keys(MQ.subs).length){ C.tries++; setTimeout(()=>{ if(Object.keys(MQ.subs).length&&MQ.c[url]===C) mqConn(url); },Math.min(15000,1500*C.tries)); } };
+  ws.onerror=()=>{ MQ.st[url]="err"; };
+  C.ka=setInterval(()=>{ if(C.ok) try{ ws.send(new Uint8Array([0xC0,0])); }catch(e){} },20000);
+  return C; }
+function mqSubSend(C,tp){ if(!C.ok) return; const id=C.pid=(C.pid%65000)+1; try{ C.ws.send(mqPkt(0x82,[new Uint8Array([id>>8,id&255]),mqStr(tp),new Uint8Array([0])])); }catch(e){} }
+function mqUnsubSend(C,tp){ if(!C.ok) return; const id=C.pid=(C.pid%65000)+1; try{ C.ws.send(mqPkt(0xA2,[new Uint8Array([id>>8,id&255]),mqStr(tp)])); }catch(e){} }
+function mqSub(tp,f){ if(typeof WebSocket==="undefined"||window.MP_NO_MQTT) return ()=>{}; const first=!MQ.subs[tp]; (MQ.subs[tp]=MQ.subs[tp]||[]).push(f);
+  MQ_URLS.forEach(u=>{ const C=mqConn(u); if(first&&C.ok) mqSubSend(C,tp); });
+  return ()=>{ const a=MQ.subs[tp]; if(!a) return; const i=a.indexOf(f); if(i>=0) a.splice(i,1); if(!a.length){ delete MQ.subs[tp]; MQ_URLS.forEach(u=>{ const C=MQ.c[u]; if(C&&C.ok) mqUnsubSend(C,tp); }); } }; }
+function mqPub(tp,s){ if(typeof WebSocket==="undefined"||window.MP_NO_MQTT) return 0; const p=mqPkt(0x30,[mqStr(tp),mqEnc(s)]); let n=0;
+  MQ_URLS.forEach(u=>{ const C=mqConn(u); if(C.ok){ try{ C.ws.send(p); n++; }catch(e){} } else if(!C.dead&&C.q.length<50) C.q.push(p); }); return n; }
+function mqOkCount(){ return MQ_URLS.filter(u=>MQ.st[u]==="ok").length; }
+/* a channel with the same shape as mpRelay: {send, close} ; deduped by message id because every broker delivers its own copy */
+function mpMqtt(topic,onData){ if(typeof WebSocket==="undefined"||window.MP_NO_MQTT) return null; const tp="vctm2/mp/"+String(topic).toLowerCase().replace(/[^a-z0-9]/g,""); const seen=new Set(), order=[];
+  const R={closed:false}; R.un=mqSub(tp,msg=>{ if(R.closed) return; let o; try{ o=JSON.parse(msg); }catch(e){ return; } if(!o||typeof o!=="object") return; const k=o._m; if(k){ if(seen.has(k)) return; seen.add(k); order.push(k); if(order.length>400) seen.delete(order.shift()); } o._ts=Date.now(); onData(o); });
+  R.send=o=>{ if(R.closed) return; const c=Object.assign({},o); if(!c._m) c._m=Math.random().toString(36).slice(2,11); mqPub(tp,JSON.stringify(c)); };
+  R.close=()=>{ R.closed=true; try{ R.un(); }catch(e){} }; return R; }
+
+const MPD={relay:"",rpost:0,rtc:""};
+function mpDiagTxt(){ const q=mqOkCount(), n=MQ_URLS.length; const rl=MPD.relay==="ok"?(MPD.rpost?"429":"OK"):MPD.relay==="err"?"X":"..."; return `${mpL("실시간 서버","Live servers","リアルタイム","实时服务器")} ${q}/${n} | ${mpL("중계","Relay","中継","中继")} ${rl}${MPD.rpost&&MPD.rpost!==429?" ("+MPD.rpost+")":""} | P2P ${MPD.rtc==="ok"?"OK":MPD.rtc==="err"?"X":"..."}`; }
+setInterval(()=>{ const e=typeof document!=="undefined"&&document.getElementById("mpDiag"); if(e) e.textContent=mpDiagTxt(); },1000);
 function mpNet(role,code,onMsg,onState,opts){ opts=opts||{};
   const N={role,code,via:null,closed:false,send:null,cleanup:[],lastSeen:Date.now(),id:Math.random().toString(36).slice(2,10)};
   const hello=()=>Object.assign({t:"hello",from:N.id,pid:MP_PID},opts.hello||{});
@@ -9938,19 +9998,25 @@ function mpNet(role,code,onMsg,onState,opts){ opts=opts||{};
       N.via=via; N.send=reply; N.peer=m.from; if(via==="rtc") N.rtcCh=N._lastCh; onState("open",via); }
     if(N.via!==via) { if(role==="host"&&m.t==="hello") reply({t:"full",from:N.id,pid:MP_PID}); return; }
     N.lastSeen=Date.now(); if(m.t==="ping") return; onMsg(m); };
-  N.out=m=>{ if(!N.send||N.closed) return; m.from=N.id; m.pid=MP_PID; if(N.peer) m.to=N.peer; try{ N.send(m); }catch(e){ console.warn(e); } };
+  N.out=m=>{ if(!N.send||N.closed) return; N.lastOut=Date.now(); m.from=N.id; m.pid=MP_PID; if(N.peer) m.to=N.peer; try{ N.send(m); }catch(e){ console.warn(e); } };
   N.hello=hello;
   /* BroadcastChannel */
-  try{ const bc=new BroadcastChannel("vctmp-"+code); bc.onmessage=e=>deliver(e.data,"bc",m=>bc.postMessage(m)); N.cleanup.push(()=>bc.close());
+  if(!window.MP_NO_BC) try{ const bc=new BroadcastChannel("vctmp-"+code); bc.onmessage=e=>deliver(e.data,"bc",m=>bc.postMessage(m)); N.cleanup.push(()=>bc.close());
     if(role==="guest"){ const hi=()=>{ if(!N.via) bc.postMessage(hello()); }; hi(); const h=setInterval(hi,700); N.cleanup.push(()=>clearInterval(h)); } }catch(e){}
   /* WebRTC via PeerJS signalling */
-  try{ mpRTC(N,role,code,deliver,onState); }catch(e){ console.warn(e); }
+  if(!window.MP_NO_RTC) try{ mpRTC(N,role,code,deliver,onState); }catch(e){ console.warn(e); }
+  /* relay */
+  try{ const R=mpRelay("r"+code,m=>deliver(m,"relay",o=>R.send(o))); if(R){ N.relay=R; N.cleanup.push(()=>R.close());
+      if(role==="guest"){ const hi=()=>{ if(!N.via) R.send(hello()); }; const t0=setTimeout(hi,1500); const h=setInterval(hi,4000); N.cleanup.push(()=>{ clearTimeout(t0); clearInterval(h); }); } } }catch(e){ console.warn(e); }
+  /* MQTT brokers */
+  try{ const Q=mpMqtt("r"+code,m=>deliver(m,"mqtt",o=>Q.send(o))); if(Q){ N.mq=Q; N.cleanup.push(()=>Q.close());
+      if(role==="guest"){ const hi=()=>{ if(!N.via) Q.send(hello()); }; const t0=setTimeout(hi,300); const h=setInterval(hi,1500); N.cleanup.push(()=>{ clearTimeout(t0); clearInterval(h); }); } } }catch(e){ console.warn(e); }
   /* artifact room */
   try{ if(window.claude&&typeof window.claude.use==="function"){ window.claude.use("room").then(async room=>{ if(!room||N.closed) return; let r; try{ r=await room.join("vctmp-"+code.toLowerCase()); }catch(e){ return; } if(N.closed){ r.leave().catch(()=>{}); return; }
       N.cleanup.push(()=>{ r.leave().catch(()=>{}); });
       r.on("mp",msg=>{ if(!msg||msg.sameTab) return; deliver(msg.data,"room",m=>{ r.emit("mp",m).catch(()=>{}); }); },()=>{});
       if(role==="guest"){ const hi=()=>{ if(!N.via) r.emit("mp",hello()).catch(()=>{}); }; hi(); const h=setInterval(hi,1500); N.cleanup.push(()=>clearInterval(h)); } }).catch(()=>{}); } }catch(e){}
-  N.hb=setInterval(()=>{ if(!N.via) return; N.out({t:"ping"}); if(N.via!=="rtc"&&Date.now()-N.lastSeen>15000) onState("lost"); },3000);
+  N.hb=setInterval(()=>{ if(!N.via) return; const rl=N.via==="relay"; if(!rl||Date.now()-(N.lastOut||0)>12000) N.out({t:"ping"}); if(N.via!=="rtc"&&Date.now()-N.lastSeen>(rl?45000:15000)) onState("lost"); },3000);
   N.close=()=>{ if(N.closed) return; if(N.via&&opts.byeOnClose&&!(MP&&MP.net===N)) N.out({t:"bye"}); N.closed=true; clearInterval(N.hb); N.cleanup.forEach(f=>{ try{ f(); }catch(e){} }); };
   return N;
 }
@@ -9969,7 +10035,7 @@ function mpRTC(N,role,code,deliver,onState){
     pc.ondatachannel=e=>bindDC(e.channel); return pc; };
   ws.onmessage=async e=>{ let m; try{ m=JSON.parse(e.data); }catch(x){ return; }
     try{
-    if(m.type==="OPEN"){ N.sigOK=true; onState("sig");
+    if(m.type==="OPEN"){ N.sigOK=true; MPD.rtc="ok"; onState("sig");
       if(role==="guest"){ gpc=mkPC(hostId); bindDC(gpc.createDataChannel("mp",{ordered:true})); const off=await gpc.createOffer(); await gpc.setLocalDescription(off); sig({type:"OFFER",dst:hostId,payload:{sdp:off,type:"data",connectionId:cid,label:"mp",reliable:true,serialization:"json"}}); } return; }
     if(m.type==="ID-TAKEN"){ onState("taken"); return; }
     if(m.type==="ERROR"){ onState("sigerr"); return; }
@@ -9979,7 +10045,7 @@ function mpRTC(N,role,code,deliver,onState){
     if(m.type==="EXPIRE"&&role==="guest"){ onState("nohost"); }
     }catch(x){}
   };
-  ws.onerror=()=>onState("sigerr");
+  ws.onerror=()=>{ MPD.rtc="err"; onState("sigerr"); };
 }
 /* ---------------- screens ---------------- */
 function mpOpen(){ closeM&&closeM(); mpStyle(); const ms=$("#modeScreen"); if(ms) ms.style.display="none";
@@ -10135,7 +10201,7 @@ function mpTeamHTML(k,name,col){ const t=mpTeam(k); return `<div class="mpteam">
 function mpRender(){ const el=$("#mpScreen"); if(!el||!MP) return; const ph=MP.phase;
   const head=`<div class="mph"><div class="mpt">${mpL("멀티플레이 1대1","MULTIPLAYER 1V1","マルチプレイ 1対1","多人对战 1对1")}</div><div style="display:flex;gap:6px"><button class="mpbtn g" id="mpSnd" onclick="mpSndToggle()">${SFX.on?mpL("소리 켜짐","Sound on","サウンド オン","声音 开"):mpL("소리 꺼짐","Sound off","サウンド オフ","声音 关")}</button><button class="mpbtn g" onclick="mpExit()">${mpL("나가기","Leave","退出","退出")}</button></div></div>`;
   if(ph==="lobby") el.innerHTML=`<div class="mpw">${head}${mpLobbyHTML()}</div>`;
-  else if(ph==="wait") el.innerHTML=`<div class="mpw">${head}${mpWaitHTML()}</div>`;
+  else if(ph==="wait") el.innerHTML=`<div class="mpw">${head}${mpWaitHTML()}<p id="mpDiag" class="mute" style="font-size:11px;text-align:center;margin-top:10px">${mpDiagTxt()}</p></div>`;
   else if(ph==="build") el.innerHTML=`<div class="mpw">${head}${mpBuildHTML()}</div>`;
   else if(ph==="veto") el.innerHTML=`<div class="mpw">${head}${mpVetoHTML()}</div>`;
   else if(ph==="coin") el.innerHTML=`<div class="mpw">${head}${mpCoinHTML()}</div>`;
@@ -10147,7 +10213,7 @@ function mpBuildDeadline(force){ if(!MP||MP.role==="ai"||MP.aiOpp) return; if(MP
   MP.bdlT=setInterval(()=>{ if(!MP||!MP.bdl){ clearInterval(MP&&MP.bdlT); return; } const left=Math.max(0,Math.ceil((MP.bdl-Date.now())/1000)), e=$("#mpBT"); if(e){ e.textContent=left+mpL("초","s","秒","秒"); e.style.color=left<=10?"#ff4655":""; }
     if(left<=0&&MP.phase==="build"){ mpVoid(false); } },250); }
 function mpBDStop(){ if(!MP) return; clearInterval(MP.bdlT); MP.bdl=null; }
-function mpVoid(fromOp){ if(!MP) return; mpSfx("error"); mpBDStop(); if(!fromOp&&MP.net) try{ MP.net.out({t:"void"}); }catch(e){} const wasRandom=MP.code&&/^RND(MM|DR)/.test(MP.code);
+function mpVoid(fromOp){ if(!MP) return; mpSfx("error"); mpBDStop(); if(!fromOp&&MP.net) try{ MP.net.out({t:"void"}); }catch(e){} const wasRandom=MP.code&&/^RND/.test(MP.code);
   if(MP.net){ MP.net.close(); MP.net=null; } mpLeave(); MP.op=null; MP.me.ready=false; MP.code=null; MP.phase="lobby";
   MP.notice=mpL("제한 시간(40초) 안에 두 사람 모두 선수 구성을 마치지 못해 게임이 무효 처리되었습니다.","The game was voided: both players did not finish their rosters within 40 seconds.","制限時間(40秒)内に両者がロスターを完成できなかったため、試合は無効になりました。","两人未在限定时间(40秒)内完成阵容，比赛已作废。")+(wasRandom?" "+mpL("다시 랜덤 매치를 눌러 새 상대를 찾을 수 있습니다.","Press random match again to find a new opponent.","もう一度ランダムマッチを押すと新しい相手を探します。","再次点击随机匹配即可寻找新对手。"):"");
   mpRender(); }
@@ -10166,38 +10232,48 @@ function mpLobbyHTML(){ const m=MP.me; const note=MP.notice; MP.notice=null;
       <div class="mpacts"><button class="mpbtn" onclick="mpJoin()">${mpL("참가","Join","参加","加入")}</button><button class="mpbtn y" onclick="mpRandom()">${mpL("랜덤 상대와 경기하기","Play a random opponent","ランダムな相手と対戦","与随机对手对战")}</button><button class="mpbtn g" onclick="mpVsAI()">${mpL("AI 상대로 연습","Practice vs AI","AIと練習","与AI练习")}</button></div></div></div>`; }
 function mpSetTeam(k){ MP.me.team=k; try{ localStorage.setItem("vctmp_team",k); }catch(e){} MP.me.players=[]; mpRender(); if(MP.net) mpSendLineup(); }
 function mpSetBo(v){ if(MP.role==="guest") return; MP.cfg.bo=+v; mpRender(); if(MP.net) MP.net.out({t:"cfg",cfg:MP.cfg}); }
-function mpSetMode(v){ if(MP.role==="guest") return; if(MP.code&&/^RND(MM|DR)/.test(MP.code)&&MP.phase!=="lobby") return toast(mpL("랜덤 매치는 같은 선수 구성 방식끼리 연결되어 바꿀 수 없습니다.","Random matches pair the same roster rule, so it can not be changed.","ランダムマッチは同じ選手構成方式同士でマッチするため変更できません。","随机匹配只匹配相同阵容规则的玩家，因此无法更改。")); if(MP.cfg.mode!==v){ MP.cfg.mode=v; MP.me.players=[]; MP.me.ready=false; } mpRender(); if(MP.net){ MP.net.out({t:"cfg",cfg:MP.cfg}); mpSendLineup(); } if(MP.role==="ai") mpAIReady(); }
+function mpSetMode(v){ if(MP.role==="guest") return; if(MP.code&&/^RND/.test(MP.code)&&MP.phase!=="lobby") return toast(mpL("랜덤 매치는 같은 선수 구성 방식끼리 연결되어 바꿀 수 없습니다.","Random matches pair the same roster rule, so it can not be changed.","ランダムマッチは同じ選手構成方式同士でマッチするため変更できません。","随机匹配只匹配相同阵容规则的玩家，因此无法更改。")); if(MP.cfg.mode!==v){ MP.cfg.mode=v; MP.me.players=[]; MP.me.ready=false; } mpRender(); if(MP.net){ MP.net.out({t:"cfg",cfg:MP.cfg}); mpSendLineup(); } if(MP.role==="ai") mpAIReady(); }
 function mpCreate(){ mpLeave(); MP.role="host"; MP.code=mpCode(); MP.op=null; MP.me.ready=false; MP.phase="wait"; MP.status=mpL("상대를 기다리는 중","Waiting for opponent","相手を待っています","正在等待对手"); mpStartNet(); mpRender(); }
 function mpJoin(){ const c=(($("#mpJoinCode")||{}).value||"").toUpperCase(); if(!/^[A-Z0-9]{6}$/.test(c)) return toast(mpL("코드는 영문/숫자 6자리입니다.","The code is 6 letters/digits.","コードは英字/数字6桁です。","代码为6位字母/数字。"));
   mpLeave(); MP.role="guest"; MP.code=c; MP.op=null; MP.me.ready=false; MP.phase="wait"; MP.status=mpL("방에 연결하는 중","Connecting","ルームに接続中","正在连接房间"); mpStartNet(); mpRender();
   MP.joinT=setTimeout(()=>{ if(MP&&MP.phase==="wait"&&MP.role==="guest"&&!(MP.net&&MP.net.via)){ MP.status=mpL("방을 찾지 못했습니다. 코드를 확인하거나 방장이 접속해 있는지 확인하세요.","Room not found. Check the code and that the host is online.","ルームが見つかりません。コードと、ホストが接続中かを確認してください。","找不到房间。请检查代码以及房主是否在线。"); mpRender(); } },15000); }
 function mpNetState(s,via){ if(!MP) return;
-  if(s==="open"){ MP.via=via; if(MP.role==="guest") MP.net.out({t:"hello",name:MP.me.name,team:MP.me.team}); MP.status=mpL("연결됨","Connected","接続済み","已连接")+" ("+({rtc:"WebRTC",room:"Claude room",bc:mpL("같은 브라우저","same browser","同じブラウザ","同一浏览器")}[via]||via)+")"; if(MP.mm){ mpMMStop(true); if(MP.net&&MP.net.closeSig&&via==="rtc") MP.net.closeSig(); } mpRender(); }
+  if(s==="open"){ MP.via=via; if(MP.role==="guest") MP.net.out({t:"hello",name:MP.me.name,team:MP.me.team}); MP.status=mpL("연결됨","Connected","接続済み","已连接")+" ("+({rtc:"WebRTC",relay:mpL("중계 서버","relay","中継サーバー","中继服务器"),mqtt:mpL("실시간 서버","live server","リアルタイムサーバー","实时服务器"),room:"Claude room",bc:mpL("같은 브라우저","same browser","同じブラウザ","同一浏览器")}[via]||via)+")"; if(MP.mm){ mpMMStop(true); if(MP.net&&MP.net.closeSig&&via==="rtc") MP.net.closeSig(); } mpRender(); }
   else if(s==="taken"&&MP.role==="host"&&!MP.net.via&&!MP.mm){ MP.code=mpCode(); MP.net.close(); mpStartNet(); mpRender(); }
   else if(s==="lost"){ toast(mpL("상대와 연결이 끊겼습니다.","Opponent disconnected.","相手との接続が切れました。","与对手的连接已断开。")); MP.status=mpL("연결 끊김","Disconnected","接続切れ","连接断开"); mpOpLeft(); } }
 function mpStartNet(){ MP.net=mpNet(MP.role,MP.code,mpOnMsg,mpNetState); }
 /* ---- random matchmaking: waiting players hold one of a few fixed room codes; seekers try those codes first ---- */
-const MP_PID=Math.random().toString(36).slice(2,12), MM_SLOTS=5;
-function mpMMCode(i){ return (MP&&MP.cfg.mode==="draft"?"RNDDR":"RNDMM")+i; }
+const MP_PID=Math.random().toString(36).slice(2,12);
+/* lobby bus: same browser (BroadcastChannel) + relay. Waiting players announce their room every few seconds; seekers join the newest one */
+function mpBus(name,onData,since){ const B={cl:[]}; 
+  if(!window.MP_NO_BC) try{ const bc=new BroadcastChannel("vctmpbus-"+name); bc.onmessage=e=>{ const o=e.data; if(o&&typeof o==="object"){ o._ts=Date.now(); onData(o); } }; B.bc=bc; B.cl.push(()=>bc.close()); }catch(e){}
+  const R=mpRelay("lobby"+name,onData,since); if(R){ B.R=R; B.cl.push(()=>R.close()); }
+  const Q=mpMqtt("lobby"+name,onData); if(Q){ B.Q=Q; B.cl.push(()=>Q.close()); }
+  B.send=o=>{ try{ B.bc&&B.bc.postMessage(o); }catch(e){} try{ B.R&&B.R.send(o); }catch(e){} try{ B.Q&&B.Q.send(o); }catch(e){} };
+  B.close=()=>B.cl.forEach(f=>{ try{ f(); }catch(e){} }); return B; }
 function mpRandom(){ mpLeave(); MP.role="host"; MP.op=null; MP.me.ready=false; MP.phase="wait"; MP.code=null;
-  const mm=MP.mm={t0:Date.now(),slot:-1,probes:[],tick:null,probeT:null};
+  const mode=MP.cfg.mode==="draft"?"draft":"pick", mm=MP.mm={t0:Date.now(),seen:{},bad:{},timers:[],busy:false};
   MP.status=mpL("랜덤 상대를 찾는 중","Finding a random opponent","ランダムな相手を探しています","正在寻找随机对手"); mpRender();
   mm.tick=setInterval(()=>{ const e=$("#mpMMt"); if(e&&MP&&MP.mm===mm) e.textContent=Math.floor((Date.now()-mm.t0)/1000)+mpL("초","s","秒","秒"); },1000);
-  mpMMProbe([0,1,2,3,4],5000,()=>{ if(MP&&MP.mm===mm) mpMMHost(0); }); }
-function mpMMProbe(slots,ms,onFail){ const mm=MP.mm; if(!mm) return; let done=false; const nets=[];
-  slots.forEach(i=>{ const code=mpMMCode(i); const N=mpNet("guest",code,m=>{ if(!MP||MP.mm!==mm||done) { if(MP&&MP.net===N) mpOnMsg(m); return; } if(m.t==="welcome"){ done=true; mpMMAdopt(N,code,m,nets); } },(st)=>{ if(MP&&MP.net===N&&st!=="open") mpNetState(st); if(st==="full") N.close(); },{hello:{mmHost:mm.slot>=0},byeOnClose:true}); nets.push(N); mm.probes.push(N); });
-  const t=setTimeout(()=>{ nets.forEach(n=>{ if(!(MP&&MP.net===n)) n.close(); }); mm.probes=mm.probes.filter(n=>!nets.includes(n)); if(!done&&onFail) onFail(); },ms); mm.timers=(mm.timers||[]).concat([t]); }
-function mpMMAdopt(N,code,m,nets){ const mm=MP.mm; nets.forEach(n=>{ if(n!==N) n.close(); }); if(MP.net&&MP.net!==N){ MP.net.close(); }
-  MP.net=N; MP.role="guest"; MP.code=code; mpNetState("open",N.via); mpOnMsg(m); }
-function mpMMHost(i){ const mm=MP.mm; if(!mm) return; if(i>=MM_SLOTS){ mm.slot=-1; mm.timers=(mm.timers||[]).concat([setTimeout(()=>{ if(MP&&MP.mm===mm) mpMMProbe([0,1,2,3,4],5000,()=>mpMMHost(0)); },3000)]); return; }
-  mm.slot=i; MP.role="host"; MP.code=mpMMCode(i); if(MP.net) MP.net.close();
-  const N=MP.net=mpNet("host",MP.code,mpOnMsg,(st,via)=>{ if(!MP||MP.net!==N) return; if(st==="taken"&&!N.via){ N.close(); mpMMHost(i+1); return; } mpNetState(st,via); },
-    {accept:h=>!(h.mmHost&&String(h.pid)>MP_PID)});
-  MP.status=mpL("랜덤 상대를 기다리는 중","Waiting for a random opponent","ランダムな相手を待っています","正在等待随机对手"); mpRender();
-  /* a waiting player also checks the other waiting slots, so two waiting players find each other */
-  clearInterval(mm.probeT); mm.probeT=setInterval(()=>{ if(!MP||MP.mm!==mm||(MP.net&&MP.net.via)) return; const sl=[]; for(let k=0;k<MM_SLOTS;k++) if(k!==i||!N.sigOK) sl.push(k); mpMMProbe(sl,4500,null); },6000+Math.floor(Math.random()*2500)); }
-function mpMMStop(keepNet){ const mm=MP&&MP.mm; if(!mm) return; clearInterval(mm.tick); clearInterval(mm.probeT); (mm.timers||[]).forEach(clearTimeout); (mm.probes||[]).forEach(n=>{ if(!(keepNet&&MP.net===n)) n.close(); }); MP.mm=null; }
-function mpOpLeft(){ if(!MP) return; if(MP.code&&/^RND(MM|DR)/.test(MP.code)&&(MP.phase==="build"||MP.phase==="wait"||MP.phase==="veto")){ if(MP.net){ MP.net.close(); MP.net=null; } MP.op=null; toast(mpL("상대가 나가서 다시 찾습니다.","Opponent left. Searching again.","相手が退出したので再検索します。","对手已离开，重新寻找中。")); mpRandom(); return; } mpGLStop(); if(MP.timer) clearTimeout(MP.timer); if(MP.phase==="match"&&MP.match){ MP.phase="done"; MP.forfeit=MP.role==="guest"?"h":"g"; MP.net&&MP.net.close(); MP.net=null; } else if(MP.phase!=="done"){ MP.phase="wait"; MP.op=null; } mpRender(); }
+  mm.bus=mpBus(mode,o=>{ if(!MP||MP.mm!==mm||!o||o.pid===MP_PID) return; if(o.t==="mmseek"){ if(mm.hosting&&mm.annF) mm.annF(); return; } if(o.t!=="mmwait"||!o.room) return; mm.seen[o.room]={pid:String(o.pid),at:Date.now(),ts:o._ts};
+    /* two players waiting at once: the one with the larger id gives up its room and joins the other */
+    if(mm.hosting&&!(MP.net&&MP.net.via)&&String(o.pid)<MP_PID&&!mm.bad[o.room]) mpMMJoin(o.room); },"25s");
+  const seek=()=>{ if(MP&&MP.mm===mm&&!mm.hosting) mm.bus.send({t:"mmseek",pid:MP_PID}); }; mm.timers.push(setTimeout(seek,500),setTimeout(seek,1600));
+  mm.timers.push(setTimeout(()=>{ if(MP&&MP.mm===mm) mpMMPick(); },2800)); }
+function mpMMPick(){ const mm=MP.mm; if(!mm||mm.busy) return; const now=Date.now();
+  const cand=Object.entries(mm.seen).filter(([r,v])=>!mm.bad[r]&&now-v.at<20000).sort((a,b)=>b[1].at-a[1].at);
+  if(cand.length) mpMMJoin(cand[0][0]); else mpMMHost(); }
+function mpMMJoin(room){ const mm=MP.mm; if(!mm) return; mm.busy=true; mm.hosting=false; clearInterval(mm.ann);
+  if(MP.net){ MP.net.close(); MP.net=null; } MP.role="guest"; MP.code=room;
+  const N=MP.net=mpNet("guest",room,mpOnMsg,(st,via)=>{ if(!MP||MP.net!==N) return; if(st==="full"){ mm.bad[room]=1; N.close(); MP.net=null; mm.busy=false; mpMMPick(); return; } mpNetState(st,via); });
+  mm.timers.push(setTimeout(()=>{ if(MP&&MP.mm===mm&&MP.net===N&&!N.via){ mm.bad[room]=1; N.close(); MP.net=null; mm.busy=false; mpMMPick(); } },12000)); }
+function mpMMHost(){ const mm=MP.mm; if(!mm) return; mm.busy=false; mm.hosting=true; MP.role="host"; MP.code="RND"+(MP.cfg.mode==="draft"?"D":"P")+mpCode().slice(0,5);
+  if(MP.net) MP.net.close(); MP.net=mpNet("host",MP.code,mpOnMsg,mpNetState);
+  const ann=()=>{ if(MP&&MP.mm===mm&&mm.hosting&&!(MP.net&&MP.net.via)) mm.bus.send({t:"mmwait",pid:MP_PID,room:MP.code,bo:MP.cfg.bo}); };
+  mm.annF=ann; ann(); clearInterval(mm.ann); mm.ann=setInterval(ann,6000);
+  MP.status=mpL("랜덤 상대를 기다리는 중","Waiting for a random opponent","ランダムな相手を待っています","正在等待随机对手"); mpRender(); }
+function mpMMStop(keepNet){ const mm=MP&&MP.mm; if(!mm) return; clearInterval(mm.tick); clearInterval(mm.ann); (mm.timers||[]).forEach(clearTimeout); try{ mm.bus&&mm.bus.close(); }catch(e){} if(!keepNet&&MP.net&&!MP.net.via){ MP.net.close(); MP.net=null; } MP.mm=null; }
+function mpOpLeft(){ if(!MP) return; if(MP.code&&/^RND/.test(MP.code)&&(MP.phase==="build"||MP.phase==="wait"||MP.phase==="veto")){ if(MP.net){ MP.net.close(); MP.net=null; } MP.op=null; toast(mpL("상대가 나가서 다시 찾습니다.","Opponent left. Searching again.","相手が退出したので再検索します。","对手已离开，重新寻找中。")); mpRandom(); return; } mpGLStop(); if(MP.timer) clearTimeout(MP.timer); if(MP.phase==="match"&&MP.match){ MP.phase="done"; MP.forfeit=MP.role==="guest"?"h":"g"; MP.net&&MP.net.close(); MP.net=null; } else if(MP.phase!=="done"){ MP.phase="wait"; MP.op=null; } mpRender(); }
 function mpWaitHTML(){ const host=MP.role==="host", mm=!!MP.mm;
   const cfgT=`Bo${MP.cfg.bo} | ${MP.cfg.mode==="pick"?mpL("지정 선수","Pick any 5","選手を指定","自选选手"):mpL("판타스틱 드래프트","Fantasy draft","ファンタスティックドラフト","梦幻选秀")}`;
   if(mm) return `<div class="mpcard mpwait"><div class="mpspin"></div><div style="font:700 22px Anton,sans-serif;letter-spacing:1px;margin-top:14px">${mpL("랜덤 매치","RANDOM MATCH","ランダムマッチ","随机匹配")}</div>
@@ -10244,7 +10320,7 @@ function mpBuildHTML(){ const me=MP.me, op=MP.op||{}, draft=MP.cfg.mode==="draft
     :[0,1,2,3,4].map(i=>{ const id=me.players[i], p=id&&mpP(id); return `<div class="mpslot ${p?"f":""}" onclick="${p?"":"mpTab('pl')"}">${p?pl(p,i):`<span class="mute">${i+1}. ${mpL("빈 자리","Empty","空き","空位")}</span>`}</div>`; }).join("");
   const co=mpCo(me.coach), valid=mpValid(me,MP.cfg.mode)&&!!co, n=me.players.filter(Boolean).length, tab=MPF.mtab||"team";
   const opt=(arr,cur)=>arr.map(o=>`<option value="${o[0]}"${cur===o[0]?" selected":""}>${o[1]}</option>`).join("");
-  return `<div class="mpcard mptop">${mpTeamHTML(me.team,me.name,MP_COL[MP.role==="guest"?"g":"h"])}<div class="mpcfg"><div class="mute" style="font-size:12px">${MP.code&&!/^RND(MM|DR)/.test(MP.code)?mpL("코드","Code","コード","代码")+" "+MP.code+" | ":""}${MP.via?esc(MP.status||""):""}</div>
+  return `<div class="mpcard mptop">${mpTeamHTML(me.team,me.name,MP_COL[MP.role==="guest"?"g":"h"])}<div class="mpcfg"><div class="mute" style="font-size:12px">${MP.code&&!/^RND/.test(MP.code)?mpL("코드","Code","コード","代码")+" "+MP.code+" | ":""}${MP.via?esc(MP.status||""):""}</div>
       <div class="mpcfgb">${mpSeg(String(MP.cfg.bo),[["1","Bo1"],["3","Bo3"],["5","Bo5"]],"mpSetBo",!host)} ${mpSeg(MP.cfg.mode,[["pick",mpL("지정 선수","Pick 5","選手指定","自选选手")],["draft",mpL("드래프트","Draft","ドラフト","选秀")]],"mpSetMode",!host)}</div></div>
       ${op.team?mpTeamHTML(op.team,op.name,MP_COL[MP.role==="guest"?"h":"g"]):""}</div>
     <div class="mptabs">${[["team",mpL("내 팀","My team","自分のチーム","我的战队")+` ${n}/5`],["pl",mpL("선수","Players","選手","选手")],["co",mpL("감독","Coach","監督","教练")+(co?" ✓":"")],["tac",mpL("택틱","Tactics","タクティク","战术")]].map(t=>`<button class="${tab===t[0]?"on":""}" onclick="mpTab('${t[0]}')">${t[1]}</button>`).join("")}</div>
@@ -10989,18 +11065,19 @@ const O3_ROOMS=[
   {k:"trophy",fac:null,  x:-580,y:470, w:1160,d:220,floor:"#211d14",ac:"#f5c542",n:()=>L("트로피 진열장","Trophy hall","トロフィー展示室","奖杯陈列室")}];
 function o3Shade(hex,f){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; r=Math.max(0,Math.min(255,Math.round(r*f))); g=Math.max(0,Math.min(255,Math.round(g*f))); b=Math.max(0,Math.min(255,Math.round(b*f))); return `rgb(${r},${g},${b})`; }
 /* a box sitting on the floor: x,y = corner on the floor plan, z = height of its base */
-function o3Box(x,y,z,w,d,h,col,op){ const a=op==null?"":`;opacity:${op}`, f=(st,c)=>`<i class="o3f" style="${st};background:${c}${a}"></i>`;
-  return `<b class="o3b" style="transform:translate3d(${x}px,${y}px,${z}px)">`+
-    f(`width:${w}px;height:${d}px;transform:translateZ(${h}px)`,o3Shade(col,1.15))+
-    f(`width:${w}px;height:${h}px;transform:translate3d(0,${d}px,0) rotateX(90deg)`,o3Shade(col,.85))+
-    f(`width:${w}px;height:${h}px;transform:rotateX(90deg)`,o3Shade(col,.7))+
-    f(`width:${h}px;height:${d}px;transform:rotateY(-90deg)`,o3Shade(col,.62))+
-    f(`width:${h}px;height:${d}px;transform:translate3d(${w}px,0,0) rotateY(-90deg)`,o3Shade(col,.75))+`</b>`; }
+function o3Box(x,y,z,w,d,h,col,op){ const a=op==null?"":`;opacity:${op}`, cull=op==null, f=(st,c,k)=>`<i class="o3f${cull&&k?" "+k:""}" style="${st};background:${c}${a}"></i>`;
+  /* faces that look away from the camera are hidden by the scene's data-f flag (see o3CamOn); very flat boxes keep only the top */
+  return `<b class="o3b o3fu" style="transform:translate3d(${x}px,${y}px,${z}px)">`+
+    f(`width:${w}px;height:${d}px;transform:translateZ(${h}px)`,o3Shade(col,1.15))+(h<=3?"":
+    f(`width:${w}px;height:${h}px;transform:translate3d(0,${d}px,0) rotateX(90deg)`,o3Shade(col,.85),"o3fF")+
+    f(`width:${w}px;height:${h}px;transform:rotateX(90deg)`,o3Shade(col,.7),"o3fB")+
+    f(`width:${h}px;height:${d}px;transform:rotateY(-90deg)`,o3Shade(col,.62),"o3fL")+
+    f(`width:${h}px;height:${d}px;transform:translate3d(${w}px,0,0) rotateY(-90deg)`,o3Shade(col,.75),"o3fR"))+`</b>`; }
 function o3Panel(x,y,z,w,h,html,cls){ /* upright flat panel facing +y; z = its bottom edge */
   return `<b class="o3b" style="transform:translate3d(${x}px,${y}px,${z+h}px)"><i class="o3f ${cls||""}" style="width:${w}px;height:${h}px;transform:rotateX(90deg) translateZ(1px) scaleY(-1)"><span style="display:block;width:100%;height:100%">${html||""}</span></i></b>`; }
 function o3BB(x,y,z,html,cls){ O3.bbs.push(1); return `<div class="o3bb ${cls||""}" data-x="${x}" data-y="${y}" data-z="${z}">${html}</div>`; }
 function o3Lv(r){ return r.fac?facLv(r.fac):0; }
-function o3Furniture(r){ const lv=o3Lv(r), x0=r.x, y0=r.y, W=r.w, D=r.d, out=[]; const B=(x,y,z,w,d,h,c,op)=>out.push(o3Box(x0+x,y0+y,z,w,d,h,c,op));
+function o3Furniture(r){ const lv=o3Lv(r), x0=r.x, y0=r.y, W=r.w, D=r.d, out=[]; const B=(x,y,z,w,d,h,c,op)=>out.push(o3Box(x0+x,y0+y,z,w,d,h,c,op).replace('<b class="o3b"','<b class="o3b o3fu"'));
   const screen=(x,w,h,z,txt,c)=>out.push(o3Panel(x0+x,y0+12,z,w,h,`<span class="o3scr" style="--c:${c||r.ac}">${txt||""}</span>`));
   if(r.k==="gear"){ const n=Math.min(8,2+Math.ceil(lv/1.5)); for(let i=0;i<n;i++){ const col=i%4, row=Math.floor(i/4), x=24+col*88, y=70+row*110;
       B(x,y,0,74,36,30,"#3a3f4a"); B(x+16,y+4,30,42,5,26,"#111827"); out.push(o3Panel(x0+x+16,y0+y+4,31,42,25,`<span class="o3scr" style="--c:${r.ac}"></span>`)); B(x+26,y+46,0,22,22,18,lv>=6?"#dc2626":"#4b5563"); }
@@ -11024,16 +11101,18 @@ function o3Furniture(r){ const lv=o3Lv(r), x0=r.x, y0=r.y, W=r.w, D=r.d, out=[];
     if(last) out.push(o3BB(x0+W/2,y0+156,46,`<div class="o3tro o3tBig" data-o3act="tro:${last.id}">${trophySVG(last.kind,true,last.yr)}<em>${last.yr} ${esc(last.event||"")}</em></div>`));
     else out.push(o3BB(x0+W/2,y0+156,46,`<div class="o3sign">${L("아직 트로피가 없습니다","No trophies yet","まだトロフィーはありません","尚无奖杯")}</div>`)); }
   return out.join(""); }
+function o3Wall(...a){ return o3Box(...a).replace(" o3fu",""); }
 function o3Room(r){ const lv=o3Lv(r), H=110, T_=8, glow=r.fac?Math.min(1,0.25+lv*0.075):0.6;
   return `<div class="o3room" data-room="${r.k}">`+
     `<b class="o3b" style="transform:translate3d(${r.x}px,${r.y}px,0)"><i class="o3f o3fl" style="width:${r.w}px;height:${r.d}px;background:${r.floor};box-shadow:inset 0 0 0 2px ${r.ac}55, inset 0 0 ${30+lv*6}px ${r.ac}${Math.round(glow*80).toString(16).padStart(2,"0")}"></i></b>`+
-    o3Box(r.x,r.y,0,r.w,T_,H,"#30343c",0.92)+o3Box(r.x,r.y,0,T_,r.d,H,"#2a2e35",0.55)+o3Box(r.x+r.w-T_,r.y,0,T_,r.d,H,"#2a2e35",0.55)+
-    o3Box(r.x+10,r.y+T_,H-8,r.w-20,4,4,r.ac,Math.min(1,0.3+lv*0.07))+
+    /* opaque walls: translucent 3D planes were the main cost when the camera moves. Side walls are low (cutaway) so rooms stay visible */
+    o3Wall(r.x,r.y,0,r.w,T_,H,"#30343c")+o3Wall(r.x,r.y,0,T_,r.d,34,"#2a2e35")+o3Wall(r.x+r.w-T_,r.y,0,T_,r.d,34,"#2a2e35")+
+    o3Wall(r.x+10,r.y+T_,H-8,r.w-20,4,4,o3Shade(r.ac,0.55+Math.min(0.45,lv*0.05)))+
     (O3_XF[r.k]?O3_XF[r.k](r):o3Furniture(r))+
     o3BB(r.x+r.w/2,r.y+r.d/2,H+40,`<div class="o3sign" style="--c:${r.ac}">${esc(r.n())}${r.fac?` <b>Lv.${lv}</b>`:""}</div>`)+`</div>`; }
 function o3Html(){ O3.bbs=[]; return `<b class="o3b" style="transform:translate3d(-640px,-800px,-2px)"><i class="o3f" style="width:160px;height:193px;transform:scale(8);background:radial-gradient(ellipse at center,#191a1f 0%,#0c0c0f 75%);"></i></b>`+O3_ROOMS.map(o3Room).join(""); }
 function o3Build(){ const s=$("#o3s"); if(!s) return; s.innerHTML=o3Html(); o3Cam(); }
-function o3CamOn(s,c,sc,dy){ if(!s) return; s.style.transform=`translate3d(0,${dy}px,${c.dist}px) scale3d(${sc},${sc},${sc}) rotateX(${c.pitch}deg) rotateZ(${c.yaw}deg) translate3d(${-c.cx}px,${-c.cy}px,0)`;
+function o3CamOn(s,c,sc,dy){ if(!s) return; { const r=c.yaw*Math.PI/180, fl=(Math.cos(r)>=0?"F":"B")+(Math.sin(r)>=0?"R":"L"); if(s.dataset.f!==fl) s.dataset.f=fl; } s.style.transform=`translate3d(0,${dy}px,${c.dist}px) scale3d(${sc},${sc},${sc}) rotateX(${c.pitch}deg) rotateZ(${c.yaw}deg) translate3d(${-c.cx}px,${-c.cy}px,0)`;
   if(!s._bbs||s._bbH!==s.firstChild){ s._bbs=[...s.querySelectorAll(".o3bb")]; s._bbH=s.firstChild; } const bt=`rotateZ(${-c.yaw}deg) rotateX(${-c.pitch}deg) translate(-50%,-100%)`; s._bbs.forEach(b=>{ if(!b._p) b._p=`translate3d(${b.dataset.x}px,${b.dataset.y}px,${b.dataset.z}px) `; b.style.transform=b._p+bt; }); if(0) s.querySelectorAll(".o3bb").forEach(b=>{ b.style.transform=`translate3d(${b.dataset.x}px,${b.dataset.y}px,${b.dataset.z}px) rotateZ(${-c.yaw}deg) rotateX(${-c.pitch}deg) translate(-50%,-100%)`; }); }
 function o3Cam(){ o3CamOn($("#o3s"),O3,Math.max(0.42,Math.min(1,innerWidth/1250)),innerWidth<700?-30:60); }
 function o3Fly(cx,cy,dist,yaw,pitch){ cancelAnimationFrame(O3.raf); const a={cx:O3.cx,cy:O3.cy,dist:O3.dist,yaw:O3.yaw,pitch:O3.pitch}, b={cx,cy,dist,yaw:yaw==null?O3.yaw:yaw,pitch:pitch==null?O3.pitch:pitch}, t0=performance.now(), T=650;
@@ -11197,7 +11276,13 @@ function o3Port(){ return innerWidth<760&&innerHeight>innerWidth; }
 function o3Sc(){ return o3Port()?Math.max(0.3,Math.min(0.6,innerWidth/1180)):Math.max(0.38,Math.min(0.95,Math.min(innerWidth/1500,innerHeight/1000))); }
 function o3PhDy(){ try{ const pr=$("#o3p").getBoundingClientRect(), bt=$("#o3 .o3bar").getBoundingClientRect().bottom; return Math.round((bt+pr.top)/2-innerHeight*0.5+(O3.room==="squad"?40:120)); }catch(e){ return -200; } }
 function o3Cam(){ if(O3.camQ) return; O3.camQ=requestAnimationFrame(()=>{ O3.camQ=0; o3CamNow(); }); }
-function o3CamNow(){ const pt=o3Port(), pn=O3.room&&$("#o3p")&&$("#o3p").classList.contains("on"); o3CamOn($("#o3s"),O3,o3Sc(),pt?(pn?o3PhDy():-10):(pn?0:10)); }
+/* adaptive quality: while the camera moves, measure frame rate; slow devices switch to lite mode (furniture hidden only while moving, no shadows) */
+function o3Lite(){ try{ return localStorage.getItem("vctmgr_o3lite")==="1"; }catch(e){ return false; } }
+function o3MoveTick(){ const o=$("#o3"); if(!o) return; const now=performance.now(), M=O3.mv||(O3.mv={n:0,t0:now,last:0});
+  if(now-M.last>250){ M.n=0; M.t0=now; } M.last=now; M.n++;
+  if(!o.classList.contains("o3lite")&&M.n>=20){ const fps=M.n/((now-M.t0)/1000); if(fps<32){ o.classList.add("o3lite"); try{ localStorage.setItem("vctmgr_o3lite","1"); }catch(e){} } M.n=0; M.t0=now; }
+  if(o.classList.contains("o3lite")){ o.classList.add("o3mv"); clearTimeout(O3.mvT); O3.mvT=setTimeout(()=>o.classList.remove("o3mv"),160); } }
+function o3CamNow(){ try{ o3MoveTick(); }catch(e){} const pt=o3Port(), pn=O3.room&&$("#o3p")&&$("#o3p").classList.contains("on"); o3CamOn($("#o3s"),O3,o3Sc(),pt?(pn?o3PhDy():-10):(pn?0:10)); }
 function o3Home(){ O3.room=null; o3Occl(); o3PanelHide(); o3Cam(); const pt=o3Port(); o3Fly(0,-30,pt?30:-330,pt?-4:-24,pt?50:56); o3Chips(); }
 function o3Occl(){ const s=$("#o3s"); if(!s) return; const f=O3.room&&O3_ROOMS.find(x=>x.k===O3.room); s.querySelectorAll(".o3room").forEach(el=>{ const r=O3_ROOMS.find(x=>x.k===el.dataset.room); el.classList.toggle("o3hide",!!(f&&r&&r!==f&&r.y>f.y)); }); }
 function o3Focus(k){ const r=O3_ROOMS.find(x=>x.k===k); if(!r) return; O3.room=k; o3Occl(); const pt=o3Port(), wide=r.w>800;
@@ -11228,7 +11313,7 @@ function o3Open(){ if(!G) return; try{ localStorage.setItem("vctmgr_home","3d");
     <div class="o3p" id="o3p"><div id="o3pTop"></div><div id="o3pDock"></div><div id="o3pActs"></div></div>
     <div class="o3dock"><div class="o3hint">${L("드래그: 회전 | 휠, 두 손가락: 확대 | 방이나 선수를 누르세요","Drag to rotate | wheel or pinch to zoom | tap a room or a player","ドラッグ: 回転 | ホイール、2本指: 拡大 | 部屋や選手をタップ","拖动: 旋转 | 滚轮、双指: 缩放 | 点击房间或选手")}</div><div class="o3chips" id="o3chips"></div><div class="o3pm" id="o3pm"></div><div class="o3go" id="o3sGo"></div></div>`;
   el.classList.add("on"); document.body.classList.add("o3on"); try{ const sh=$("#sheet"); if(sh&&sh.parentNode!==document.body){ O3.shP=sh.parentNode; O3.shN=sh.nextSibling; document.body.appendChild(sh); } }catch(e){}
-  document.documentElement.classList.add("ovlock"); O3.dockRoom=null; try{ o3NewsSync(true); }catch(e){} o3Slots(); O3.sig=o3Sig(); o3Build(); o3Bind(); o3Home(); o3Hud(); clearInterval(O3.iv); O3.iv=setInterval(o3Refresh,800); }
+  document.documentElement.classList.add("ovlock"); O3.dockRoom=null; if(o3Lite()) el.classList.add("o3lite"); try{ o3NewsSync(true); }catch(e){} o3Slots(); O3.sig=o3Sig(); o3Build(); o3Bind(); o3Home(); o3Hud(); clearInterval(O3.iv); O3.iv=setInterval(o3Refresh,800); }
 function o3To2D(){ try{ localStorage.setItem("vctmgr_home","2d"); }catch(e){} o3Close(); }
 function o3Close(quiet){ const el=$("#o3"); o3GiveAll(); if(el){ el.classList.remove("on"); el.innerHTML=""; } clearInterval(O3.iv); cancelAnimationFrame(O3.raf); document.body.classList.remove("o3on");
   try{ const sh=$("#sheet"); if(sh&&O3.shP){ O3.shP.insertBefore(sh,O3.shN&&O3.shN.parentNode===O3.shP?O3.shN:null); O3.shP=null; } }catch(e){} document.documentElement.classList.remove("ovlock"); if(!quiet) try{ renderAll(); }catch(e){} }
@@ -11290,11 +11375,24 @@ body.o3on #lobby{visibility:hidden}
 #o3 .o3news{display:flex;align-items:center;height:26px;max-width:min(720px,100%);overflow:hidden;background:rgba(10,10,12,.85);border:1px solid #262626;border-radius:3px;margin-top:6px;pointer-events:auto;cursor:pointer;touch-action:manipulation}
 #o3 .o3news .lab{flex:none;background:var(--red);color:#fff;font-family:var(--head),Oswald,sans-serif;font-size:12px;letter-spacing:.1em;height:100%;display:flex;align-items:center;padding:0 10px}
 #o3 .o3news .o3nw{overflow:hidden;flex:1;min-width:0}
-#o3 .o3news .tr{white-space:nowrap;display:inline-block;padding-left:100%;animation:tick 90s linear infinite;font-size:12px;color:#d1d5db}
+#o3 .o3news .tr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;padding:0 10px;font-size:12px;color:#d1d5db}#o3 .o3news .tr.nw{animation:uiFade .35s ease-out}
 #o3 .o3news:hover .tr,#o3 .o3news.pressing .tr{animation-play-state:paused}
 #o3 .o3news .tr span{margin-right:40px}
 #o3 .o3news .tr em{font-style:normal;margin-right:6px;font-family:var(--mono)}
 #o3 .o3news{align-self:flex-start;width:min(720px,100%)}
+
+/* perf: cull faces turned away from the camera; hide the 2D lobby and its 3D backdrop while the 3D building is open; no repaint-heavy loops */
+.o3s[data-f^="F"] .o3fB,.o3s[data-f^="B"] .o3fF,.o3s[data-f$="R"] .o3fL,.o3s[data-f$="L"] .o3fR{visibility:hidden}
+body.o3on #lobby{visibility:hidden}
+body.o3on #o3bg{display:none!important}
+:is(#o3,#o3bg) .o3tro,:is(#o3,#o3bg) .o3logo,:is(#o3,#o3bg) .o3fig,:is(#o3,#o3bg) .o3fig.empty{animation:none!important}
+body.o3on #ticker .tr,body.o3on #lobby *{animation-play-state:paused!important}
+#o3 .o3tag.hot{animation:none!important;box-shadow:0 0 0 2px var(--c)}
+#o3 #goBtn,#o3 .o3pm .sbtn.on::after,#o3 .o3go .sbtn{animation:none!important}
+#o3.o3lite .o3fig,#o3.o3lite .o3tro,#o3.o3lite .o3tag.hot{animation:none!important}
+#o3.o3lite .o3f{box-shadow:none!important}
+#o3.o3lite.o3mv .o3fu{display:none}
+#o3.o3lite .o3sign,#o3.o3lite .o3scr{box-shadow:none!important;text-shadow:none!important}
 #o3 .o3brief{align-self:flex-start;max-width:min(720px,100%);font-size:12px;color:#d1d5db;background:rgba(10,10,12,.7);border-left:3px solid #22c55e;padding:4px 10px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 #o3 .o3dock{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#08080a00,#08080af2 35%);display:flex;flex-direction:column;gap:7px;align-items:center}
 #o3 .o3hint{position:static;transform:none;font-size:11px;color:#6b7280;pointer-events:none}
