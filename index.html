@@ -3261,9 +3261,9 @@ function custDefLogo(tag){ const cv=document.createElement("canvas"); cv.width=c
 let PM_PENDING=null, PM_Q="", PM_MODE="manager";
 function pm(){ return !!(typeof G!=="undefined"&&G&&G.mode==="player"); }
 function pmMe(){ return G&&G.me?P(G.me):null; }
-function modeOpen(){ closeM(); let el=$("#modeScreen"); if(!el){ document.body.insertAdjacentHTML("beforeend",'<div id="modeScreen" style="position:fixed;inset:0;z-index:45;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto"></div>'); el=$("#modeScreen"); }
+function modeOpen(){ try{ onlineStart(); }catch(e){} closeM(); let el=$("#modeScreen"); if(!el){ document.body.insertAdjacentHTML("beforeend",'<div id="modeScreen" style="position:fixed;inset:0;z-index:45;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto"></div>'); el=$("#modeScreen"); }
   const card=(on,ttl,sub,desc,col)=>`<button onclick="${on}" style="text-align:left;padding:26px;min-height:220px;background:rgba(255,255,255,.03);border:1px solid ${col};border-radius:10px;color:#eee;cursor:pointer"><div style="font:700 34px Anton,sans-serif;letter-spacing:1px;color:${col}">${ttl}</div><div class="mute" style="font-size:13px;margin:4px 0 14px">${sub}</div><div style="font-size:14px;line-height:1.65">${desc}</div></button>`;
-  el.innerHTML=`<div style="max-width:860px;width:100%;margin:auto 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px"><div style="font:700 44px Anton,sans-serif;letter-spacing:2px">VCT MANAGE 2.0</div><div class="modeLang" style="display:flex;align-items:center;gap:8px"><span class="mute no-tr" style="font-size:12px;letter-spacing:.08em">LANGUAGE</span>${langSeg()}</div></div><p class="mute" style="margin:0 0 22px">${L("플레이할 모드를 고르세요. 같은 리그, 같은 경기 엔진에서 진행됩니다.","Choose how to play. Same leagues, same match engine.","モードを選んでください。","请选择模式。")}</p>
+  el.innerHTML=`<div style="max-width:860px;width:100%;margin:auto 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="font:700 44px Anton,sans-serif;letter-spacing:2px">VCT MANAGE 2.0</div><span class="liveCt" title="${L("지금 접속 중인 사람","Players online now","現在の接続数","当前在线人数")}"><i></i><b id="onlineCt">${onlineCount()}</b></span></div><div class="modeLang" style="display:flex;align-items:center;gap:8px"><span class="mute no-tr" style="font-size:12px;letter-spacing:.08em">LANGUAGE</span>${langSeg()}</div></div><p class="mute" style="margin:0 0 22px">${L("플레이할 모드를 고르세요. 같은 리그, 같은 경기 엔진에서 진행됩니다.","Choose how to play. Same leagues, same match engine.","モードを選んでください。","请选择模式。")}</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px">
       ${card("modeManager()",L("매니저 모드","MANAGER MODE","マネージャー","经理模式"),L("구단을 고르고 운영","Pick a club and run it","球団を選んで運営","选择俱乐部并经营"),L("단장이 되어 선수 영입, 연봉, 전술, 시설, 스폰서를 모두 직접 관리합니다.","As GM you handle signings, pay, tactics, facilities and sponsors.","GMとして全てを管理します。","作为经理管理一切。"),"#ff4655")}
       ${card("pmOpen()",L("플레이 모드","PLAYER MODE","プレイヤー","选手模式"),L("선수 한 명의 커리어","One player's career","一人の選手のキャリア","一名选手的生涯"),L("선수 한 명이 되어 매일 개인 훈련과 휴식을 고르고, 오프시즌마다 들어오는 이적 제안으로 커리어를 쌓습니다.","Become one player, choose daily training and rest, and build a career through offseason offers.","一人の選手として育成し、移籍オファーでキャリアを築きます。","成为一名选手，通过训练和报价打造生涯。"),"#3ddba4")}
@@ -10084,7 +10084,7 @@ function mpStyle(){ if($("#mpStyle")) return; document.head.insertAdjacentHTML("
 #mpScreen .mpmap small{display:block;font:600 11px sans-serif;margin-top:4px;color:#aaa;text-decoration:none}
 #mpMatch{position:relative;height:min(62vh,560px);border-radius:10px;overflow:hidden;background:#05070a;border:1px solid rgba(255,255,255,.08)}
 #mpMatch canvas{width:100%;height:100%;display:block;touch-action:none}
-#mpMatch .lb{position:absolute;transform:translate(-50%,-100%);font:700 10px sans-serif;padding:1px 4px;border-radius:3px;white-space:nowrap;pointer-events:none;color:#fff}
+#mpMatch .lb{position:absolute;transform:translate(-50%,-100%);font:700 10px sans-serif;padding:1px 4px;border-radius:3px;white-space:nowrap;pointer-events:none;color:#fff}.lb .agt{font-style:normal;display:inline-block;margin-right:3px;padding:0 3px;border-radius:2px;color:#0a0a0a;font:800 9px var(--mono),monospace;letter-spacing:.5px}
 #mpMatch .feed{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:3px;align-items:flex-end;pointer-events:none}
 #mpMatch .feed div{background:rgba(0,0,0,.65);padding:3px 8px;border-radius:4px;font-size:12px}
 #mpMatch .ban{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:4px 14px;border-radius:6px;font-weight:700;font-size:13px;pointer-events:none}
@@ -10238,7 +10238,7 @@ function mpJoin(){ const c=(($("#mpJoinCode")||{}).value||"").toUpperCase(); if(
   mpLeave(); MP.role="guest"; MP.code=c; MP.op=null; MP.me.ready=false; MP.phase="wait"; MP.status=mpL("방에 연결하는 중","Connecting","ルームに接続中","正在连接房间"); mpStartNet(); mpRender();
   MP.joinT=setTimeout(()=>{ if(MP&&MP.phase==="wait"&&MP.role==="guest"&&!(MP.net&&MP.net.via)){ MP.status=mpL("방을 찾지 못했습니다. 코드를 확인하거나 방장이 접속해 있는지 확인하세요.","Room not found. Check the code and that the host is online.","ルームが見つかりません。コードと、ホストが接続中かを確認してください。","找不到房间。请检查代码以及房主是否在线。"); mpRender(); } },15000); }
 function mpNetState(s,via){ if(!MP) return;
-  if(s==="open"){ MP.via=via; if(MP.role==="guest") MP.net.out({t:"hello",name:MP.me.name,team:MP.me.team}); MP.status=mpL("연결됨","Connected","接続済み","已连接")+" ("+({rtc:"WebRTC",relay:mpL("중계 서버","relay","中継サーバー","中继服务器"),mqtt:mpL("실시간 서버","live server","リアルタイムサーバー","实时服务器"),room:"Claude room",bc:mpL("같은 브라우저","same browser","同じブラウザ","同一浏览器")}[via]||via)+")"; if(MP.mm){ mpMMStop(true); if(MP.net&&MP.net.closeSig&&via==="rtc") MP.net.closeSig(); } mpRender(); }
+  if(s==="open"){ MP.via=via; if(MP.role==="guest") MP.net.out({t:"hello",name:MP.me.name,team:MP.me.team}); MP.status=mpL("연결됨","Connected","接続済み","已连接")+" ("+({rtc:"WebRTC",relay:mpL("중계 서버","relay","中継サーバー","中继服务器"),mqtt:mpL("실시간 서버","live server","リアルタイムサーバー","实时服务器"),room:"Claude room",bc:mpL("같은 브라우저","same browser","同じブラウザ","同一浏览器")}[via]||via)+")"; if(MP.mm){ MP.mm.done=true; mpMMStop(true); if(MP.net&&MP.net.closeSig&&via==="rtc") MP.net.closeSig(); } mpRender(); }
   else if(s==="taken"&&MP.role==="host"&&!MP.net.via&&!MP.mm){ MP.code=mpCode(); MP.net.close(); mpStartNet(); mpRender(); }
   else if(s==="lost"){ toast(mpL("상대와 연결이 끊겼습니다.","Opponent disconnected.","相手との接続が切れました。","与对手的连接已断开。")); MP.status=mpL("연결 끊김","Disconnected","接続切れ","连接断开"); mpOpLeft(); } }
 function mpStartNet(){ MP.net=mpNet(MP.role,MP.code,mpOnMsg,mpNetState); }
@@ -10249,29 +10249,41 @@ function mpBus(name,onData,since){ const B={cl:[]};
   if(!window.MP_NO_BC) try{ const bc=new BroadcastChannel("vctmpbus-"+name); bc.onmessage=e=>{ const o=e.data; if(o&&typeof o==="object"){ o._ts=Date.now(); onData(o); } }; B.bc=bc; B.cl.push(()=>bc.close()); }catch(e){}
   const R=mpRelay("lobby"+name,onData,since); if(R){ B.R=R; B.cl.push(()=>R.close()); }
   const Q=mpMqtt("lobby"+name,onData); if(Q){ B.Q=Q; B.cl.push(()=>Q.close()); }
-  B.send=o=>{ try{ B.bc&&B.bc.postMessage(o); }catch(e){} try{ B.R&&B.R.send(o); }catch(e){} try{ B.Q&&B.Q.send(o); }catch(e){} };
+  B.send=(o,fast)=>{ try{ B.bc&&B.bc.postMessage(o); }catch(e){} if(!fast||!B.Q||!mqOkCount()) try{ B.R&&B.R.send(o); }catch(e){} try{ B.Q&&B.Q.send(o); }catch(e){} };
   B.close=()=>B.cl.forEach(f=>{ try{ f(); }catch(e){} }); return B; }
+/* ---- random matchmaking: everyone in the queue says "q" every 1.5s; the lower id proposes a room to a higher id, which accepts once.
+   The proposer hosts that room, the accepter joins it. Nothing depends on old announcements, so closed tabs never block the queue. ---- */
 function mpRandom(){ mpLeave(); MP.role="host"; MP.op=null; MP.me.ready=false; MP.phase="wait"; MP.code=null;
-  const mode=MP.cfg.mode==="draft"?"draft":"pick", mm=MP.mm={t0:Date.now(),seen:{},bad:{},timers:[],busy:false};
+  const mode=MP.cfg.mode==="draft"?"draft":"pick", mm=MP.mm={t0:Date.now(),q:{},bad:{},timers:[],n:0,prop:null,done:false};
   MP.status=mpL("랜덤 상대를 찾는 중","Finding a random opponent","ランダムな相手を探しています","正在寻找随机对手"); mpRender();
   mm.tick=setInterval(()=>{ const e=$("#mpMMt"); if(e&&MP&&MP.mm===mm) e.textContent=Math.floor((Date.now()-mm.t0)/1000)+mpL("초","s","秒","秒"); },1000);
-  mm.bus=mpBus(mode,o=>{ if(!MP||MP.mm!==mm||!o||o.pid===MP_PID) return; if(o.t==="mmseek"){ if(mm.hosting&&mm.annF) mm.annF(); return; } if(o.t!=="mmwait"||!o.room) return; mm.seen[o.room]={pid:String(o.pid),at:Date.now(),ts:o._ts};
-    /* two players waiting at once: the one with the larger id gives up its room and joins the other */
-    if(mm.hosting&&!(MP.net&&MP.net.via)&&String(o.pid)<MP_PID&&!mm.bad[o.room]) mpMMJoin(o.room); },"25s");
-  const seek=()=>{ if(MP&&MP.mm===mm&&!mm.hosting) mm.bus.send({t:"mmseek",pid:MP_PID}); }; mm.timers.push(setTimeout(seek,500),setTimeout(seek,1600));
-  mm.timers.push(setTimeout(()=>{ if(MP&&MP.mm===mm) mpMMPick(); },2800)); }
-function mpMMPick(){ const mm=MP.mm; if(!mm||mm.busy) return; const now=Date.now();
-  const cand=Object.entries(mm.seen).filter(([r,v])=>!mm.bad[r]&&now-v.at<20000).sort((a,b)=>b[1].at-a[1].at);
-  if(cand.length) mpMMJoin(cand[0][0]); else mpMMHost(); }
-function mpMMJoin(room){ const mm=MP.mm; if(!mm) return; mm.busy=true; mm.hosting=false; clearInterval(mm.ann);
-  if(MP.net){ MP.net.close(); MP.net=null; } MP.role="guest"; MP.code=room;
-  const N=MP.net=mpNet("guest",room,mpOnMsg,(st,via)=>{ if(!MP||MP.net!==N) return; if(st==="full"){ mm.bad[room]=1; N.close(); MP.net=null; mm.busy=false; mpMMPick(); return; } mpNetState(st,via); });
-  mm.timers.push(setTimeout(()=>{ if(MP&&MP.mm===mm&&MP.net===N&&!N.via){ mm.bad[room]=1; N.close(); MP.net=null; mm.busy=false; mpMMPick(); } },12000)); }
-function mpMMHost(){ const mm=MP.mm; if(!mm) return; mm.busy=false; mm.hosting=true; MP.role="host"; MP.code="RND"+(MP.cfg.mode==="draft"?"D":"P")+mpCode().slice(0,5);
-  if(MP.net) MP.net.close(); MP.net=mpNet("host",MP.code,mpOnMsg,mpNetState);
-  const ann=()=>{ if(MP&&MP.mm===mm&&mm.hosting&&!(MP.net&&MP.net.via)) mm.bus.send({t:"mmwait",pid:MP_PID,room:MP.code,bo:MP.cfg.bo}); };
-  mm.annF=ann; ann(); clearInterval(mm.ann); mm.ann=setInterval(ann,6000);
-  MP.status=mpL("랜덤 상대를 기다리는 중","Waiting for a random opponent","ランダムな相手を待っています","正在等待随机对手"); mpRender(); }
+  const live=()=>MP&&MP.mm===mm&&!mm.done;
+  mm.bus=mpBus("q2"+mode,o=>{ if(!live()||!o||o.pid===MP_PID) return; const from=String(o.pid);
+    if(o.t==="q"){ mm.q[from]={at:Date.now(),bo:o.bo}; mpMMTry(); return; }
+    if(o.to!==MP_PID) return;
+    if(o.t==="prop"){ if(mm.joining===o.room) return; if(mm.joining||(mm.prop&&mm.prop.ok)) return mm.bus.send({t:"nope",pid:MP_PID,to:from,room:o.room},true);
+      /* someone with a lower id wants us; drop our own pending proposal and join */
+      if(mm.prop){ mpMMDropProp(); } mm.joining=o.room; mm.bus.send({t:"acc",pid:MP_PID,to:from,room:o.room},true); mpMMJoin(o.room,from); return; }
+    if(o.t==="acc"&&mm.prop&&mm.prop.room===o.room&&mm.prop.to===from){ mm.prop.ok=true; MP.status=mpL("상대를 찾았습니다. 연결하는 중","Opponent found. Connecting","相手が見つかりました。接続中","找到对手，正在连接"); mpRender(); return; }
+    if(o.t==="nope"&&mm.prop&&mm.prop.room===o.room){ mm.bad[from]=Date.now(); mpMMDropProp(); } },null);
+  const beat=()=>{ if(!live()||mm.joining||(mm.prop&&mm.prop.ok)) return; mm.n++; mm.bus.send({t:"q",pid:MP_PID,bo:MP.cfg.bo},mm.n%4!==1); mpMMTry(); };
+  beat(); mm.ann=setInterval(beat,1500); }
+function mpMMTry(){ const mm=MP&&MP.mm; if(!mm||mm.prop||mm.joining||mm.done) return; const now=Date.now();
+  const c=Object.keys(mm.q).filter(pid=>now-mm.q[pid].at<5000&&pid>MP_PID&&!(mm.bad[pid]&&now-mm.bad[pid]<20000)).sort();
+  if(!c.length) return; const to=c[0], room="RND"+(MP.cfg.mode==="draft"?"D":"P")+mpCode().slice(0,5);
+  mm.prop={to,room,at:now}; MP.role="host"; MP.code=room; if(MP.net) MP.net.close(); MP.net=mpNet("host",room,mpOnMsg,mpNetState);
+  const send=()=>{ if(MP&&MP.mm===mm&&mm.prop&&mm.prop.room===room&&!(MP.net&&MP.net.via)) mm.bus.send({t:"prop",pid:MP_PID,to,room,bo:MP.cfg.bo},false); };
+  send(); mm.timers.push(setTimeout(send,1200),setTimeout(send,3000));
+  /* no answer or no connection: forget this opponent for a while and keep searching */
+  const giveUp=()=>{ if(MP&&MP.mm===mm&&mm.prop&&mm.prop.room===room&&!(MP.net&&MP.net.via)){ if(mm.prop.ok&&!mm.prop.ext){ mm.prop.ext=1; mm.timers.push(setTimeout(giveUp,12000)); return; } mm.bad[to]=Date.now(); mpMMDropProp(); } };
+  mm.timers.push(setTimeout(giveUp,9000)); }
+function mpMMDropProp(){ const mm=MP.mm; if(!mm) return; mm.prop=null; if(MP.net&&!MP.net.via){ MP.net.close(); MP.net=null; } MP.code=null; MP.role="host";
+  MP.status=mpL("랜덤 상대를 찾는 중","Finding a random opponent","ランダムな相手を探しています","正在寻找随机对手"); mpRender(); }
+function mpMMJoin(room,from){ const mm=MP.mm; if(!mm) return; if(MP.net){ MP.net.close(); MP.net=null; } MP.role="guest"; MP.code=room;
+  MP.status=mpL("상대를 찾았습니다. 연결하는 중","Opponent found. Connecting","相手が見つかりました。接続中","找到对手，正在连接"); mpRender();
+  const N=MP.net=mpNet("guest",room,mpOnMsg,(st,via)=>{ if(!MP||MP.net!==N) return; if(st==="full"){ fail(); return; } mpNetState(st,via); });
+  const fail=()=>{ if(!(MP&&MP.mm===mm&&MP.net===N)) return; N.close(); MP.net=null; mm.joining=null; if(from) mm.bad[from]=Date.now(); MP.code=null; MP.role="host"; MP.status=mpL("랜덤 상대를 찾는 중","Finding a random opponent","ランダムな相手を探しています","正在寻找随机对手"); mpRender(); };
+  mm.timers.push(setTimeout(()=>{ if(MP&&MP.mm===mm&&MP.net===N&&!N.via) fail(); },15000)); }
 function mpMMStop(keepNet){ const mm=MP&&MP.mm; if(!mm) return; clearInterval(mm.tick); clearInterval(mm.ann); (mm.timers||[]).forEach(clearTimeout); try{ mm.bus&&mm.bus.close(); }catch(e){} if(!keepNet&&MP.net&&!MP.net.via){ MP.net.close(); MP.net=null; } MP.mm=null; }
 function mpOpLeft(){ if(!MP) return; if(MP.code&&/^RND/.test(MP.code)&&(MP.phase==="build"||MP.phase==="wait"||MP.phase==="veto")){ if(MP.net){ MP.net.close(); MP.net=null; } MP.op=null; toast(mpL("상대가 나가서 다시 찾습니다.","Opponent left. Searching again.","相手が退出したので再検索します。","对手已离开，重新寻找中。")); mpRandom(); return; } mpGLStop(); if(MP.timer) clearTimeout(MP.timer); if(MP.phase==="match"&&MP.match){ MP.phase="done"; MP.forfeit=MP.role==="guest"?"h":"g"; MP.net&&MP.net.close(); MP.net=null; } else if(MP.phase!=="done"){ MP.phase="wait"; MP.op=null; } mpRender(); }
 function mpWaitHTML(){ const host=MP.role==="host", mm=!!MP.mm;
@@ -10297,7 +10309,7 @@ function mpOnMsg(m){ if(!MP) return; const host=MP.role==="host";
     case "coin": if(host) return; mpBDStop(); mpCoinStart(m.a==="g"?"g":"h"); break;
     case "veto": mpBDStop(); if(host){ mpVetoAct(m.map,"g"); } else { MP.veto=m.veto; MP.phase="veto"; mpRender(); } break;
     case "start": if(host) return; MP.scout={def:{},atk:{}}; MP.match=mpNewMatch(m.maps,m.sides); MP.phase="match"; mpRender(); break;
-    case "ask": if(host) return; MP.toLeft=m.to?m.to[mpMe()]:MP.toLeft; mpAskShow(m); break;
+    case "ask": if(host) return; if(m.tos) MP.toLeft=m.tos[mpMe()]; mpAskShow(m); break;
     case "plan": if(host) mpPlanSubmit("g",m.k,m.plan||null,m.talk||"none"); break;
     case "callto": if(host&&MP.match&&MP.match.to.g>0){ MP.match.wantTO.g=true; } break;
     case "handoff": if(!host) mpHandoff(m); break;
@@ -10478,12 +10490,12 @@ function mpHostMapBegin(){ const M=MP.match; M.score=[0,0]; M.rn=0; M.cash={h:80
   if(MP.net) MP.net.out({t:"mapend",begin:true,mi:M.mi,series:M.series}); mpMapEnd({begin:true,mi:M.mi,series:M.series}); mpAsk("pre",["h","g"]); }
 /* ---------- tactics: the same plan system as manager mode (speed, angle checks, target/start, numbers per lane, pattern, per-field IGL) ---------- */
 function mpSP(){ const M=MP.match; return buildGrid(M.maps[M.mi]).sp; }
-function mpAsk(mode,who){ const M=MP.match; const k=`${M.mi}-${M.rn}-${mode}-${who.join("")}-${Math.random().toString(36).slice(2,6)}`;
-  MP.ask={k,mode,who,got:{}}; const msg={t:"ask",k,mode,who,rn:M.rn,score:M.score.slice(),to:{...M.to},rlog:M.rlog.slice(-8)};
+function mpAsk(mode,who,by){ const M=MP.match; const k=`${M.mi}-${M.rn}-${mode}-${who.join("")}-${Math.random().toString(36).slice(2,6)}`;
+  MP.ask={k,mode,who,got:{}}; const msg={t:"ask",k,mode,who,by:by||who,rn:M.rn,score:M.score.slice(),tos:{...M.to},rlog:M.rlog.slice(-8)};
   if(MP.net) MP.net.out(msg);
   if(MP.role==="ai"||MP.aiOpp){ if(who.includes("g")){ const ags={}, ids=M.g.pl.map(x=>x.id); M.g.pl.forEach(x=>ags[x.id]=x.ag); M.plan.g=M.plan.g||{atk:null,def:null,combo:{atk:mpComboSuggestLite("atk",ids,ags,"A"),def:mpComboSuggestLite("def",ids,ags,"A")},tm:{atk:40,def:40}}; } if(who.includes("g")) MP.ask.got.g={plan:M.plan.g,talk:Math.random()<0.4?["calm","aggr","reset"][Math.floor(Math.random()*3)]:"none"}; }
   mpAskShow(msg); clearTimeout(MP.stratT); MP.stratT=setTimeout(()=>{ if(MP.ask&&MP.ask.k===k){ who.forEach(w=>{ if(!MP.ask.got[w]) MP.ask.got[w]={plan:M.plan[w],talk:"none"}; }); mpTFClose(); mpAskDone(); } },(mode==="to"?15000:30000)+1500); mpAskDone(); }
-function mpAskShow(msg){ mpSfx(msg.mode==="to"?"horn":"notify",0.6); const me=mpMe(); if(msg.who.includes(me)) mpTFOpen(msg); else mpBanner(mpL("상대가 작전 회의 중입니다","Opponent is setting the plan","相手が作戦会議中です","对手正在开战术会议"),4000); }
+function mpAskShow(msg){ MP.askBy=msg.by||msg.who; mpSfx(msg.mode==="to"?"horn":"notify",0.6); const me=mpMe(); if(msg.who.includes(me)) mpTFOpen(msg); else mpBanner(mpL("상대가 작전 회의 중입니다","Opponent is setting the plan","相手が作戦会議中です","对手正在开战术会议"),4000); }
 function mpPlanSubmit(team,k,plan,talk){ if(!MP.ask||MP.ask.k!==k||!MP.ask.who.includes(team)) return; MP.ask.got[team]={plan,talk}; mpAskDone(); }
 function mpAskDone(){ const A=MP.ask, M=MP.match; if(!A||!M) return; if(!A.who.every(w=>A.got[w])) return; MP.ask=null; clearTimeout(MP.stratT);
   A.who.forEach(w=>{ const g=A.got[w]; M.plan[w]=g.plan||null; M.handoff=M.handoff||{h:{},g:{}}; M.handoff[w]={}; if(g.plan&&g.plan.until) ["atk","def"].forEach(sd=>{ if(g.plan.until[sd]>0) M.handoff[w][sd]=M.rn+g.plan.until[sd]; }); mpTalk(w,g.talk); });
@@ -10520,7 +10532,7 @@ function mpCoachMod(side,pl,trailing){ const c=side.co; if(!c) return -2; let v=
   if(c.st==="set"&&(man||pl.pat==="default"||pl.pat==="hold")) v+=1.2; if(c.st==="loose"&&["rush","contact","push","split"].includes(pl.pat)) v+=1.2; if(c.st==="anti") v+=0.6; if(c.st==="dev"&&trailing>=3) v+=1.8; return v; }
 function mpHostRound(){ const M=MP.match; if(!M||MP.phase!=="match") return;
   /* timeouts requested during the last round */
-  const tw=["h","g"].filter(s=>M.wantTO[s]&&M.to[s]>0); if(tw.length&&M.rn>0&&M.rn!==12&&M.rn!==24){ tw.forEach(s=>{ M.to[s]--; M.wantTO[s]=false; }); return mpAsk("to",tw); } ["h","g"].forEach(s=>M.wantTO[s]=false);
+  const tw=["h","g"].filter(s=>M.wantTO[s]&&M.to[s]>0); if(tw.length&&M.rn>0&&M.rn!==12&&M.rn!==24){ tw.forEach(s=>{ M.to[s]--; M.wantTO[s]=false; }); return mpAsk("to",["h","g"],tw); } ["h","g"].forEach(s=>M.wantTO[s]=false);
   if(M.handoff) ["h","g"].forEach(tm=>["atk","def"].forEach(sd=>{ const r=M.handoff[tm]&&M.handoff[tm][sd]; if(r!=null&&M.rn>=r){ delete M.handoff[tm][sd]; const pp=M.plan[tm]; if(pp){ pp[sd]=null; if(pp.combo) pp.combo[sd]=[]; if(pp.pred) delete pp.pred[sd]; }
       const msg={t:"handoff",team:tm,role:sd}; if(MP.net) MP.net.out(msg); mpHandoff(msg); } }));
   const sp=mpSP(), atk=mpAtkTeam(M), def=atk==="h"?"g":"h", si={h:0,g:1};
@@ -10566,7 +10578,7 @@ function mpHostRound(){ const M=MP.match; if(!M||MP.phase!=="match") return;
   const kills={}; ev.forEach(e=>{ const kk=e.kt+e.ki; kills[kk]=(kills[kk]||0)+1; }); const ace=Object.keys(kills).find(x=>kills[x]>=5)||null;
   let hl=null; if(ace) hl={type:"ace",team:ace[0],i:+ace.slice(1)}; else if(clutch[winner]&&clutch[winner].n>=2) hl={type:"clutch",team:winner,i:clutch[winner].i,n:clutch[winner].n}; else if((buy[winner]==="eco"||buy[winner]==="half")&&buy[lose]==="full") hl={type:"thrifty",team:winner};
   const sm=q=>({pat:q.pat,speed:q.speed,check:q.check,target:q.target,start:q.start,fake:q.fake,dist:q.dist,igl:(q.igl||[]).length});
-  const R={t:"round",mi:M.mi,rn:M.rn,atk,target,plant,winner,how,ev,end:Math.max(t,plant?plant.t+2:t),score:M.score.slice(),buy,ap:sm(ap),dp:sm(dp),zA:mpWho(M,atk,"atk",ap),zD:mpWho(M,def,"def",dp),ctxt,ace,hl,to:{...M.to},stats:mpStatsSnap(M)};
+  const R={t:"round",tos:{...M.to},mi:M.mi,rn:M.rn,atk,target,plant,winner,how,ev,end:Math.max(t,plant?plant.t+2:t),score:M.score.slice(),buy,ap:sm(ap),dp:sm(dp),zA:mpWho(M,atk,"atk",ap),zD:mpWho(M,def,"def",dp),ctxt,ace,hl,to:{...M.to},stats:mpStatsSnap(M)};
   M.rn++; if(MP.net) MP.net.out(R); mpApplyRound(R);
   const [a,b]=M.score, done=(a>=13||b>=13)&&Math.abs(a-b)>=2;
   const wait=mpRoundMs(R)+1500+mpHLMs(R);
@@ -10638,7 +10650,7 @@ function mpTFRender(){ const T_=MPT, box=$("#mpTFBox"); if(!T_||!box) return; co
     mpTFRow("def","pat",mpL("대표 수비 패턴","Defense pattern","代表守備パターン","主要防守模式"),mpTFSeg("pat",Object.entries(DPAT),P_.pat));
   const tips=mpTFTips(), can=Object.keys(tips.act).length, lg=(T_.ask.rlog||[]).slice(-6), op=me==="h"?"g":"h";
   const hist=lg.map(r=>`<span class="${r.win===me?"pos":"neg"}">R${r.rn} ${r.atk===op?mpL("상대 공격","Opp ATK","相手攻撃","对手进攻")+" "+trText(APAT[r.ap])+" "+r.target:mpL("상대 수비","Opp DEF","相手守備","对手防守")+" "+trText(DPAT[r.dp])}</span>`).join("");
-  const ttl=T_.mode==="pre"?mpL("경기 전 작전 회의","Pre-match plan","試合前の作戦会議","赛前战术会议"):T_.mode==="half"?mpL("공수교대 작전 지시","Side switch plan","攻守交代の作戦指示","攻防转换战术指令"):mpL("전술 타임아웃","Tactical timeout","戦術タイムアウト","战术暂停");
+  const ttl=T_.mode==="pre"?mpL("경기 전 작전 회의","Pre-match plan","試合前の作戦会議","赛前战术会议"):T_.mode==="half"?mpL("공수교대 작전 지시","Side switch plan","攻守交代の作戦指示","攻防转换战术指令"):(MP.askBy&&!MP.askBy.includes(mpMe())?mpL("상대 타임아웃 | 우리도 전술 변경 가능","Opponent timeout | you can change tactics too","相手のタイムアウト | こちらも戦術変更可","对手暂停 | 我方也可调整战术"):mpL("전술 타임아웃","Tactical timeout","戦術タイムアウト","战术暂停"));
   box.innerHTML=`<div class="tk">${ttl} | ${M.maps[M.mi]} ${T_.ask.score[0]} : ${T_.ask.score[1]} <span class="mute" style="font-size:12px">(${mpL("남은 시간","time left","残り時間","剩余时间")} <b id="mpTFt">${T_.mode==="to"?15:30}${mpL("초","s","秒","秒")}</b>)</span></div>
     ${hist?`<div class="opph">${mpL("최근 라운드","Recent rounds","直近ラウンド","最近回合")}: ${hist}</div>`:""}
     <div class="cotip"><div class="cohd"><b>${mpL("코치 한마디","Coach's note","コーチのひと言","教练建议")}</b> <span class="mute">${esc((M[me].co||{}).n||"")}</span>${can?`<button class="sbtn" style="margin-left:auto" onclick="mpTFApplyTips()">${mpL("제안 적용","Apply","提案を適用","采纳建议")}</button>`:""}</div>${tips.out.map(t=>`<div class="coln">- ${esc(t)}</div>`).join("")}</div>
@@ -10768,11 +10780,11 @@ function mpMatchUI(){ const W=$("#mpMatchWrap"); if(!W||!MP.match) return; const
 function mpScoreUI(){ const M=MP.match; if(!M) return; const s0=$("#mpS0"), s1=$("#mpS1"); if(s0){ [[s0,M.score[0]],[s1,M.score[1]]].forEach(([e,v])=>{ if(e.textContent!==String(v)){ e.textContent=v; e.classList.remove("bump"); void e.offsetWidth; if(v>0) e.classList.add("bump"); } }); }
   const se=$("#mpSer"); if(se) se.textContent=`${M.maps[M.mi]||""} | ${mpL("맵","Map","マップ","地图")} ${M.mi+1}/${M.maps.length} | ${mpL("시리즈","Series","シリーズ","系列赛")} ${M.series[0]}-${M.series[1]} (Bo${MP.cfg.bo})`; }
 function mpStatsUI(){ const M=MP.match, box=$("#mpTabs"); if(!box||!M) return;
-  const tb=s=>`<div class="mpcard" style="padding:10px"><div style="color:${MP_COL[s]};font-weight:800;margin-bottom:4px">${esc(mpName(s))} ${M[s].co?`<span class="mute" style="font-size:11px">${mpL("감독","Coach","監督","教练")} ${esc(M[s].co.n)}</span>`:""}</div><table class="mpst"><tr><th>${mpL("선수","Player","選手","选手")}</th><th>K</th><th>D</th><th>A</th><th class="fk">FK</th><th>${mpL("누적","Series","累計","累计")} K/D</th></tr>${M[s].pl.map(p=>`<tr><td class="mprl">${ricon(p.role,14)}<b>${esc(p.name)}</b> <span class="mute">${p.ovr}</span></td><td>${p.k}</td><td>${p.d}</td><td>${p.a}</td><td class="fk">${p.fk}</td><td>${p.K+(M.mapDone?0:p.k)}/${p.D+(M.mapDone?0:p.d)}</td></tr>`).join("")}</table></div>`;
+  const tb=s=>`<div class="mpcard" style="padding:10px"><div style="color:${MP_COL[s]};font-weight:800;margin-bottom:4px">${esc(mpName(s))} ${M[s].co?`<span class="mute" style="font-size:11px">${mpL("감독","Coach","監督","教练")} ${esc(M[s].co.n)}</span>`:""}</div><table class="mpst"><tr><th>${mpL("선수","Player","選手","选手")}</th><th>K</th><th>D</th><th>A</th><th class="fk">FK</th><th>${mpL("누적","Series","累計","累计")} K/D</th></tr>${M[s].pl.map(p=>`<tr><td class="mprl">${ricon(p.role,14)}<i class="agt" title="${esc(agNm(DB.agents[mpAgI(p)]||["?","?"]))}" style="font-style:normal;display:inline-block;margin:0 4px 0 2px;padding:0 3px;border-radius:2px;color:#0a0a0a;background:${mpAgCol(mpAgI(p))};font:800 9.5px var(--mono),monospace">${mpAgTag(mpAgI(p))}</i><b>${esc(p.name)}</b> <span class="mute">${p.ovr}</span></td><td>${p.k}</td><td>${p.d}</td><td>${p.a}</td><td class="fk">${p.fk}</td><td>${p.K+(M.mapDone?0:p.k)}/${p.D+(M.mapDone?0:p.d)}</td></tr>`).join("")}</table></div>`;
   box.innerHTML=tb("h")+tb("g"); }
 function mpApplyRound(R){ const M=MP.match; if(!M) return; mpHideStrat(); if(MP.role==="guest"){ M.mi=R.mi; M.rn=R.rn+1; M.score=R.score; ["h","g"].forEach(s=>R.stats[s].forEach((a,i)=>{ const p=M[s].pl[i]; p.k=a[0]; p.d=a[1]; p.a=a[2]; p.fk=a[3]; })); }
   mpGLRound(R); mpRoundStartFx(R); setTimeout(()=>{ mpScoreUI(); mpStatsUI(); mpRoundEndFx(R); },mpRoundMs(R)); if(R.hl) setTimeout(()=>mpHighlight(R),mpRoundMs(R)+250);
-  if(R.to){ MP.toLeft=R.to[mpMe()]; const tb=$("#mpTOb"); if(tb) tb.textContent=mpL("타임아웃","Timeout","タイムアウト","暂停")+" ("+MP.toLeft+")"; }
+  if(R.tos){ MP.toLeft=R.tos[mpMe()]; const tb=$("#mpTOb"); if(tb) tb.textContent=mpL("타임아웃","Timeout","タイムアウト","暂停")+" ("+MP.toLeft+")"; }
   let chainLine=""; try{ const me=mpMe(); MP.scout=MP.scout||{def:{},atk:{}}; if(R.atk===me){ Object.entries(R.dp.dist||{}).forEach(([k,n])=>MP.scout.def[k]=(MP.scout.def[k]||0)+n); } else { const k=R.target||"Mid"; MP.scout.atk[k]=(MP.scout.atk[k]||0)+1; }
     const c=R.ctxt&&R.ctxt[me]; if(c){ chainLine=`<br><span class="mpchain">${mpL("연계","Chain","連携","连携")} ${c.v>=0?"+":""}${c.v}${c.read?" ("+mpL("상대가 읽음","read by opponent","相手に読まれた","被对手看穿")+")":""}${c.rd?" | "+(c.rd.hit?mpL("예측 적중","read hit","予測的中","预测命中"):mpL("예측 빗나감","read missed","予測外れ","预测落空"))+(c.rd.name?": "+esc(c.rd.name):""):""}: ${esc(c.txt)}</span>`;
       const role=R.atk===me?"atk":"def", t=mpTacs(), k=TAC_SLOTS.find(q=>t[q]&&t[q].side===role&&comboSig(t[q].combo)===c.sig); if(k){ t[k].m=Math.min(100,t[k].m+1.5*(1-t[k].m/115)); mpTacsSave(t); } } }catch(e){}
@@ -10907,6 +10919,12 @@ function mpGLRound(R){ const S=MPG; const feed=$("#mpFeed"); if(feed) feed.inner
   try{ mpRoundFx(S,R); }catch(e){ console.error(e); } }
 function mpFeedAdd(e){ const feed=$("#mpFeed"); if(!feed) return; const M=MP.match, vt=e.kt==="h"?"g":"h", K=M[e.kt].pl[e.ki], V=M[vt].pl[e.vi];
   const d=document.createElement("div"); d.innerHTML=`<b style="color:${MP_COL[e.kt]}">${esc(K.name)}</b> <span class="mute">&gt;</span> <b style="color:${MP_COL[vt]}">${esc(V.name)}</b>`; feed.appendChild(d); while(feed.children.length>6) feed.firstChild.remove(); }
+/* agent markers (original, no game art): every agent gets its own colour and a 3-letter tag; the headpiece shape shows the role */
+function mpAgI(p){ const a=p&&p.ag; return a!=null&&DB.agents[a]?+a:-1; }
+function mpAgCol(i){ if(i<0) return "#9ca3af"; const h=Math.round((i*137.508)%360), l=[58,46,66][i%3]; return `hsl(${h},78%,${l}%)`; }
+function mpAgRGB(i){ const c=document.createElement("canvas").getContext("2d"); c.fillStyle=mpAgCol(i); const v=c.fillStyle; if(v[0]==="#"){ const n=parseInt(v.slice(1),16); return [(n>>16)/255,((n>>8)&255)/255,(n&255)/255]; } const m=v.match(/\d+/g)||[150,150,150]; return [m[0]/255,m[1]/255,m[2]/255]; }
+function mpAgTag(i){ if(i<0) return "?"; const n=String(DB.agents[i][0]||"").toUpperCase().replace(/[^A-Z]/g,""); return n.slice(0,3)||"?"; }
+function mpAgRole(i){ return i<0?"":(DB.agents[i][2]||""); }
 function mpGLDraw(ts){ const S=MPG; if(!S||S.nogl) return; const gl=S.gl, cv=S.cv, dpr=Math.min(2,window.devicePixelRatio||1), w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) return;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
   gl.viewport(0,0,cv.width,cv.height); gl.clearColor(0.02,0.027,0.04,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
@@ -10942,9 +10960,26 @@ function mpGLDraw(ts){ const S=MPG; if(!S||S.nogl) return; const gl=S.gl, cv=S.c
   ["h","g"].forEach(s=>M[s].pl.forEach((p,i)=>{ const st=S.pl[s+i]; if(!st) return; const dead=st.dead>=0&&el>=st.dead, tt=st.dead>=0?Math.min(el,st.dead):el, P0=mpPosAt(st,tt);
     const x=P0[0]-half+0.5, z=P0[1]-half+0.5, col=mpHex(MP_COL[s]);
     const star=S.rep&&R&&R.hl&&R.hl.i!=null&&R.hl.team===s&&R.hl.i===i; if(star&&!dead) draw(x,0.01,z,1.6,0.06,1.6,[1,0.82,0.2],1);
-    if(dead){ const k=Math.min(1,(el-st.dead)/0.6); if(k<1){ draw(x,0,z,0.75+0.15*k,1.5*(1-k)+0.18*k,0.75+0.15*k,[1-0.65*k,0.3+0.05*k,0.3+0.08*k],1); } else draw(x,0,z,0.9,0.18,0.9,[0.35,0.35,0.38],1); } else { draw(x,0,z,0.75,1.5,0.75,col,1); draw(x,1.5,z,0.5,0.4,0.5,[0.95,0.92,0.88],1); }
-    if(!dead){ const v=[x,2.3,z,1], c=[0,0,0,0]; for(let r=0;r<4;r++) c[r]=vp[r]*v[0]+vp[4+r]*v[1]+vp[8+r]*v[2]+vp[12+r]; if(c[3]>0){ const sx=(c[0]/c[3]*0.5+0.5)*w, sy=(1-(c[1]/c[3]*0.5+0.5))*h; html+=`<div class="lb" style="left:${sx.toFixed(0)}px;top:${sy.toFixed(0)}px;background:${MP_COL[s]}cc">${esc(p.name)}</div>`; } } }));
+    if(dead){ const k=Math.min(1,(el-st.dead)/0.6); if(k<1){ draw(x,0,z,0.75+0.15*k,1.5*(1-k)+0.18*k,0.75+0.15*k,[1-0.65*k,0.3+0.05*k,0.3+0.08*k],1); } else draw(x,0,z,0.9,0.18,0.9,[0.35,0.35,0.38],1); } else { const ai=mpAgI(p), ac=(S.agc=S.agc||{})[ai]||(S.agc[ai]=mpAgRGB(ai)), ro=mpAgRole(ai);
+      draw(x,0,z,0.75,1.5,0.75,col,1); draw(x,1.05,z,0.8,0.22,0.8,ac,1); draw(x,1.5,z,0.5,0.4,0.5,[0.95,0.92,0.88],1); draw(x,1.68,z,0.54,0.12,0.54,ac,1);
+      if(ro==="duelist") draw(x,1.9,z,0.14,0.55,0.14,ac,1);
+      else if(ro==="initiator"){ draw(x-0.16,1.9,z,0.09,0.4,0.09,ac,1); draw(x+0.16,1.9,z,0.09,0.4,0.09,ac,1); }
+      else if(ro==="controller") draw(x,1.9,z,0.78,0.1,0.78,ac,1);
+      else if(ro==="sentinel") draw(x,1.9,z,0.56,0.2,0.2,ac,1); }
+    if(!dead){ const v=[x,2.3,z,1], c=[0,0,0,0]; for(let r=0;r<4;r++) c[r]=vp[r]*v[0]+vp[4+r]*v[1]+vp[8+r]*v[2]+vp[12+r]; if(c[3]>0){ const sx=(c[0]/c[3]*0.5+0.5)*w, sy=(1-(c[1]/c[3]*0.5+0.5))*h; html+=`<div class="lb" style="left:${sx.toFixed(0)}px;top:${sy.toFixed(0)}px;background:${MP_COL[s]}cc"><i class="agt" style="background:${mpAgCol(mpAgI(p))}">${mpAgTag(mpAgI(p))}</i>${esc(p.name)}</div>`; } } }));
   if(lbs&&(S._lf=(S._lf||0)+1)%2===0) lbs.innerHTML=html; }
+/* ---- online counter: every open page sends a small beat to the live servers every 20s; pages seen in the last 50s are counted ---- */
+const ONL={m:{},on:false};
+function onlineStart(){ if(ONL.on||typeof mqSub!=="function"||typeof WebSocket==="undefined") return; ONL.on=true; const tp="vctm2/mp/online";
+  const beat=()=>{ if(!document.hidden) mqPub(tp,JSON.stringify({p:MP_PID})); };
+  mqSub(tp,msg=>{ let o; try{ o=JSON.parse(msg); }catch(e){ return; } if(!o||!o.p) return; if(o.bye){ delete ONL.m[o.p]; onlineShow(); return; }
+    ONL.m[o.p]=Date.now(); if(o.hi&&o.p!==MP_PID&&onlineCount()<300) setTimeout(beat,150+Math.random()*1500); onlineShow(); });
+  mqPub(tp,JSON.stringify({p:MP_PID,hi:1})); setInterval(beat,20000); setInterval(onlineShow,5000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) mqPub(tp,JSON.stringify({p:MP_PID,hi:1})); });
+  addEventListener("pagehide",()=>{ try{ mqPub(tp,JSON.stringify({p:MP_PID,bye:1})); }catch(e){} }); }
+function onlineCount(){ const now=Date.now(); if(typeof MP_PID!=="undefined") ONL.m[MP_PID]=now; for(const k in ONL.m) if(now-ONL.m[k]>50000) delete ONL.m[k]; return Math.max(1,Object.keys(ONL.m).length); }
+function onlineShow(){ const e=document.getElementById("onlineCt"); if(e){ const n=String(onlineCount()); if(e.textContent!==n) e.textContent=n; } }
+(function(){ const st=document.createElement("style"); st.textContent=`.liveCt{display:inline-flex;align-items:center;gap:5px;padding:2px 7px 2px 6px;border-radius:10px;background:rgba(0,0,0,.45);border:1px solid #2a2a2a;font:600 11px var(--mono),monospace;color:#d1d5db;line-height:1}.liveCt i{width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 5px #ef4444;animation:recBlink 1.6s steps(1) infinite}@keyframes recBlink{50%{opacity:.25}}`; document.head.appendChild(st); })();
 /* ==== MP MODULE END ==== */
 /* ==== SAVE TRANSFER: copy a save to another device with a code ====
    Long code: "V1." + base64url(deflate-raw(save JSON)), works offline.
