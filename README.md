@@ -5,7 +5,7 @@ VCT 1부리그 구단이나 Challengers 2부리그 구단 하나를 골라 선�
 
 설치 없이 브라우저에서 바로 실행됩니다. 파일 하나(index.html)로 동작하고, PC와 모바일 모두 지원합니다.
 
-**[게임 플레이하기](www.vctmanager.kro.kr)**
+**[게임 플레이하기] (www.vctmanager.kro.kr)**
 
 ---
 
