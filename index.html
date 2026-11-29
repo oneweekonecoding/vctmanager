@@ -3268,7 +3268,7 @@ function modeOpen(){ closeM(); let el=$("#modeScreen"); if(!el){ document.body.i
       ${card("modeManager()",L("매니저 모드","MANAGER MODE","マネージャー","经理模式"),L("구단을 고르고 운영","Pick a club and run it","球団を選んで運営","选择俱乐部并经营"),L("단장이 되어 선수 영입, 연봉, 전술, 시설, 스폰서를 모두 직접 관리합니다.","As GM you handle signings, pay, tactics, facilities and sponsors.","GMとして全てを管理します。","作为经理管理一切。"),"#ff4655")}
       ${card("pmOpen()",L("플레이 모드","PLAYER MODE","プレイヤー","选手模式"),L("선수 한 명의 커리어","One player's career","一人の選手のキャリア","一名选手的生涯"),L("선수 한 명이 되어 매일 개인 훈련과 휴식을 고르고, 오프시즌마다 들어오는 이적 제안으로 커리어를 쌓습니다.","Become one player, choose daily training and rest, and build a career through offseason offers.","一人の選手として育成し、移籍オファーでキャリアを築きます。","成为一名选手，通过训练和报价打造生涯。"),"#3ddba4")}
       ${card("mpOpen()",L("멀티플레이","MULTIPLAYER","マルチプレイ","多人模式"),L("1대1 온라인 대전","1v1 online match","1対1オンライン対戦","1对1在线对战"),L("6자리 코드로 친구와 연결해 Bo1, Bo3, Bo5 시리즈를 치릅니다. 실제 선수 5명을 직접 고르거나 OVR 구간별 판타스틱 드래프트로 팀을 짭니다.","Connect with a friend by a 6-character code and play a Bo1, Bo3 or Bo5. Pick any 5 real players or build a fantasy draft by OVR tiers.","6桁コードで友達と対戦。Bo1/Bo3/Bo5。","用6位代码与好友对战。"),"#3aa7ff")}
-    </div><div id="modeCont" style="display:none"></div></div>`;
+    </div><div style="margin-top:14px;text-align:center"><button class="ghost" onclick="xfOpen()" style="background:rgba(0,0,0,.55)">${L("다른 기기의 진행 불러오기 (코드 붙여넣기)","Load a save from another device (paste code)","別の端末の進行を読み込む (コード貼り付け)","读取其他设备的进度 (粘贴代码)")}</button></div><div id="modeCont" style="display:none"></div></div>`;
   el.style.display="flex"; }
 function modeContHTML(){ return [1,2,3,4,5,6].map(n=>{ const m=slotMeta(n); return m?`<button class="ghost" style="background:rgba(0,0,0,.55)" onclick="modeLoad(${n})">${n>3?L("플레이","Player","プレイ","选手")+" P"+(n-3):L("매니저","Manager","マネージャー","经理")+" "+n} ${L("이어하기","continue","続ける","继续")}: ${esc(m.name||"")}</button>`:""; }).join(""); }
 function modeRefresh(){ }
@@ -5915,6 +5915,7 @@ function openSettings(){
         <div class="slots st">${(SLOT>=4?[4,5,6]:[1,2,3]).map(n=>`<div class="slot ${SLOT===n?"on":""}"><div class="sn">SLOT ${slotLab(n)}${SLOT===n?" | 현재":""}</div><div class="si">${slotLine(n)}</div><div class="sb"><button class="sbtn" onclick="saveTo(${n})">${SLOT===n?"저장":"여기에 저장"}</button>${n!==SLOT&&slotMeta(n)?`<button class="sbtn" onclick="loadSlot(${n})">불러오기</button>`:""}${slotMeta(n)?`<button class="sbtn red" onclick="delSlot(${n})">삭제</button>`:""}</div></div>`).join("")}</div></div>
       ${typeof pm==="function"&&!pm()&&!G.gmRetired?`<button class="big danger" onclick="gmRetireSelf()"><span>${L("단장 은퇴하기","Retire as GM","GMを引退する","经理退休")}<small>${L("단장직에서 은퇴합니다. 단장으로서의 커리어(구단, 우승, 수상 경력, 트로피)가 엔딩 크레딧으로 나오고 이 슬롯의 운영은 끝납니다. 되돌릴 수 없습니다.","Retire from the GM job. Your GM career (clubs, titles, awards, trophies) rolls as ending credits and this slot ends. Cannot be undone.","GMを引退します。GMとしてのキャリア（球団、優勝、受賞歴、トロフィー）がエンディングで流れ、このスロットの運営は終わります。元に戻せません。","从经理职位退休。经理生涯（俱乐部、冠军、获奖、奖杯）将作为片尾字幕播放，此存档结束。无法撤销。")}</small></span><span class="osw neg">RETIRE</span></button>`:""}
       ${typeof pm==="function"&&pm()&&!G.pmRetired?`<button class="big danger" onclick="pmRetireSelf()"><span>${L("선수 은퇴하기","Retire my player","選手を引退させる","让选手退役")}<small>${L("지금 바로 현역에서 은퇴합니다. 은퇴 엔딩이 나오고 이 커리어는 끝납니다. 되돌릴 수 없습니다.","Retire now. The ending plays and this career is over. Can't be undone.","今すぐ現役を引退します。エンディングが流れ、このキャリアは終わります。元に戻せません。","立即退役。将播放结局，这段生涯就此结束。无法撤销。")}</small></span><span class="osw neg">RETIRE</span></button>`:""}
+      <button class="big" onclick="xfOpen()"><span>${L("다른 기기로 옮기기 (코드)","Move to another device (code)","別の端末へ移す (コード)","转移到其他设备 (代码)")}<small>${L("진행을 코드로 만들어 다른 기기에서 붙여넣으면 그대로 이어서 플레이합니다. 다른 기기의 코드도 여기서 불러옵니다.","Turn this save into a code and paste it on another device to keep playing. You can also load a code here.","進行をコードにして別の端末で貼り付けると続きから遊べます。別の端末のコードもここで読み込めます。","把进度生成代码，在另一台设备粘贴即可继续。也可在此读取其他设备的代码。")}</small></span><span class="osw">CODE</span></button>
       <button class="big" onclick="toSelect()"><span>${L("처음 화면으로","Back to title","タイトルへ","返回标题")}<small>${L("현재 진행을 저장하고 모드 선택 화면으로 나갑니다. 다른 슬롯에서 새 게임을 시작할 수 있습니다.","Save and go to the mode screen. You can start a new game in another slot.","進行を保存してモード選択画面へ移動します。別のスロットで新しいゲームを始められます。","保存进度并返回模式选择界面。可在其他存档开始新游戏。")}</small></span><span class="osw">EXIT</span></button>
       <button class="big danger" onclick="$('#cf').classList.add('on')"><span>${L("현재 슬롯 초기화","Reset this slot","このスロットを初期化","重置当前存档")}<small>${L(`슬롯 ${slotLab(SLOT)}의 진행을 지우고 처음 화면(모드 선택)으로 돌아갑니다.`,`Erase slot ${slotLab(SLOT)} and return to the mode screen.`,`スロット${slotLab(SLOT)}の進行を消してモード選択画面に戻ります。`,`清除存档${slotLab(SLOT)}的进度并返回模式选择界面。`)}</small></span><span class="osw neg">RESET</span></button>
       <div class="confirm" id="cf">정말 슬롯 ${slotLab(SLOT)}을 지울까요? 지금까지의 진행은 복구할 수 없습니다.
@@ -6159,8 +6160,13 @@ function fixturesHTML(reg){ const my=T(G.team).region, p0=curPhase(), out=[]; if
 .mrtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.mrhd{margin:4px 0 8px}.mrcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.mrcols{grid-template-columns:1fr}}
 .mrteam{font-size:13px;color:#9a9a9a;margin-bottom:4px}.mrteam.w{color:#fff;font-weight:700}.mrcols .tbl td,.mrcols .tbl th{padding:5px 6px;font-size:12px}`; document.head.appendChild(st); })();
 
+/* upsets: per difficulty, how often a favourite has an off day and how flat strength gaps are */
+const UPSET={basic:{S:5.6,sd:2.4,p:0.24},rebuild:{S:5.6,sd:2.4,p:0.22},chal:{S:5.0,sd:2.0,p:0.18},hard:{S:4.4,sd:1.6,p:0.12},imp:{S:4.0,sd:1.3,p:0.08}};
+function UP(){ return UPSET[(G&&G.diff)||"basic"]||UPSET.basic; }
+function offDay(gap){ const U=UP(); return gap>0&&Math.random()<U.p ? -Math.min(7,2.6+gap*0.45) : 0; }
+function upsetP(a,b){ const U=UP(); let ga=tStr(a), gb=tStr(b); const g=ga-gb; ga+=gauss()*U.sd+offDay(g); gb+=gauss()*U.sd+offDay(-g); return 1/(1+Math.exp(-(ga-gb)/U.S)); }
 function simAI(a,b,bo){
-  const p=1/(1+Math.exp(-(tStr(a)-tStr(b))/3.5)), need=Math.ceil(bo/2); let x=0,y=0;
+  const p=upsetP(a,b), need=Math.ceil(bo/2); let x=0,y=0;
   while(x<need&&y<need){ Math.random()<p?x++:y++; }
   const w=x>y?a:b, l=w===a?b:a;
   if(G.form) [[a,x>y],[b,y>x]].forEach(([k,won])=>{ if(G.form[k]) G.form[k]=G.form[k].concat([won?"W":"L"]).slice(-5); });
@@ -6657,7 +6663,7 @@ function bgPiShown(){ const p0=curPhase(); if(p0.type==="league") return G.sea.p
 function bgFrac(pi){ if(pi<G.sea.pi) return 1; if(pi>G.sea.pi) return 0; const ph=G.sea.ph, p0=PHASES[pi]; if(!ph) return 0; if(ph.done||p0.type!=="league") return 1;
   if(ph.t2&&ph.B){ const ms=ph.B.m, dn=ms.filter(m=>m.w).length; if(ph.stage==="rr") return 0.8*dn/Math.max(1,ms.length); if(ph.stage==="po") return 0.8+0.2*dn/Math.max(1,ms.length); return 1; }
   if(ph.po) return ph.champ?1:0.9; return 0.8*Math.min(1,(ph.round||0)/Math.max(1,p0.rounds)); }
-function bgSim(a,b,bo){ const p=1/(1+Math.exp(-(tStr(a)-tStr(b))/3.5)), need=Math.ceil(bo/2); let x=0,y=0; while(x<need&&y<need){ Math.random()<p?x++:y++; } return {w:x>y?a:b,l:x>y?b:a,s:x>y?[x,y]:[y,x],sa:[x,y]}; }
+function bgSim(a,b,bo){ const p=upsetP(a,b), need=Math.ceil(bo/2); let x=0,y=0; while(x<need&&y<need){ Math.random()<p?x++:y++; } return {w:x>y?a:b,l:x>y?b:a,s:x>y?[x,y]:[y,x],sa:[x,y]}; }
 function bgMake(lg,keys,pi){ const p0=PHASES[pi];
   const mem=keys.filter(k=>T(k)&&T(k).t2&&k!==G.team).sort((a,b)=>tStr(b)-tStr(a)).slice(0,10); if(isT2()&&T(G.team).lg===lg) return null;
   const rr=hgRR(mem); const ms=[]; const st={}; mem.forEach(k=>st[k]={w:0,l:0,md:0});
@@ -6930,11 +6936,15 @@ function mkSide(ids, team){
   while(list.length<5) list.push({id:"sub"+list.length,name:L("대체 선수","Stand-in","代役","替补"),role:"sentinel",ovr:45,aim:30,fire:30,entry:30,cons:30,util:30});
   return list.map(p=>({...p,team,k:0,d:0,a:0,mk:0,md:0,ma:0}));
 }
+function matchForm(o){ try{ const U=UP(), gap=tStr(o)-myPower(); let v=gauss()*U.sd*0.35;
+    if(gap>0&&Math.random()<U.p) v-=Math.min(5,2+gap*0.35);
+    else if(gap<0&&Math.random()<0.3-U.p) v+=Math.min(4,1.5+(-gap)*0.25);
+    return v; }catch(e){ return 0; } }
 function openMatch(){
   clearUndo();
   const fx=G.sea.fx; if(!fx) return; const o=T(fx.opp), st={po:fx.po,label:fx.label,bo:fx.bo,map:fx.map||null};
   const pw=predWin(o.key,st), pWin=pw.live;
-  MX={o:o.key,st,maps:[],mi:0,series:[0,0],pWin,pAuto:pw.auto,me:mkSide(starters().map(r=>r.id),"me"),op:mkSide(rosterOf(o.key),"op"),speed:2,maplog:[],manual:{atk:null,def:null}};
+  MX={o:o.key,st,maps:[],mi:0,series:[0,0],pWin,pAuto:pw.auto,oform:matchForm(o.key),me:mkSide(starters().map(r=>r.id),"me"),op:mkSide(rosterOf(o.key),"op"),speed:2,maplog:[],manual:{atk:null,def:null}};
   $("#mt").classList.add("on"); startVeto();
 }
 function initMapState(){
@@ -6955,7 +6965,7 @@ function teamMod(team){
   let v=(G.co?coachMod(team):0)+buffSum(team)+Math.min(2,Math.max(-2,(MX.streak[team==="me"?0:1])*0.5));
   if(team==="me"){ const st=starters(); const ac=st.length?st.reduce((s,r)=>s+r.cond,0)/st.length:70, af=st.length?st.reduce((s,r)=>s+r.fat,0)/st.length:30;
     v+=(G.synergy-50)/12+(G.maps[MX.map]-50)/12+(ac-75)/15-af/30-(1-commScore(starters().map(r=>r.id),G.team))*5+iglBonus(starters().map(r=>r.id),G.team); }
-  else v+=(aiMap(MX.o,MX.map)-55)/12+AI_FLAT+(MX.skip?autoPen():0)+aiEdge()-(1-commScore(rosterOf(MX.o),MX.o))*5+iglBonus(rosterOf(MX.o),MX.o);
+  else v+=(MX.oform||0)+(aiMap(MX.o,MX.map)-55)/12+AI_FLAT+(MX.skip?autoPen():0)+aiEdge()-(1-commScore(rosterOf(MX.o),MX.o))*5+iglBonus(rosterOf(MX.o),MX.o);
   return v;
 }
 /* ---- light economy + round highlights (clutch / ace / thrifty) ---- */
@@ -8464,7 +8474,13 @@ function renderTicker(){
   el.innerHTML=news.map((n,i)=>`<span data-i="${i}"><em style="color:${NEWS_COLOR[n[0]]||"#93B4FF"}">[${n[0]}]</em> ${esc(n[1])}</span>`).join("");
   const len=news.reduce((s,n)=>s+n[1].length+12,0); el.style.animationDuration=Math.max(90,Math.round(len*0.2))+"s";
   const tk=$("#ticker"); if(tk&&!tk._b){ tk._b=1; bindNewsPress(tk); }
+  try{ o3NewsSync(); }catch(e){}
 }
+function o3NewsSync(force){ const box=$("#o3news"), t=$("#o3tickTxt"), src=$("#tickTxt"); if(!box||!t) return;
+  if(force||!src||!src.innerHTML){ try{ const news=newsList(); G._news=news; t.innerHTML=news.map((n,i)=>`<span data-i="${i}"><em style="color:${NEWS_COLOR[n[0]]||"#93B4FF"}">[${n[0]}]</em> ${esc(n[1])}</span>`).join(""); const len=news.reduce((a,n)=>a+n[1].length+12,0); t.style.animationDuration=Math.max(90,Math.round(len*0.2))+"s"; }catch(e){} }
+  else if(t.innerHTML!==src.innerHTML){ t.innerHTML=src.innerHTML; t.style.animationDuration=src.style.animationDuration; }
+  box.style.display=t.textContent.trim()?"":"none";
+  if(!box._b){ box._b=1; bindNewsPress(box); } }
 /* long press: 0.45s on the news bar. On a headline -> that story in detail, elsewhere -> full list. Short tap on NEWS label -> list */
 function bindNewsPress(tk){
   let tm=null, fired=false, sx=0, sy=0;
@@ -8995,7 +9011,7 @@ var FAST=false;
 function autoMatch(){
   const fx=G.sea.fx; if(!fx) return false; const o=T(fx.opp), st={po:fx.po,label:fx.label,bo:fx.bo};
   const pw=predWin(o.key,st), pWin=pw.live;
-  MX={o:o.key,st,maps:[],mi:0,series:[0,0],pWin,pAuto:pw.auto,me:mkSide(starters().map(r=>r.id),"me"),op:mkSide(rosterOf(o.key),"op"),speed:2,maplog:[],manual:{atk:null,def:null}};
+  MX={o:o.key,st,maps:[],mi:0,series:[0,0],pWin,pAuto:pw.auto,oform:matchForm(o.key),me:mkSide(starters().map(r=>r.id),"me"),op:mkSide(rosterOf(o.key),"op"),speed:2,maplog:[],manual:{atk:null,def:null}};
   const pool=[...MAPS].sort((a,b)=>(G.maps[b]-G.maps[a])+(Math.random()-0.5)*30);
   MX.maps=pool.slice(0,fx.bo); MX.meAtkArr=MX.maps.map(()=>Math.random()<0.5); MX.weA=Math.random()<0.5;
   quickSeries(); return true;
@@ -10854,6 +10870,86 @@ function mpGLDraw(ts){ const S=MPG; if(!S||S.nogl) return; const gl=S.gl, cv=S.c
     if(!dead){ const v=[x,2.3,z,1], c=[0,0,0,0]; for(let r=0;r<4;r++) c[r]=vp[r]*v[0]+vp[4+r]*v[1]+vp[8+r]*v[2]+vp[12+r]; if(c[3]>0){ const sx=(c[0]/c[3]*0.5+0.5)*w, sy=(1-(c[1]/c[3]*0.5+0.5))*h; html+=`<div class="lb" style="left:${sx.toFixed(0)}px;top:${sy.toFixed(0)}px;background:${MP_COL[s]}cc">${esc(p.name)}</div>`; } } }));
   if(lbs&&(S._lf=(S._lf||0)+1)%2===0) lbs.innerHTML=html; }
 /* ==== MP MODULE END ==== */
+/* ==== SAVE TRANSFER: copy a save to another device with a code ====
+   Long code: "V1." + base64url(deflate-raw(save JSON)), works offline.
+   Short code: the long code is kept on jsonblob.com (public JSON store, removed after 75 days without access); the code is the blob id in base36. */
+const XF_URL="https://jsonblob.com/api/jsonBlob";
+const XF={code:"",short:"",g:null,busy:false};
+function xfB64(u8){ let s=""; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function xfUnB64(t){ t=t.replace(/-/g,"+").replace(/_/g,"/"); while(t.length%4) t+="="; const s=atob(t), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
+function xfCoBase(id){ return (typeof COACH_DB!=="undefined"&&COACH_DB.find(c=>c.id===id))||(typeof COACH_T2!=="undefined"&&COACH_T2.find(c=>c.id===id))||null; }
+const XF_COF=["n","real","nat","car"];
+function xfSlim(o){ delete o._news; if(o.co) for(const id in o.co){ const c=o.co[id], b=xfCoBase(id); if(!c||!b||c.gen) continue; XF_COF.forEach(f=>{ if(f in c&&JSON.stringify(c[f])===JSON.stringify(b[f])) delete c[f]; }); } o._xf=1; return o; }
+function xfFat(o){ if(o&&o._xf){ if(o.co) for(const id in o.co){ const c=o.co[id], b=xfCoBase(id); if(!c||!b) continue; XF_COF.forEach(f=>{ if(!(f in c)&&f in b) c[f]=JSON.parse(JSON.stringify(b[f])); }); } delete o._xf; } return o; }
+async function xfPack(g){ if(typeof CompressionStream==="undefined") throw new Error("no CompressionStream");
+  const o=xfSlim(JSON.parse(JSON.stringify(g)));
+  const st=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  return "V1."+xfB64(new Uint8Array(await new Response(st).arrayBuffer())); }
+async function xfUnpack(code){ code=String(code||"").replace(/\s+/g,""); if(!/^V1\./.test(code)) throw new Error("bad code");
+  if(typeof DecompressionStream==="undefined") throw new Error("no DecompressionStream");
+  const st=new Blob([xfUnB64(code.slice(3))]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return xfFat(JSON.parse(await new Response(st).text())); }
+function xfFetch(url,opt,ms){ const ac=typeof AbortController!=="undefined"?new AbortController():null; const tm=setTimeout(()=>{ try{ ac&&ac.abort(); }catch(e){} },ms||20000);
+  return fetch(url,Object.assign({},opt||{},ac?{signal:ac.signal}:{})).finally(()=>clearTimeout(tm)); }
+function xfIdToCode(id){ id=String(id).trim(); if(/^\d+$/.test(id)) return "VCT-"+BigInt(id).toString(36).toUpperCase(); if(/^[0-9a-f]+$/i.test(id)) return "VCT-H"+BigInt("0x"+id).toString(36).toUpperCase(); return "VCT-X"+id; }
+function xfCodeToId(c){ c=String(c).trim().replace(/\s+/g,""); const m=c.match(/^VCT-?(.+)$/i); if(!m) return null; let t=m[1];
+  const b36=s=>{ let v=0n; for(const ch of s.toLowerCase()){ const d=parseInt(ch,36); if(isNaN(d)) throw new Error("bad code"); v=v*36n+BigInt(d); } return v; };
+  if(/^X/i.test(t)) return t.slice(1); if(/^H/i.test(t)) return b36(t.slice(1)).toString(16).padStart(24,"0"); return b36(t).toString(); }
+async function xfUpload(code){ const r=await xfFetch(XF_URL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({vct:1,d:code})},25000);
+  if(!r.ok) throw new Error("upload "+r.status);
+  let id=r.headers.get("x-jsonblob")||r.headers.get("X-jsonblob-id")||""; if(!id){ const loc=r.headers.get("location")||""; id=loc.split("/").pop(); }
+  if(!id) throw new Error("no id"); return xfIdToCode(id); }
+async function xfDownload(short){ const id=xfCodeToId(short); if(!id) throw new Error("bad code");
+  const r=await xfFetch(XF_URL+"/"+encodeURIComponent(id),{headers:{"Accept":"application/json"}},25000); if(!r.ok) throw new Error("download "+r.status);
+  const j=await r.json(); if(!j||!j.d) throw new Error("empty"); return j.d; }
+function xfCopy(id,btn){ const el=$("#"+id); if(!el) return; const txt=el.value||el.textContent; const ok=()=>{ toast(L("복사했습니다.","Copied.","コピーしました。","已复制。")); if(btn){ const o=btn.textContent; btn.textContent=L("복사됨","Copied","コピー済み","已复制"); setTimeout(()=>btn.textContent=o,1500); } };
+  try{ navigator.clipboard.writeText(txt).then(ok,()=>{ el.select&&el.select(); document.execCommand("copy"); ok(); }); }catch(e){ try{ el.select&&el.select(); document.execCommand("copy"); ok(); }catch(x){} } }
+function xfOpen(){ try{ closeSettings(); }catch(e){} XF.g=null; XF.code=""; XF.short="";
+  $("#md").style.setProperty("--c","#3aa7ff");
+  $("#md").innerHTML=`<button class="x" onclick="closeM()">x</button>
+    <h2 style="margin:0 0 4px">${L("다른 기기로 옮기기","Move to another device","別の端末へ移す","转移到其他设备")}</h2>
+    <p class="mute" style="font-size:12px;margin:0 0 14px">${L("이 기기에서 코드를 만들고, 다른 기기의 처음 화면이나 설정에서 그 코드를 붙여넣으면 같은 진행으로 이어서 플레이합니다.","Make a code here, then paste it on the other device (title screen or Settings) to continue the same save.","ここでコードを作り、別の端末のタイトル画面か設定で貼り付けると同じ進行で続けられます。","在此生成代码，到另一台设备的标题画面或设置中粘贴，即可继续同一进度。")}</p>
+    ${G?`<div class="xfbox"><b>${L("1. 이 기기의 진행을 코드로 만들기","1. Make a code from this save","1. この端末の進行をコードにする","1. 把当前进度生成代码")}</b>
+      <div class="mute" style="font-size:12px;margin:4px 0 8px">${esc(T(G.team).name)} | ${G.sea?G.sea.yr:""} WEEK ${G.week}</div>
+      <button class="sbtn" id="xfMk" onclick="xfMake()">${L("코드 만들기","Make code","コードを作る","生成代码")}</button>
+      <div id="xfOut"></div></div>`:""}
+    <div class="xfbox"><b>${G?L("2. 다른 기기의 코드 붙여넣기","2. Paste a code from another device","2. 別の端末のコードを貼り付け","2. 粘贴其他设备的代码"):L("코드 붙여넣기","Paste a code","コードを貼り付け","粘贴代码")}</b>
+      <textarea id="xfIn" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="VCT-... / V1...." style="width:100%;margin-top:8px;background:#111;color:#eee;border:1px solid #333;border-radius:4px;padding:8px;font:12px var(--mono),monospace;resize:vertical"></textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sbtn" onclick="xfRead()">${L("불러오기","Load","読み込む","读取")}</button><button class="sbtn" onclick="xfPaste()">${L("클립보드에서 붙여넣기","Paste from clipboard","クリップボードから貼り付け","从剪贴板粘贴")}</button></div>
+      <div id="xfSlots"></div></div>`;
+  $("#ov").classList.add("on"); }
+function xfPaste(){ try{ navigator.clipboard.readText().then(t=>{ $("#xfIn").value=t; },()=>toast(L("직접 길게 눌러 붙여넣어 주세요.","Long-press the box to paste.","枠を長押しして貼り付けてください。","请长按输入框粘贴。"))); }catch(e){ toast(L("직접 길게 눌러 붙여넣어 주세요.","Long-press the box to paste.","枠を長押しして貼り付けてください。","请长按输入框粘贴。")); } }
+async function xfMake(){ if(!G||XF.busy) return; XF.busy=true; const out=$("#xfOut"), mk=$("#xfMk"); if(mk) mk.disabled=true;
+  out.innerHTML=`<p class="mute" style="font-size:12px;margin-top:8px">${L("만드는 중...","Making...","作成中...","生成中...")}</p>`;
+  try{ flushSave(); try{ carSync(); coSync(); }catch(e){} XF.code=await xfPack(G); }
+  catch(e){ console.error(e); XF.busy=false; if(mk) mk.disabled=false; out.innerHTML=`<p class="neg" style="font-size:12px">${L("이 브라우저에서는 코드를 만들 수 없습니다. 브라우저를 최신 버전으로 업데이트해 주세요.","This browser can't make the code. Please update it.","このブラウザではコードを作れません。最新版に更新してください。","此浏览器无法生成代码，请更新到最新版本。")}</p>`; return; }
+  const longHTML=`<details style="margin-top:10px"><summary class="mute" style="font-size:12px;cursor:pointer">${L(`인터넷 없이 옮기는 긴 코드 (${XF.code.length.toLocaleString()}자)`,`Long offline code (${XF.code.length.toLocaleString()} chars)`,`オフライン用の長いコード (${XF.code.length.toLocaleString()}文字)`,`离线长代码 (${XF.code.length.toLocaleString()}字)`)}</summary>
+    <textarea id="xfLong" rows="3" readonly style="width:100%;margin-top:6px;background:#111;color:#9ca3af;border:1px solid #333;border-radius:4px;padding:8px;font:11px var(--mono),monospace">${XF.code}</textarea>
+    <button class="sbtn" onclick="xfCopy('xfLong',this)">${L("긴 코드 복사","Copy long code","長いコードをコピー","复制长代码")}</button></details>`;
+  out.innerHTML=`<p class="mute" style="font-size:12px;margin-top:8px">${L("짧은 코드를 받는 중...","Getting a short code...","短いコードを取得中...","正在获取短代码...")}</p>`+longHTML;
+  try{ XF.short=await xfUpload(XF.code);
+    out.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><input id="xfShort" readonly value="${XF.short}" style="flex:1;min-width:180px;height:40px;background:#111;color:#fff;border:1px solid #3aa7ff;border-radius:4px;padding:0 10px;font:700 18px var(--mono),monospace;letter-spacing:1px"><button class="sbtn" onclick="xfCopy('xfShort',this)">${L("복사","Copy","コピー","复制")}</button></div>
+      <p class="mute" style="font-size:11.5px;margin:6px 0 0">${L("이 코드는 75일 동안 쓰지 않으면 사라집니다. 코드를 아는 사람은 누구나 이 저장을 불러올 수 있습니다. 코드를 만든 뒤의 진행은 들어가지 않습니다.","Unused codes expire after 75 days. Anyone with the code can load this save. Progress after making the code is not included.","75日使われないと消えます。コードを知る人は誰でも読み込めます。作成後の進行は含まれません。","75天未使用会失效。知道代码的人都能读取此存档。生成后的进度不包含在内。")}</p>`+longHTML; }
+  catch(e){ console.error(e); out.innerHTML=`<p class="neg" style="font-size:12px;margin-top:8px">${L("짧은 코드 서버에 연결하지 못했습니다. 아래 긴 코드를 복사해서 쓰세요.","Couldn't reach the short-code server. Use the long code below.","短いコードのサーバーに接続できません。下の長いコードを使ってください。","无法连接短代码服务器，请使用下方的长代码。")}</p>`+longHTML.replace("<details ","<details open "); }
+  XF.busy=false; if(mk) mk.disabled=false; }
+async function xfRead(){ if(XF.busy) return; const raw=($("#xfIn").value||"").trim(), box=$("#xfSlots"); if(!raw) return;
+  XF.busy=true; box.innerHTML=`<p class="mute" style="font-size:12px;margin-top:8px">${L("불러오는 중...","Loading...","読み込み中...","读取中...")}</p>`;
+  try{ const code=/^VCT-?/i.test(raw.replace(/\s+/g,""))?await xfDownload(raw):raw; const g=await xfUnpack(code);
+    if(!g||!(g.v===3||g.v===4)||!g.team) throw new Error("bad save"); XF.g=g;
+    const pmode=g.mode==="player", slots=pmode?[4,5,6]:[1,2,3];
+    box.innerHTML=`<p style="font-size:13px;margin:10px 0 6px"><b>${esc((T(g.team)||{}).name||g.team)}</b> | ${g.sea?g.sea.yr:""} WEEK ${g.week} | ${(g.record||{}).w||0}${L("승","W","勝","胜")} ${(g.record||{}).l||0}${L("패","L","敗","负")}</p>
+      <div class="mute" style="font-size:12px;margin-bottom:6px">${L("넣을 슬롯을 고르세요. 그 슬롯의 기존 진행은 덮어씁니다.","Pick a slot. Its current save will be replaced.","入れるスロットを選んでください。既存の進行は上書きされます。","选择存档位，原有进度会被覆盖。")}</div>
+      <div style="display:grid;gap:6px">${slots.map(n=>`<button class="ghost" style="text-align:left;padding:8px 10px" onclick="xfPut(${n})"><b>SLOT ${slotLab(n)}</b> <span style="font-size:12px">${slotLine(n)}</span></button>`).join("")}</div>`; }
+  catch(e){ console.error(e); box.innerHTML=`<p class="neg" style="font-size:12px;margin-top:8px">${/VCT-?/i.test(raw)?L("코드를 찾지 못했습니다. 코드가 맞는지, 인터넷이 연결되어 있는지 확인해 주세요. 만든 지 75일이 지난 코드는 쓸 수 없습니다.","Code not found. Check the code and your connection. Codes expire after 75 days unused.","コードが見つかりません。コードと接続を確認してください。","找不到代码。请检查代码和网络。"):L("코드가 잘리거나 바뀌었습니다. 처음부터 끝까지 다시 복사해 주세요.","The code is cut off or changed. Copy it again in full.","コードが途中で切れているか変わっています。最後までコピーし直してください。","代码不完整或被修改，请完整重新复制。")}</p>`; }
+  XF.busy=false; }
+function xfPut(n){ const g=XF.g; if(!g) return;
+  try{ if(G&&typeof flushSave==="function") flushSave(); }catch(e){}
+  try{ bigDel(slotKey(n)+"_bak"); bigSet(slotKey(n),"LZ1:"+LZS.c(JSON.stringify(g))); }catch(e){ console.error(e); return toast(L("저장 공간이 부족해 넣지 못했습니다.","Not enough storage.","保存容量が足りません。","存储空间不足。")); }
+  if(!tryLoad(n)){ return errBox(L("코드를 불러오지 못했습니다.","Couldn't load the code.","コードを読み込めませんでした。","无法读取代码。"),LOAD_ERR); }
+  SLOT=n; try{ localStorage.setItem("vctmgr_cur",String(n)); localStorage.setItem(slotKey(n)+"_m",JSON.stringify(makeMeta())); }catch(e){}
+  XF.g=null; closeM(); try{ modeHide(); }catch(e){} try{ closeSettings(); }catch(e){} enterLobby(); setTimeout(()=>{ try{ save(true,n); }catch(e){} },300);
+  toast(L(`슬롯 ${slotLab(n)}에 불러왔습니다.`,`Loaded into slot ${slotLab(n)}.`,`スロット${slotLab(n)}に読み込みました。`,`已读取到存档${slotLab(n)}。`)); }
+(function(){ const st=document.createElement("style"); st.textContent=`.xfbox{background:#141416;border:1px solid #262626;border-radius:6px;padding:12px 14px;margin-bottom:10px}.xfbox textarea{box-sizing:border-box}`; document.head.appendChild(st); })();
 /* ==== 3D MODULES (appended from office3d.js and arena3d.js) ==== */
 /* ===== 3D club building: walk-around office with clickable, upgradable rooms (pure CSS 3D, no libraries) ===== */
 const O3={yaw:-28,pitch:58,dist:0,cx:0,cy:40,tgt:null,room:null,raf:0,ptr:new Map(),drag:null,moved:0,bbs:[]};
@@ -11096,7 +11192,7 @@ function o3Hud(){ if(!G) return; { const pe=$("#o3pm"); if(pe){ const ph=o3PmHTM
   if(d) d.textContent=`${G.sea?G.sea.yr:""} ${ph.n||""} W${G.week||""}`;
   if(n){ let nx=""; try{ nx=fxLabel(); }catch(e){} n.textContent=nx; }
   if(b){ const t=String(bb[(G.bi||0)%Math.max(1,bb.length)]||""); b.textContent=t; b.style.display=t?"":"none"; } }
-function o3Refresh(){ const o=$("#o3"); if(!o||!o.classList.contains("on")||!G) return; if(document.body.classList.contains("mton")) return; const lob=$("#lobby"); if(!lob||lob.style.display==="none"){ o3Close(true); return; }
+function o3Refresh(){ const o=$("#o3"); if(!o||!o.classList.contains("on")||!G) return; try{ o3NewsSync(); }catch(e){} if(document.body.classList.contains("mton")) return; const lob=$("#lobby"); if(!lob||lob.style.display==="none"){ o3Close(true); return; }
   o3Slots(); o3Hud(); const sig=o3Sig(); if(sig!==O3.sig){ O3.sig=sig; o3Build(); o3Chips(); o3Occl(); }
   if(O3.room&&$("#o3p").classList.contains("on")){ const r=O3_ROOMS.find(x=>x.k===O3.room); if(r){ $("#o3pTop").innerHTML=`<button class="x" onclick="o3Home()">x</button>`+o3PanelBody(r); $("#o3pActs").innerHTML=o3ActsHTML(r.k); } } }
 function o3Pref(){ try{ return localStorage.getItem("vctmgr_home")!=="2d"; }catch(e){ return true; } }
@@ -11106,11 +11202,11 @@ function o3Open(){ if(!G) return; try{ localStorage.setItem("vctmgr_home","3d");
     <div class="o3bar"><div class="o3row1"><button class="ghost o3i" onclick="o3Home()" title="${L("전체 보기","Overview","全体表示","全景")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg></button>
       <button class="ghost o3i o3set" onclick="openSettings()" title="${L("설정","Settings","設定","设置")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="ghost o3i o3save" onclick="o3SaveNow()" title="${L("저장","Save","保存","保存")}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/><rect x="8" y="13" width="8" height="6"/></svg></button>
       <span style="flex:1"></span><div class="o3sTop" id="o3sTop"></div></div>
-      <div class="o3info"><b id="o3date"></b><span id="o3nx"></span></div><div class="o3brief" id="o3brief" onclick="o3Focus('lobby')"></div></div>
+      <div class="o3info"><b id="o3date"></b><span id="o3nx"></span></div><div class="o3brief" id="o3brief" onclick="o3Focus('lobby')"></div><div class="o3news" id="o3news"><div class="lab">NEWS</div><div class="o3nw"><div class="tr" id="o3tickTxt"></div></div></div></div>
     <div class="o3p" id="o3p"><div id="o3pTop"></div><div id="o3pDock"></div><div id="o3pActs"></div></div>
     <div class="o3dock"><div class="o3hint">${L("드래그: 회전 | 휠, 두 손가락: 확대 | 방이나 선수를 누르세요","Drag to rotate | wheel or pinch to zoom | tap a room or a player","ドラッグ: 回転 | ホイール、2本指: 拡大 | 部屋や選手をタップ","拖动: 旋转 | 滚轮、双指: 缩放 | 点击房间或选手")}</div><div class="o3chips" id="o3chips"></div><div class="o3pm" id="o3pm"></div><div class="o3go" id="o3sGo"></div></div>`;
   el.classList.add("on"); document.body.classList.add("o3on"); try{ const sh=$("#sheet"); if(sh&&sh.parentNode!==document.body){ O3.shP=sh.parentNode; O3.shN=sh.nextSibling; document.body.appendChild(sh); } }catch(e){}
-  document.documentElement.classList.add("ovlock"); O3.dockRoom=null; o3Slots(); O3.sig=o3Sig(); o3Build(); o3Bind(); o3Home(); o3Hud(); clearInterval(O3.iv); O3.iv=setInterval(o3Refresh,800); }
+  document.documentElement.classList.add("ovlock"); O3.dockRoom=null; try{ o3NewsSync(true); }catch(e){} o3Slots(); O3.sig=o3Sig(); o3Build(); o3Bind(); o3Home(); o3Hud(); clearInterval(O3.iv); O3.iv=setInterval(o3Refresh,800); }
 function o3To2D(){ try{ localStorage.setItem("vctmgr_home","2d"); }catch(e){} o3Close(); }
 function o3Close(quiet){ const el=$("#o3"); o3GiveAll(); if(el){ el.classList.remove("on"); el.innerHTML=""; } clearInterval(O3.iv); cancelAnimationFrame(O3.raf); document.body.classList.remove("o3on");
   try{ const sh=$("#sheet"); if(sh&&O3.shP){ O3.shP.insertBefore(sh,O3.shN&&O3.shN.parentNode===O3.shP?O3.shN:null); O3.shP=null; } }catch(e){} document.documentElement.classList.remove("ovlock"); if(!quiet) try{ renderAll(); }catch(e){} }
@@ -11169,6 +11265,14 @@ body.o3on #lobby{visibility:hidden}
 #o3 #tFat{transform:none!important}
 #o3 .o3info{display:flex;gap:8px;align-items:baseline;font-size:12.5px;white-space:nowrap;overflow:hidden;align-self:flex-start;max-width:100%}
 #o3 .o3info span{color:#9ca3af;overflow:hidden;text-overflow:ellipsis}
+#o3 .o3news{display:flex;align-items:center;height:26px;max-width:min(720px,100%);overflow:hidden;background:rgba(10,10,12,.85);border:1px solid #262626;border-radius:3px;margin-top:6px;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#o3 .o3news .lab{flex:none;background:var(--red);color:#fff;font-family:var(--head),Oswald,sans-serif;font-size:12px;letter-spacing:.1em;height:100%;display:flex;align-items:center;padding:0 10px}
+#o3 .o3news .o3nw{overflow:hidden;flex:1;min-width:0}
+#o3 .o3news .tr{white-space:nowrap;display:inline-block;padding-left:100%;animation:tick 90s linear infinite;font-size:12px;color:#d1d5db}
+#o3 .o3news:hover .tr,#o3 .o3news.pressing .tr{animation-play-state:paused}
+#o3 .o3news .tr span{margin-right:40px}
+#o3 .o3news .tr em{font-style:normal;margin-right:6px;font-family:var(--mono)}
+#o3 .o3news{align-self:flex-start;width:min(720px,100%)}
 #o3 .o3brief{align-self:flex-start;max-width:min(720px,100%);font-size:12px;color:#d1d5db;background:rgba(10,10,12,.7);border-left:3px solid #22c55e;padding:4px 10px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 #o3 .o3dock{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#08080a00,#08080af2 35%);display:flex;flex-direction:column;gap:7px;align-items:center}
 #o3 .o3hint{position:static;transform:none;font-size:11px;color:#6b7280;pointer-events:none}
