@@ -10881,27 +10881,45 @@ function xfCoBase(id){ return (typeof COACH_DB!=="undefined"&&COACH_DB.find(c=>c
 const XF_COF=["n","real","nat","car"];
 function xfSlim(o){ delete o._news; if(o.co) for(const id in o.co){ const c=o.co[id], b=xfCoBase(id); if(!c||!b||c.gen) continue; XF_COF.forEach(f=>{ if(f in c&&JSON.stringify(c[f])===JSON.stringify(b[f])) delete c[f]; }); } o._xf=1; return o; }
 function xfFat(o){ if(o&&o._xf){ if(o.co) for(const id in o.co){ const c=o.co[id], b=xfCoBase(id); if(!c||!b) continue; XF_COF.forEach(f=>{ if(!(f in c)&&f in b) c[f]=JSON.parse(JSON.stringify(b[f])); }); } delete o._xf; } return o; }
-async function xfPack(g){ if(typeof CompressionStream==="undefined") throw new Error("no CompressionStream");
+async function xfDeflate(g){ if(typeof CompressionStream==="undefined") throw new Error("no CompressionStream");
   const o=xfSlim(JSON.parse(JSON.stringify(g)));
   const st=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("deflate-raw"));
-  return "V1."+xfB64(new Uint8Array(await new Response(st).arrayBuffer())); }
-async function xfUnpack(code){ code=String(code||"").replace(/\s+/g,""); if(!/^V1\./.test(code)) throw new Error("bad code");
-  if(typeof DecompressionStream==="undefined") throw new Error("no DecompressionStream");
-  const st=new Blob([xfUnB64(code.slice(3))]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(st).arrayBuffer()); }
+async function xfInflate(u8){ if(typeof DecompressionStream==="undefined") throw new Error("no DecompressionStream");
+  const st=new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
   return xfFat(JSON.parse(await new Response(st).text())); }
+async function xfPack(g){ XF.bytes=await xfDeflate(g); return "V1."+xfB64(XF.bytes); }
+async function xfUnpack(code){ code=String(code||"").replace(/\s+/g,""); if(!/^V1\./.test(code)) throw new Error("bad code"); return xfInflate(xfUnB64(code.slice(3))); }
 function xfFetch(url,opt,ms){ const ac=typeof AbortController!=="undefined"?new AbortController():null; const tm=setTimeout(()=>{ try{ ac&&ac.abort(); }catch(e){} },ms||20000);
   return fetch(url,Object.assign({},opt||{},ac?{signal:ac.signal}:{})).finally(()=>clearTimeout(tm)); }
-function xfIdToCode(id){ id=String(id).trim(); if(/^\d+$/.test(id)) return "VCT-"+BigInt(id).toString(36).toUpperCase(); if(/^[0-9a-f]+$/i.test(id)) return "VCT-H"+BigInt("0x"+id).toString(36).toUpperCase(); return "VCT-X"+id; }
-function xfCodeToId(c){ c=String(c).trim().replace(/\s+/g,""); const m=c.match(/^VCT-?(.+)$/i); if(!m) return null; let t=m[1];
-  const b36=s=>{ let v=0n; for(const ch of s.toLowerCase()){ const d=parseInt(ch,36); if(isNaN(d)) throw new Error("bad code"); v=v*36n+BigInt(d); } return v; };
-  if(/^X/i.test(t)) return t.slice(1); if(/^H/i.test(t)) return b36(t.slice(1)).toString(16).padStart(24,"0"); return b36(t).toString(); }
-async function xfUpload(code){ const r=await xfFetch(XF_URL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({vct:1,d:code})},25000);
-  if(!r.ok) throw new Error("upload "+r.status);
-  let id=r.headers.get("x-jsonblob")||r.headers.get("X-jsonblob-id")||""; if(!id){ const loc=r.headers.get("location")||""; id=loc.split("/").pop(); }
-  if(!id) throw new Error("no id"); return xfIdToCode(id); }
-async function xfDownload(short){ const id=xfCodeToId(short); if(!id) throw new Error("bad code");
-  const r=await xfFetch(XF_URL+"/"+encodeURIComponent(id),{headers:{"Accept":"application/json"}},25000); if(!r.ok) throw new Error("download "+r.status);
-  const j=await r.json(); if(!j||!j.d) throw new Error("empty"); return j.d; }
+/* server 1: ntfy.sh (code made here, file kept 3 hours). server 2: jsonblob.com (kept 75 days) */
+const XF_NTFY="https://ntfy.sh/", XF_AB="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function xfRand(n){ const u=new Uint8Array(n); crypto.getRandomValues(u); let s=""; for(const x of u) s+=XF_AB[x%XF_AB.length]; return s; }
+function xfTopic(k){ return "vctm2save"+k.toLowerCase(); }
+async function xfUpNtfy(bytes){ const k=xfRand(8);
+  const r=await xfFetch(XF_NTFY+xfTopic(k)+"?filename=save.bin",{method:"PUT",body:new Blob([bytes])},30000);
+  if(!r.ok) throw new Error("ntfy "+r.status); const j=await r.json().catch(()=>null); if(!j||!j.attachment) throw new Error("ntfy no file");
+  return "VCT-"+k.slice(0,4)+"-"+k.slice(4); }
+async function xfDownNtfy(k){ const r=await xfFetch(XF_NTFY+xfTopic(k)+"/json?poll=1&since=all",{},25000); if(!r.ok) throw new Error("ntfy "+r.status);
+  const lines=(await r.text()).split("\n").filter(Boolean).map(l=>{ try{ return JSON.parse(l); }catch(e){ return null; } }).filter(m=>m&&m.attachment&&m.attachment.url);
+  if(!lines.length) throw new Error("ntfy empty"); const f=await xfFetch(lines[lines.length-1].attachment.url,{},30000); if(!f.ok) throw new Error("ntfy file "+f.status);
+  return new Uint8Array(await f.arrayBuffer()); }
+async function xfUpJson(code){ const r=await xfFetch(XF_URL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({vct:1,d:code})},25000);
+  if(!r.ok) throw new Error("jsonblob "+r.status);
+  let id=r.headers.get("x-jsonblob")||r.headers.get("x-jsonblob-id")||""; if(!id){ const loc=r.headers.get("location")||""; id=loc.split("/").pop(); }
+  if(!id) throw new Error("jsonblob no id"); return "VCT-J"+(/^\d+$/.test(id)?BigInt(id).toString(36):"H"+BigInt("0x"+id).toString(36)).toUpperCase(); }
+async function xfDownJson(t){ const b36=s=>{ let v=0n; for(const ch of s.toLowerCase()){ const d=parseInt(ch,36); if(isNaN(d)) throw new Error("bad code"); v=v*36n+BigInt(d); } return v; };
+  const id=/^H/i.test(t)?b36(t.slice(1)).toString(16).padStart(24,"0"):b36(t).toString();
+  const r=await xfFetch(XF_URL+"/"+id,{headers:{"Accept":"application/json"}},25000); if(!r.ok) throw new Error("jsonblob "+r.status);
+  const j=await r.json(); if(!j||!j.d) throw new Error("jsonblob empty"); return j.d; }
+async function xfUpload(code){ const errs=[];
+  try{ return {code:await xfUpNtfy(XF.bytes),srv:"ntfy"}; }catch(e){ errs.push(String(e&&e.message||e)); }
+  try{ return {code:await xfUpJson(code),srv:"jb"}; }catch(e){ errs.push(String(e&&e.message||e)); }
+  const er=new Error(errs.join(" / ")); throw er; }
+/* returns the save object for a short code */
+async function xfDownload(raw){ const c=String(raw).replace(/\s+/g,"").toUpperCase().replace(/^VCT-?/,"");
+  if(/^J/.test(c)) return xfUnpack(await xfDownJson(c.slice(1)));
+  const k=c.replace(/-/g,""); if(k.length!==8) throw new Error("bad code"); return xfInflate(await xfDownNtfy(k)); }
 function xfCopy(id,btn){ const el=$("#"+id); if(!el) return; const txt=el.value||el.textContent; const ok=()=>{ toast(L("복사했습니다.","Copied.","コピーしました。","已复制。")); if(btn){ const o=btn.textContent; btn.textContent=L("복사됨","Copied","コピー済み","已复制"); setTimeout(()=>btn.textContent=o,1500); } };
   try{ navigator.clipboard.writeText(txt).then(ok,()=>{ el.select&&el.select(); document.execCommand("copy"); ok(); }); }catch(e){ try{ el.select&&el.select(); document.execCommand("copy"); ok(); }catch(x){} } }
 function xfOpen(){ try{ closeSettings(); }catch(e){} XF.g=null; XF.code=""; XF.short="";
@@ -10915,9 +10933,13 @@ function xfOpen(){ try{ closeSettings(); }catch(e){} XF.g=null; XF.code=""; XF.s
       <div id="xfOut"></div></div>`:""}
     <div class="xfbox"><b>${G?L("2. 다른 기기의 코드 붙여넣기","2. Paste a code from another device","2. 別の端末のコードを貼り付け","2. 粘贴其他设备的代码"):L("코드 붙여넣기","Paste a code","コードを貼り付け","粘贴代码")}</b>
       <textarea id="xfIn" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="VCT-... / V1...." style="width:100%;margin-top:8px;background:#111;color:#eee;border:1px solid #333;border-radius:4px;padding:8px;font:12px var(--mono),monospace;resize:vertical"></textarea>
-      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sbtn" onclick="xfRead()">${L("불러오기","Load","読み込む","读取")}</button><button class="sbtn" onclick="xfPaste()">${L("클립보드에서 붙여넣기","Paste from clipboard","クリップボードから貼り付け","从剪贴板粘贴")}</button></div>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sbtn" onclick="xfRead()">${L("불러오기","Load","読み込む","读取")}</button><button class="sbtn" onclick="xfPaste()">${L("클립보드에서 붙여넣기","Paste from clipboard","クリップボードから貼り付け","从剪贴板粘贴")}</button><button class="sbtn" onclick="$('#xfFile').click()">${L("파일 불러오기","Load file","ファイル読み込み","读取文件")}</button><input type="file" id="xfFile" accept=".txt,text/plain" style="display:none" onchange="xfLoadFile(this)"></div>
       <div id="xfSlots"></div></div>`;
   $("#ov").classList.add("on"); }
+function xfFileBtn(){ return `<div style="margin-top:8px"><button class="sbtn" onclick="xfSaveFile()">${L("저장 파일로 내보내기","Export save file","セーブファイルに書き出す","导出存档文件")}</button> <small class="mute">${L("메신저나 클라우드로 파일을 보내고, 다른 기기에서 파일 불러오기를 누르세요.","Send the file by messenger or cloud, then open it with Load file on the other device.","メッセンジャーやクラウドで送り、別の端末でファイル読み込みを押してください。","通过聊天工具或云盘发送，在另一台设备点读取文件。")}</small></div>`; }
+function xfSaveFile(){ if(!XF.code) return; const t=(T(G.team)||{}).name||"save"; const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([XF.code],{type:"text/plain"}));
+  a.download=`VCT-${String(t).replace(/[^A-Za-z0-9]+/g,"")}-${G.sea?G.sea.yr:""}W${G.week}.txt`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); }
+function xfLoadFile(inp){ const f=inp.files&&inp.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ $("#xfIn").value=String(rd.result||"").trim(); inp.value=""; xfRead(); }; rd.readAsText(f); }
 function xfPaste(){ try{ navigator.clipboard.readText().then(t=>{ $("#xfIn").value=t; },()=>toast(L("직접 길게 눌러 붙여넣어 주세요.","Long-press the box to paste.","枠を長押しして貼り付けてください。","请长按输入框粘贴。"))); }catch(e){ toast(L("직접 길게 눌러 붙여넣어 주세요.","Long-press the box to paste.","枠を長押しして貼り付けてください。","请长按输入框粘贴。")); } }
 async function xfMake(){ if(!G||XF.busy) return; XF.busy=true; const out=$("#xfOut"), mk=$("#xfMk"); if(mk) mk.disabled=true;
   out.innerHTML=`<p class="mute" style="font-size:12px;margin-top:8px">${L("만드는 중...","Making...","作成中...","生成中...")}</p>`;
@@ -10927,20 +10949,20 @@ async function xfMake(){ if(!G||XF.busy) return; XF.busy=true; const out=$("#xfO
     <textarea id="xfLong" rows="3" readonly style="width:100%;margin-top:6px;background:#111;color:#9ca3af;border:1px solid #333;border-radius:4px;padding:8px;font:11px var(--mono),monospace">${XF.code}</textarea>
     <button class="sbtn" onclick="xfCopy('xfLong',this)">${L("긴 코드 복사","Copy long code","長いコードをコピー","复制长代码")}</button></details>`;
   out.innerHTML=`<p class="mute" style="font-size:12px;margin-top:8px">${L("짧은 코드를 받는 중...","Getting a short code...","短いコードを取得中...","正在获取短代码...")}</p>`+longHTML;
-  try{ XF.short=await xfUpload(XF.code);
+  try{ const up=await xfUpload(XF.code); XF.short=up.code; XF.srv=up.srv;
     out.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><input id="xfShort" readonly value="${XF.short}" style="flex:1;min-width:180px;height:40px;background:#111;color:#fff;border:1px solid #3aa7ff;border-radius:4px;padding:0 10px;font:700 18px var(--mono),monospace;letter-spacing:1px"><button class="sbtn" onclick="xfCopy('xfShort',this)">${L("복사","Copy","コピー","复制")}</button></div>
-      <p class="mute" style="font-size:11.5px;margin:6px 0 0">${L("이 코드는 75일 동안 쓰지 않으면 사라집니다. 코드를 아는 사람은 누구나 이 저장을 불러올 수 있습니다. 코드를 만든 뒤의 진행은 들어가지 않습니다.","Unused codes expire after 75 days. Anyone with the code can load this save. Progress after making the code is not included.","75日使われないと消えます。コードを知る人は誰でも読み込めます。作成後の進行は含まれません。","75天未使用会失效。知道代码的人都能读取此存档。生成后的进度不包含在内。")}</p>`+longHTML; }
-  catch(e){ console.error(e); out.innerHTML=`<p class="neg" style="font-size:12px;margin-top:8px">${L("짧은 코드 서버에 연결하지 못했습니다. 아래 긴 코드를 복사해서 쓰세요.","Couldn't reach the short-code server. Use the long code below.","短いコードのサーバーに接続できません。下の長いコードを使ってください。","无法连接短代码服务器，请使用下方的长代码。")}</p>`+longHTML.replace("<details ","<details open "); }
+      <p class="mute" style="font-size:11.5px;margin:6px 0 0">${(XF.srv==="ntfy"?L("이 코드는 만든 뒤 3시간 동안만 쓸 수 있습니다.","This code works for 3 hours.","このコードは作成から3時間だけ使えます。","此代码仅在3小时内有效。"):L("이 코드는 75일 동안 쓰지 않으면 사라집니다.","Unused codes expire after 75 days.","75日使われないと消えます。","75天未使用会失效。"))+" "+L("코드를 아는 사람은 누구나 이 저장을 불러올 수 있습니다. 코드를 만든 뒤의 진행은 들어가지 않습니다.","Anyone with the code can load this save. Progress after making the code is not included.","コードを知る人は誰でも読み込めます。作成後の進行は含まれません。","知道代码的人都能读取此存档。生成后的进度不包含在内。")}</p>`+xfFileBtn()+longHTML; }
+  catch(e){ console.error(e); out.innerHTML=`<p class="neg" style="font-size:12px;margin-top:8px">${L("짧은 코드 서버에 연결하지 못했습니다. 저장 파일이나 아래 긴 코드로 옮겨 주세요.","Couldn't reach the short-code servers. Use the save file or the long code below.","短いコードのサーバーに接続できません。セーブファイルか下の長いコードを使ってください。","无法连接短代码服务器，请使用存档文件或下方的长代码。")}</p><p class="mute" style="font-size:10.5px;margin:2px 0 0">${esc(String(e&&e.message||e))}</p>`+xfFileBtn()+longHTML.replace("<details ","<details open "); }
   XF.busy=false; if(mk) mk.disabled=false; }
 async function xfRead(){ if(XF.busy) return; const raw=($("#xfIn").value||"").trim(), box=$("#xfSlots"); if(!raw) return;
   XF.busy=true; box.innerHTML=`<p class="mute" style="font-size:12px;margin-top:8px">${L("불러오는 중...","Loading...","読み込み中...","读取中...")}</p>`;
-  try{ const code=/^VCT-?/i.test(raw.replace(/\s+/g,""))?await xfDownload(raw):raw; const g=await xfUnpack(code);
+  try{ const g=/^VCT-?/i.test(raw.replace(/\s+/g,""))?await xfDownload(raw):await xfUnpack(raw);
     if(!g||!(g.v===3||g.v===4)||!g.team) throw new Error("bad save"); XF.g=g;
     const pmode=g.mode==="player", slots=pmode?[4,5,6]:[1,2,3];
     box.innerHTML=`<p style="font-size:13px;margin:10px 0 6px"><b>${esc((T(g.team)||{}).name||g.team)}</b> | ${g.sea?g.sea.yr:""} WEEK ${g.week} | ${(g.record||{}).w||0}${L("승","W","勝","胜")} ${(g.record||{}).l||0}${L("패","L","敗","负")}</p>
       <div class="mute" style="font-size:12px;margin-bottom:6px">${L("넣을 슬롯을 고르세요. 그 슬롯의 기존 진행은 덮어씁니다.","Pick a slot. Its current save will be replaced.","入れるスロットを選んでください。既存の進行は上書きされます。","选择存档位，原有进度会被覆盖。")}</div>
       <div style="display:grid;gap:6px">${slots.map(n=>`<button class="ghost" style="text-align:left;padding:8px 10px" onclick="xfPut(${n})"><b>SLOT ${slotLab(n)}</b> <span style="font-size:12px">${slotLine(n)}</span></button>`).join("")}</div>`; }
-  catch(e){ console.error(e); box.innerHTML=`<p class="neg" style="font-size:12px;margin-top:8px">${/VCT-?/i.test(raw)?L("코드를 찾지 못했습니다. 코드가 맞는지, 인터넷이 연결되어 있는지 확인해 주세요. 만든 지 75일이 지난 코드는 쓸 수 없습니다.","Code not found. Check the code and your connection. Codes expire after 75 days unused.","コードが見つかりません。コードと接続を確認してください。","找不到代码。请检查代码和网络。"):L("코드가 잘리거나 바뀌었습니다. 처음부터 끝까지 다시 복사해 주세요.","The code is cut off or changed. Copy it again in full.","コードが途中で切れているか変わっています。最後までコピーし直してください。","代码不完整或被修改，请完整重新复制。")}</p>`; }
+  catch(e){ console.error(e); box.innerHTML=`<p class="neg" style="font-size:12px;margin-top:8px">${/VCT-?/i.test(raw)?L("코드를 찾지 못했습니다. 코드가 맞는지, 인터넷이 연결되어 있는지 확인해 주세요. VCT-XXXX-XXXX 형식 코드는 만든 뒤 3시간이 지나면 쓸 수 없습니다.","Code not found. Check the code and your connection. VCT-XXXX-XXXX codes expire 3 hours after they are made.","コードが見つかりません。コードと接続を確認してください。VCT-XXXX-XXXX形式は作成から3時間で無効になります。","找不到代码。请检查代码和网络。VCT-XXXX-XXXX格式的代码3小时后失效。")+`<br><small class="mute">${esc(String(e&&e.message||e))}</small>`:L("코드가 잘리거나 바뀌었습니다. 처음부터 끝까지 다시 복사해 주세요.","The code is cut off or changed. Copy it again in full.","コードが途中で切れているか変わっています。最後までコピーし直してください。","代码不完整或被修改，请完整重新复制。")}</p>`; }
   XF.busy=false; }
 function xfPut(n){ const g=XF.g; if(!g) return;
   try{ if(G&&typeof flushSave==="function") flushSave(); }catch(e){}
