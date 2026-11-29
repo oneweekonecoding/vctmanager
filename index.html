@@ -6466,6 +6466,13 @@ function seasonHTML(){
     h+=`<div class="sub" style="margin-top:12px">참가 팀</div><div style="display:flex;gap:6px;flex-wrap:wrap">${(ph.field||[]).map(k=>`<span class="tag" style="cursor:pointer" onclick="openClub('${k}')">${T(k).name} | ${REG[T(k).region].n}</span>`).join("")||'<span class="mute">-</span>'}</div>
       ${ph.group?`<p class="mute" style="font-size:13px;margin-top:8px">그룹: ${ph.group.map(k=>T(k).name).join(", ")} | 우리 전적 ${ph.gw}승 ${ph.gl}패</p>`:""}${ph.champ?`<p style="margin-top:8px">우승: <b>${T(ph.champ).name}</b></p>`:""}`;
   } else if(p0.type==="off" && lgView===my) h+=`<p class="mute" style="margin-top:12px">오프시즌. 이적시장과 스크림으로 다음 시즌을 준비하세요.</p>`;
+  try{ const mt=T(G.team); if(lgView===my && mt && mt.lg && p0.type!=="league"){ const lg=mt.lg, pts=G.t2pts||{};
+    const mem=Object.keys(pts).filter(k=>T(k)&&T(k).lg===lg); (mem.includes(G.team)?[]:[G.team]).forEach(k=>mem.push(k));
+    const R=mem.sort((x,y)=>(pts[y]||0)-(pts[x]||0)||teamOvr(rosterOf(y))-teamOvr(rosterOf(x)));
+    h+=`<div class="sub" style="margin-top:12px">${esc(t2LgName(lg))} | ${L("서킷 포인트 순위","circuit points","サーキットポイント順位","积分排名")} (${G.sea.yr})</div>
+    <table class="tbl"><tr><th>#</th><th>${L("팀","Team","チーム","战队")}</th><th>${L("서킷 포인트","Circuit pts","サーキットP","积分")}</th><th>OVR</th><th>${L("현재 주전","Current starters","現スタメン","当前首发")}</th></tr>
+    ${R.map((k,i)=>{ const x=T(k); return `<tr onclick="openClub('${k}')" style="cursor:pointer;${k===G.team?"background:rgba(220,38,38,.12)":""}"><td class="num">${i+1}</td><td style="white-space:nowrap"><span style="width:20px;height:20px;display:inline-block;vertical-align:middle;overflow:hidden">${logoImg(x).replace('<img','<img style="width:20px;height:20px"')}</span> ${esc(x.name)}${t2Acad(k)?' <span class="tbadge">ACA</span>':""}</td><td class="num">${pts[k]||0}</td><td class="num">${teamOvr(rosterOf(k))}</td><td class="stl">${stLine(k)}</td></tr>`; }).join("")}</table>
+    <p class="mute" style="font-size:12px;margin-top:6px">${p0.type==="off"?L("오프시즌입니다. 다음 시즌 챌린저스 스플릿 1을 준비하세요.","Off-season. Get ready for next season's Challengers Split 1.","オフシーズンです。来季のChallengersスプリット1に備えましょう。","休赛期。请准备下赛季的Challengers第一赛段。"):L("스플릿 성적으로 쌓인 서킷 포인트입니다. 상위 팀이 Ascension에 나갑니다.","Circuit points from this season's splits. Top teams go to Ascension.","スプリット成績で積み上げたサーキットポイントです。上位チームがAscensionに出場します。","按各赛段成绩累积的积分，排名靠前的战队参加Ascension。")}</p>`; } }catch(e){ console.error(e); }
   try{ h+=fixturesHTML(lgView); }catch(e){ console.error(e); }
   h+=`<div class="sub" style="margin-top:16px">시즌 기록</div><div class="mute" style="font-size:13px;line-height:1.7">${G.sea.hist.slice(-8).reverse().map(esc).join("<br>")||"아직 기록이 없습니다."}</div>`;
   h+=`<div class="sub" style="margin-top:16px">최근 공식 경기</div><div class="mute" style="font-size:13px;line-height:1.7">${G.log.filter(l=>l.includes(" : ")&&!l.startsWith("스크림")).slice(-6).reverse().map(esc).join("<br>")||"아직 공식 경기가 없습니다."}</div>`;
@@ -10310,6 +10317,17 @@ function bfs(M,from,to){
   while(k>=0){ const x=k%W, y=(k-x)/W; if(x===fx&&y===fy) break; out.push([x,y]); k=prev[k]; }
   out.reverse(); return out;
 }
+
+/* ---------- a sheet opened inside the 3D building hides the 3D scene behind it (iOS Safari draws 3D layers through overlays) ---------- */
+function o3ShSync(){ const sh=document.getElementById("sheet"); const on=!!(sh&&sh.classList.contains("on")&&document.body.classList.contains("o3on")); document.body.classList.toggle("o3sh",on); }
+(function(){ ["openSheet","closeSheet"].forEach(n=>{ const f=window[n]; if(typeof f!=="function"||f._sh) return; const g=function(){ const r=f.apply(this,arguments); try{ o3ShSync(); }catch(e){} return r; }; g._sh=1; window[n]=g; });
+  try{ openSheet=window.openSheet; closeSheet=window.closeSheet; }catch(e){}
+  try{ new MutationObserver(()=>o3ShSync()).observe(document.body,{attributes:true,attributeFilter:["class"]}); }catch(e){}
+  try{ const sh=document.getElementById("sheet"); if(sh) new MutationObserver(()=>o3ShSync()).observe(sh,{attributes:true,attributeFilter:["class"]}); }catch(e){}
+  const st=document.createElement("style"); st.textContent=`
+body.o3sh #o3s,body.o3sh #o3bgs{visibility:hidden!important}
+body.o3sh #o3 .o3p,body.o3sh #o3 .o3lbl{display:none!important}
+body.o3on #sheet{transform:translateZ(0);-webkit-transform:translateZ(0);isolation:isolate}`; document.head.appendChild(st); })();
 /* ===== match venues: every competition gets an importance (1-10) and its own arena ===== */
 const ARENAS=[null,
   {n:"챌린저스 스튜디오",e:"Challengers Studio",j:"チャレンジャーズ スタジオ",z:"挑战者赛演播室",cap:180,c:"#64748b",rows:2,scr:0.55,beams:0,fw:0},
