@@ -1082,7 +1082,8 @@ html.ovlock,html.ovlock body{overflow:hidden!important;overscroll-behavior:none}
 #vSplash .vsGlint{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%) no-repeat;background-size:260% 100%;background-position:120% 0;mix-blend-mode:screen;animation:vsGlint 1.1s ease-in-out 1.55s forwards}
 #vSplash .vsGrain{position:absolute;inset:-50%;opacity:.07;background-image:repeating-radial-gradient(circle at 17% 32%,#fff 0 1px,transparent 1px 3px),repeating-radial-gradient(circle at 71% 64%,#fff 0 1px,transparent 1px 4px);animation:vsGrain .5s steps(4) infinite;pointer-events:none}
 #vSplash .vsHand{position:absolute;bottom:9vh;left:50%;transform:translateX(-50%) rotate(-3deg);width:min(78vw,520px);height:auto;overflow:visible;filter:drop-shadow(0 0 6px rgba(255,236,200,.45))}
-#vSplash .vsHand path{stroke:#f5f1ea;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;fill:#f5f1ea;fill-opacity:0;animation:vsWrite .42s cubic-bezier(.5,.1,.4,1) calc(1.7s + var(--i)*.075s) forwards,vsInk .35s ease calc(1.95s + var(--i)*.075s) forwards}
+#vSplash .vsHand path{stroke:#f5f1ea;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;fill:#f5f1ea;fill-opacity:0;animation-name:vsWrite,vsInk;animation-duration:.42s,.35s;animation-timing-function:cubic-bezier(.5,.1,.4,1),ease;animation-delay:1.7s,1.95s;animation-fill-mode:forwards,forwards}
+#vSplash .vsHand.done path{animation:none!important;stroke-dashoffset:0!important;fill-opacity:1!important;stroke-width:4!important}
 @keyframes vsWrite{to{stroke-dashoffset:0}}
 @keyframes vsInk{to{fill-opacity:1;stroke-width:4}}
 #vSplash.out{animation:vsOut .75s ease-in forwards}
@@ -1101,6 +1102,7 @@ html.ovlock,html.ovlock body{overflow:hidden!important;overscroll-behavior:none}
 <div class="vsWrap"><div class="vsLogo"></div><div class="vsGlint"></div></div>
 <svg class="vsHand" viewBox="0 -959 10091 1366" preserveAspectRatio="xMidYMid meet"><g transform="scale(1 -1)" fill="none"><path pathLength="1" style="--i:0" transform="translate(0 0)" d="M622 23Q611 36 609.5 52.5Q608 69 611.5 85.5Q615 102 621.5 117.5Q628 133 634 146Q638 156 650.5 182.5Q663 209 677.5 238.0Q692 267 705.0 292.5Q718 318 723 328V350Q713 355 682.0 336.5Q651 318 610.0 285.5Q569 253 523.0 213.0Q477 173 436.5 136.5Q396 100 366.0 71.5Q336 43 328 34Q306 27 299.5 43.5Q293 60 296.0 89.5Q299 119 308.0 155.5Q317 192 326.5 224.5Q336 257 343.5 280.0Q351 303 350 305Q330 312 308.0 300.0Q286 288 263.0 264.5Q240 241 217.0 209.5Q194 178 171.0 146.5Q148 115 127.0 86.5Q106 58 87.0 40.0Q68 22 51.5 19.0Q35 16 23 34Q22 35 22.0 39.0Q22 43 23 45Q28 55 38.5 76.5Q49 98 62.0 125.0Q75 152 90.0 181.5Q105 211 118.5 237.5Q132 264 142.5 285.0Q153 306 159 316Q164 326 173.0 341.5Q182 357 191.0 371.5Q200 386 207.0 396.5Q214 407 214 407H238Q245 384 236.0 364.0Q227 344 214.5 325.0Q202 306 193.5 287.5Q185 269 193 248Q279 324 325.5 360.0Q372 396 391.0 401.0Q410 406 409.0 386.0Q408 366 400.5 332.0Q393 298 385.5 254.5Q378 211 384 170H396Q402 174 416.0 185.0Q430 196 446.5 209.0Q463 222 477.5 233.0Q492 244 498 248Q509 257 530.0 273.0Q551 289 572.5 305.5Q594 322 611.5 334.5Q629 347 634 350Q638 353 651.5 362.5Q665 372 681.5 383.0Q698 394 713.0 403.5Q728 413 735 418Q750 428 763.0 427.0Q776 426 784.5 417.5Q793 409 795.0 394.5Q797 380 791 362Q767 317 743.5 274.0Q720 231 700.5 187.5Q681 144 668.5 98.0Q656 52 655 0Q650 -3 644.5 0.0Q639 3 634.0 8.0Q629 13 625.5 18.0Q622 23 622 23Z"/><path pathLength="1" style="--i:1" transform="translate(825 0)" d="M79 11Q37 28 26.5 62.0Q16 96 27.0 137.5Q38 179 65.0 223.5Q92 268 125.0 305.0Q158 342 191.5 367.5Q225 393 249 396Q311 404 346.5 387.5Q382 371 395.0 340.0Q408 309 402.0 267.5Q396 226 375.5 184.0Q355 142 322.5 103.0Q290 64 250.5 37.5Q211 11 167.0 2.5Q123 -6 79 11ZM68 68Q76 36 102.0 32.5Q128 29 162.5 45.5Q197 62 235.0 93.5Q273 125 304.5 162.0Q336 199 356.5 236.5Q377 274 376.5 302.0Q376 330 349.5 344.5Q323 359 261 350Q247 337 225.0 318.5Q203 300 179.5 278.0Q156 256 133.0 230.5Q110 205 93.0 178.0Q76 151 68.5 123.0Q61 95 68 68Z"/><path pathLength="1" style="--i:2" transform="translate(1255 0)" d="M29 11Q27 12 29.5 34.5Q32 57 37.0 91.0Q42 125 50.0 166.0Q58 207 67.0 244.5Q76 282 86.5 310.5Q97 339 107 350Q114 357 121.0 350.5Q128 344 135.0 334.5Q142 325 149.0 317.5Q156 310 164 316Q192 355 225.5 390.5Q259 426 300 452Q304 455 322.0 461.5Q340 468 363.0 474.5Q386 481 410.5 485.5Q435 490 452.5 489.5Q470 489 476.5 480.5Q483 472 470 452Q410 451 358.0 417.0Q306 383 262.0 333.0Q218 283 182.0 224.5Q146 166 119.5 116.0Q93 66 75.5 33.0Q58 0 50 0Q49 0 41.0 4.5Q33 9 29 11Z"/><path pathLength="1" style="--i:3" transform="translate(1741 0)" d="M85 11Q55 21 39.5 41.5Q24 62 19.0 87.0Q14 112 17.5 139.5Q21 167 29 192Q59 224 96.5 265.5Q134 307 176.0 347.0Q218 387 263.5 421.5Q309 456 356 474Q372 481 381.5 473.5Q391 466 395.0 450.0Q399 434 398.5 413.0Q398 392 395.0 372.0Q392 352 387.0 336.0Q382 320 377 314Q365 300 330.5 281.0Q296 262 254.0 239.5Q212 217 170.0 193.0Q128 169 101.0 145.5Q74 122 69.0 99.0Q64 76 97 57Q131 53 179.5 60.5Q228 68 278.5 80.5Q329 93 376.0 106.5Q423 120 453 128L465 117Q443 88 393.0 64.0Q343 40 285.0 24.5Q227 9 172.0 4.5Q117 0 85 11ZM324 393Q323 394 309.0 384.5Q295 375 274.5 359.5Q254 344 230.5 325.5Q207 307 187.5 291.0Q168 275 155.0 263.5Q142 252 144 252Q160 249 185.5 256.5Q211 264 238.5 278.0Q266 292 291.0 309.5Q316 327 330.5 344.0Q345 361 345.5 374.0Q346 387 324 393Z"/><path pathLength="1" style="--i:4" transform="translate(2714 0)" d="M18 34Q16 35 16.0 39.0Q16 43 18 45Q31 71 47.0 113.5Q63 156 81.0 206.5Q99 257 117.5 311.5Q136 366 154.5 416.5Q173 467 191.0 509.0Q209 551 225.0 576.5Q241 602 254.0 606.5Q267 611 277 587Q286 564 282.0 539.5Q278 515 266.5 489.5Q255 464 239.5 437.5Q224 411 211.0 385.0Q198 359 190.0 333.0Q182 307 186 282Q214 289 236.5 309.0Q259 329 280.5 351.5Q302 374 325.0 393.0Q348 412 378 418Q425 427 457.0 413.5Q489 400 504.5 372.0Q520 344 519.0 305.0Q518 266 499.0 224.0Q480 182 442.0 142.0Q404 102 346.0 71.0Q288 40 209.0 23.0Q130 6 29 11Q27 13 22.5 22.0Q18 31 18 34ZM107 90Q106 86 106.0 73.5Q106 61 107 57Q174 48 241.5 67.5Q309 87 362.0 128.5Q415 170 446.0 230.0Q477 290 470 362Q469 364 464.5 368.0Q460 372 458 373Q425 378 389.0 367.0Q353 356 317.0 334.5Q281 313 247.5 283.0Q214 253 186.0 220.0Q158 187 137.5 153.0Q117 119 107 90Z"/><path pathLength="1" style="--i:5" transform="translate(3262 0)" d="M85 11Q55 21 39.5 41.5Q24 62 19.0 87.0Q14 112 17.5 139.5Q21 167 29 192Q59 224 96.5 265.5Q134 307 176.0 347.0Q218 387 263.5 421.5Q309 456 356 474Q372 481 381.5 473.5Q391 466 395.0 450.0Q399 434 398.5 413.0Q398 392 395.0 372.0Q392 352 387.0 336.0Q382 320 377 314Q365 300 330.5 281.0Q296 262 254.0 239.5Q212 217 170.0 193.0Q128 169 101.0 145.5Q74 122 69.0 99.0Q64 76 97 57Q131 53 179.5 60.5Q228 68 278.5 80.5Q329 93 376.0 106.5Q423 120 453 128L465 117Q443 88 393.0 64.0Q343 40 285.0 24.5Q227 9 172.0 4.5Q117 0 85 11ZM324 393Q323 394 309.0 384.5Q295 375 274.5 359.5Q254 344 230.5 325.5Q207 307 187.5 291.0Q168 275 155.0 263.5Q142 252 144 252Q160 249 185.5 256.5Q211 264 238.5 278.0Q266 292 291.0 309.5Q316 327 330.5 344.0Q345 361 345.5 374.0Q346 387 324 393Z"/><path pathLength="1" style="--i:6" transform="translate(3697 0)" d="M91 11Q90 13 90.0 22.0Q90 31 91 34Q94 45 102.0 72.5Q110 100 119.0 130.5Q128 161 136.0 188.0Q144 215 147 226Q151 240 156.0 258.5Q161 277 158 294Q143 296 121.0 290.5Q99 285 77.5 281.5Q56 278 37.5 281.5Q19 285 11 305Q23 330 47.0 337.5Q71 345 99.0 348.0Q127 351 152.5 357.0Q178 363 193 384Q202 410 214.5 447.5Q227 485 241.0 526.0Q255 567 271.5 607.0Q288 647 306 678Q317 685 324.0 679.0Q331 673 334.5 661.5Q338 650 339.0 638.0Q340 626 339 622Q333 596 318.5 566.5Q304 537 291.5 507.0Q279 477 271.5 447.0Q264 417 271 390H486Q487 390 491.0 383.5Q495 377 498 373Q503 359 487.0 354.0Q471 349 444.0 347.5Q417 346 382.5 345.5Q348 345 316.5 340.5Q285 336 260.0 325.5Q235 315 226 294Q200 227 178.0 159.5Q156 92 136 23Q134 20 128.0 13.5Q122 7 115.0 2.5Q108 -2 101.5 -1.0Q95 0 91 11Z"/><path pathLength="1" style="--i:7" transform="translate(4127 0)" d="M91 11Q90 13 90.0 22.0Q90 31 91 34Q94 45 102.0 72.5Q110 100 119.0 130.5Q128 161 136.0 188.0Q144 215 147 226Q151 240 156.0 258.5Q161 277 158 294Q143 296 121.0 290.5Q99 285 77.5 281.5Q56 278 37.5 281.5Q19 285 11 305Q23 330 47.0 337.5Q71 345 99.0 348.0Q127 351 152.5 357.0Q178 363 193 384Q202 410 214.5 447.5Q227 485 241.0 526.0Q255 567 271.5 607.0Q288 647 306 678Q317 685 324.0 679.0Q331 673 334.5 661.5Q338 650 339.0 638.0Q340 626 339 622Q333 596 318.5 566.5Q304 537 291.5 507.0Q279 477 271.5 447.0Q264 417 271 390H486Q487 390 491.0 383.5Q495 377 498 373Q503 359 487.0 354.0Q471 349 444.0 347.5Q417 346 382.5 345.5Q348 345 316.5 340.5Q285 336 260.0 325.5Q235 315 226 294Q200 227 178.0 159.5Q156 92 136 23Q134 20 128.0 13.5Q122 7 115.0 2.5Q108 -2 101.5 -1.0Q95 0 91 11Z"/><path pathLength="1" style="--i:8" transform="translate(4557 0)" d="M85 11Q55 21 39.5 41.5Q24 62 19.0 87.0Q14 112 17.5 139.5Q21 167 29 192Q59 224 96.5 265.5Q134 307 176.0 347.0Q218 387 263.5 421.5Q309 456 356 474Q372 481 381.5 473.5Q391 466 395.0 450.0Q399 434 398.5 413.0Q398 392 395.0 372.0Q392 352 387.0 336.0Q382 320 377 314Q365 300 330.5 281.0Q296 262 254.0 239.5Q212 217 170.0 193.0Q128 169 101.0 145.5Q74 122 69.0 99.0Q64 76 97 57Q131 53 179.5 60.5Q228 68 278.5 80.5Q329 93 376.0 106.5Q423 120 453 128L465 117Q443 88 393.0 64.0Q343 40 285.0 24.5Q227 9 172.0 4.5Q117 0 85 11ZM324 393Q323 394 309.0 384.5Q295 375 274.5 359.5Q254 344 230.5 325.5Q207 307 187.5 291.0Q168 275 155.0 263.5Q142 252 144 252Q160 249 185.5 256.5Q211 264 238.5 278.0Q266 292 291.0 309.5Q316 327 330.5 344.0Q345 361 345.5 374.0Q346 387 324 393Z"/><path pathLength="1" style="--i:9" transform="translate(4992 0)" d="M29 11Q27 12 29.5 34.5Q32 57 37.0 91.0Q42 125 50.0 166.0Q58 207 67.0 244.5Q76 282 86.5 310.5Q97 339 107 350Q114 357 121.0 350.5Q128 344 135.0 334.5Q142 325 149.0 317.5Q156 310 164 316Q192 355 225.5 390.5Q259 426 300 452Q304 455 322.0 461.5Q340 468 363.0 474.5Q386 481 410.5 485.5Q435 490 452.5 489.5Q470 489 476.5 480.5Q483 472 470 452Q410 451 358.0 417.0Q306 383 262.0 333.0Q218 283 182.0 224.5Q146 166 119.5 116.0Q93 66 75.5 33.0Q58 0 50 0Q49 0 41.0 4.5Q33 9 29 11Z"/><path pathLength="1" style="--i:10" transform="translate(6016 0)" d="M102 11Q51 28 34.5 64.0Q18 100 25.5 145.5Q33 191 60.0 241.5Q87 292 124.0 338.0Q161 384 202.0 421.0Q243 458 279.5 477.0Q316 496 342.0 492.0Q368 488 374 452Q377 436 370.5 417.0Q364 398 352.5 380.5Q341 363 326.5 348.5Q312 334 298.5 327.0Q285 320 274.5 322.0Q264 324 261 339Q273 359 288.0 379.5Q303 400 317 418Q311 429 294.0 423.0Q277 417 253.0 399.0Q229 381 202.5 353.5Q176 326 151.0 294.0Q126 262 106.5 227.5Q87 193 78.0 161.0Q69 129 73.5 101.5Q78 74 102 57Q135 54 178.0 63.5Q221 73 266.0 88.0Q311 103 355.5 120.5Q400 138 436.5 153.0Q473 168 498.5 176.5Q524 185 532 181Q551 171 534.5 152.0Q518 133 479.0 111.0Q440 89 386.5 67.5Q333 46 279.0 30.5Q225 15 177.0 8.5Q129 2 102 11Z"/><path pathLength="1" style="--i:11" transform="translate(6575 0)" d="M79 11Q37 28 26.5 62.0Q16 96 27.0 137.5Q38 179 65.0 223.5Q92 268 125.0 305.0Q158 342 191.5 367.5Q225 393 249 396Q311 404 346.5 387.5Q382 371 395.0 340.0Q408 309 402.0 267.5Q396 226 375.5 184.0Q355 142 322.5 103.0Q290 64 250.5 37.5Q211 11 167.0 2.5Q123 -6 79 11ZM68 68Q76 36 102.0 32.5Q128 29 162.5 45.5Q197 62 235.0 93.5Q273 125 304.5 162.0Q336 199 356.5 236.5Q377 274 376.5 302.0Q376 330 349.5 344.5Q323 359 261 350Q247 337 225.0 318.5Q203 300 179.5 278.0Q156 256 133.0 230.5Q110 205 93.0 178.0Q76 151 68.5 123.0Q61 95 68 68Z"/><path pathLength="1" style="--i:12" transform="translate(7005 0)" d="M622 23Q611 36 609.5 52.5Q608 69 611.5 85.5Q615 102 621.5 117.5Q628 133 634 146Q638 156 650.5 182.5Q663 209 677.5 238.0Q692 267 705.0 292.5Q718 318 723 328V350Q713 355 682.0 336.5Q651 318 610.0 285.5Q569 253 523.0 213.0Q477 173 436.5 136.5Q396 100 366.0 71.5Q336 43 328 34Q306 27 299.5 43.5Q293 60 296.0 89.5Q299 119 308.0 155.5Q317 192 326.5 224.5Q336 257 343.5 280.0Q351 303 350 305Q330 312 308.0 300.0Q286 288 263.0 264.5Q240 241 217.0 209.5Q194 178 171.0 146.5Q148 115 127.0 86.5Q106 58 87.0 40.0Q68 22 51.5 19.0Q35 16 23 34Q22 35 22.0 39.0Q22 43 23 45Q28 55 38.5 76.5Q49 98 62.0 125.0Q75 152 90.0 181.5Q105 211 118.5 237.5Q132 264 142.5 285.0Q153 306 159 316Q164 326 173.0 341.5Q182 357 191.0 371.5Q200 386 207.0 396.5Q214 407 214 407H238Q245 384 236.0 364.0Q227 344 214.5 325.0Q202 306 193.5 287.5Q185 269 193 248Q279 324 325.5 360.0Q372 396 391.0 401.0Q410 406 409.0 386.0Q408 366 400.5 332.0Q393 298 385.5 254.5Q378 211 384 170H396Q402 174 416.0 185.0Q430 196 446.5 209.0Q463 222 477.5 233.0Q492 244 498 248Q509 257 530.0 273.0Q551 289 572.5 305.5Q594 322 611.5 334.5Q629 347 634 350Q638 353 651.5 362.5Q665 372 681.5 383.0Q698 394 713.0 403.5Q728 413 735 418Q750 428 763.0 427.0Q776 426 784.5 417.5Q793 409 795.0 394.5Q797 380 791 362Q767 317 743.5 274.0Q720 231 700.5 187.5Q681 144 668.5 98.0Q656 52 655 0Q650 -3 644.5 0.0Q639 3 634.0 8.0Q629 13 625.5 18.0Q622 23 622 23Z"/><path pathLength="1" style="--i:13" transform="translate(7830 0)" d="M-90 -350Q-99 -294 -84.5 -236.5Q-70 -179 -46.5 -122.0Q-23 -65 1.0 -8.5Q25 48 34 102Q34 104 42.5 114.0Q51 124 61.5 135.5Q72 147 80.5 157.5Q89 168 90 170Q106 205 122.5 234.5Q139 264 148.0 292.0Q157 320 156.0 347.5Q155 375 136 407Q134 409 134.0 413.0Q134 417 136 418Q165 455 203.0 480.0Q241 505 284.0 520.0Q327 535 373.0 540.0Q419 545 464 542Q502 510 512.5 469.5Q523 429 513.5 385.5Q504 342 478.5 298.0Q453 254 420.0 216.0Q387 178 350.5 148.0Q314 118 282 102Q253 88 239.5 83.5Q226 79 213.0 78.0Q200 77 181.5 76.0Q163 75 125 68Q108 65 96.5 52.5Q85 40 77.5 24.5Q70 9 65.5 -7.5Q61 -24 57 -34Q39 -78 24.5 -115.5Q10 -153 -3.5 -189.5Q-17 -226 -30.0 -265.0Q-43 -304 -57 -350Q-59 -355 -64.0 -358.5Q-69 -362 -74.5 -362.5Q-80 -363 -84.5 -360.5Q-89 -358 -90 -350ZM136 113Q182 104 225.5 118.0Q269 132 307.0 161.5Q345 191 375.5 232.5Q406 274 427.0 320.0Q448 366 458.0 412.5Q468 459 464 498Q450 510 430.5 510.5Q411 511 396 509Q342 502 311.0 481.5Q280 461 260.5 430.0Q241 399 227.0 358.5Q213 318 193 271Q189 264 181.0 246.5Q173 229 164.0 209.5Q155 190 147.0 172.0Q139 154 136 147Z"/><path pathLength="1" style="--i:14" transform="translate(8372 0)" d="M57 23Q33 43 30.5 82.0Q28 121 41.5 170.0Q55 219 81.5 272.5Q108 326 143.0 374.5Q178 423 219.0 461.5Q260 500 301.0 518.5Q342 537 381.0 531.5Q420 526 452 486Q472 461 476.0 435.5Q480 410 475.0 383.5Q470 357 459.0 329.5Q448 302 437.5 274.0Q427 246 420.5 217.0Q414 188 418 158Q423 120 452.0 113.0Q481 106 521.5 117.0Q562 128 607.0 152.0Q652 176 690.5 200.0Q729 224 754.5 242.0Q780 260 780 260Q808 266 811.5 256.5Q815 247 800.5 228.5Q786 210 757.0 186.5Q728 163 691.0 141.0Q654 119 612.0 101.0Q570 83 530.0 76.5Q490 70 454.5 77.5Q419 85 396 113Q385 125 379.5 137.0Q374 149 362 158Q347 144 326.0 121.5Q305 99 280.5 76.5Q256 54 228.5 34.0Q201 14 172.0 4.0Q143 -6 113.5 -3.0Q84 0 57 23ZM68 57Q77 25 108.0 27.5Q139 30 180.0 58.0Q221 86 265.0 134.5Q309 183 344.0 242.5Q379 302 397.5 368.0Q416 434 407 498Q383 517 347.0 499.5Q311 482 270.5 442.5Q230 403 190.5 348.5Q151 294 121.0 238.5Q91 183 75.5 134.0Q60 85 68 57Z"/><path pathLength="1" style="--i:15" transform="translate(9074 0)" d="M390 11Q387 44 395.5 76.5Q404 109 418.5 140.5Q433 172 449.5 203.5Q466 235 478.0 265.5Q490 296 495.0 325.5Q500 355 491 384Q466 393 433.5 380.0Q401 367 365.0 340.5Q329 314 290.5 278.5Q252 243 215.5 206.5Q179 170 146.0 137.0Q113 104 86.5 82.5Q60 61 42.0 55.5Q24 50 18 68Q17 69 29.5 93.5Q42 118 60.5 155.0Q79 192 101.5 235.0Q124 278 144.0 315.5Q164 353 179.0 379.0Q194 405 198 407Q219 393 219.5 376.5Q220 360 214.0 342.5Q208 325 200.5 307.0Q193 289 198 271Q214 282 242.5 301.5Q271 321 304.5 342.0Q338 363 374.5 383.0Q411 403 443.0 414.5Q475 426 500.5 427.0Q526 428 538.0 412.0Q550 396 545.5 359.5Q541 323 514 260Q511 253 499.5 226.5Q488 200 474.5 169.5Q461 139 449.5 112.5Q438 86 435 79Q434 75 432.5 64.5Q431 54 429.0 41.5Q427 29 423.0 17.5Q419 6 413 0Q407 -6 399.0 1.5Q391 9 390 11Z"/><path pathLength="1" style="--i:16" transform="translate(9650 0)" d="M-170 -384Q-179 -370 -169.5 -340.5Q-160 -311 -142.5 -279.5Q-125 -248 -106.5 -220.5Q-88 -193 -79 -181Q-71 -170 -54.5 -148.0Q-38 -126 -17.0 -98.0Q4 -70 27.5 -39.0Q51 -8 72.0 19.5Q93 47 110.0 69.0Q127 91 135 102Q143 111 135.0 130.0Q127 149 110.5 174.5Q94 200 73.5 230.5Q53 261 36.5 292.5Q20 324 11.5 355.0Q3 386 11 413Q22 421 35.0 403.5Q48 386 62.5 355.5Q77 325 93.0 288.5Q109 252 124.0 222.5Q139 193 153.5 176.0Q168 159 181 169Q207 188 232.0 217.5Q257 247 280.0 279.0Q303 311 323.5 341.5Q344 372 362 395Q369 404 375.5 407.5Q382 411 396 406Q407 402 392.0 371.0Q377 340 345.0 291.0Q313 242 268.5 179.5Q224 117 174.5 49.5Q125 -18 75.5 -85.0Q26 -152 -15.5 -209.5Q-57 -267 -86.5 -310.5Q-116 -354 -125 -374Q-129 -383 -133.5 -392.0Q-138 -401 -146 -407Q-148 -406 -151.5 -403.0Q-155 -400 -158.5 -396.5Q-162 -393 -165.5 -389.5Q-169 -386 -170 -384Z"/></g></svg><div class="vsGrain"></div>
 </div>
+<script>(function(){try{var h=document.querySelector('#vSplash .vsHand');if(!h)return;var ps=h.querySelectorAll('path'),n=ps.length;for(var k=0;k<n;k++){var p=ps[k],L=0;try{L=p.getTotalLength();}catch(e){}if(L>0){p.removeAttribute('pathLength');p.style.strokeDasharray=L+' '+L;p.style.strokeDashoffset=L;}p.style.animationDelay=(1.7+k*0.075).toFixed(3)+'s,'+(1.95+k*0.075).toFixed(3)+'s';}setTimeout(function(){h.classList.add('done');},(2.5+n*0.075)*1000);}catch(e){}})();</script>
 <script>(function(){var t0=Date.now(),done=0,ready=0,MIN=4200;try{if(sessionStorage.getItem('vct_noSplash')){sessionStorage.removeItem('vct_noSplash');var s0=document.getElementById('vSplash');if(s0)s0.remove();window.__vsEnd=function(){};return;}}catch(e){}
 function end(force){if(done)return;if(!force&&(!ready||Date.now()-t0<MIN))return;done=1;var s=document.getElementById('vSplash');if(!s)return;s.classList.add('out');setTimeout(function(){s.remove();},760);}
 window.__vsEnd=end;function rd(){ready=1;setTimeout(end,Math.max(0,MIN-(Date.now()-t0)));}
@@ -3259,12 +3261,13 @@ function custDefLogo(tag){ const cv=document.createElement("canvas"); cv.width=c
 let PM_PENDING=null, PM_Q="", PM_MODE="manager";
 function pm(){ return !!(typeof G!=="undefined"&&G&&G.mode==="player"); }
 function pmMe(){ return G&&G.me?P(G.me):null; }
-function modeOpen(){ closeM(); let el=$("#modeScreen"); if(!el){ document.body.insertAdjacentHTML("beforeend",'<div id="modeScreen" style="position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto"></div>'); el=$("#modeScreen"); }
+function modeOpen(){ closeM(); let el=$("#modeScreen"); if(!el){ document.body.insertAdjacentHTML("beforeend",'<div id="modeScreen" style="position:fixed;inset:0;z-index:45;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto"></div>'); el=$("#modeScreen"); }
   const card=(on,ttl,sub,desc,col)=>`<button onclick="${on}" style="text-align:left;padding:26px;min-height:220px;background:rgba(255,255,255,.03);border:1px solid ${col};border-radius:10px;color:#eee;cursor:pointer"><div style="font:700 34px Anton,sans-serif;letter-spacing:1px;color:${col}">${ttl}</div><div class="mute" style="font-size:13px;margin:4px 0 14px">${sub}</div><div style="font-size:14px;line-height:1.65">${desc}</div></button>`;
-  el.innerHTML=`<div style="max-width:860px;width:100%"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px"><div style="font:700 44px Anton,sans-serif;letter-spacing:2px">VCT MANAGE 2.0</div><div class="modeLang" style="display:flex;align-items:center;gap:8px"><span class="mute no-tr" style="font-size:12px;letter-spacing:.08em">LANGUAGE</span>${langSeg()}</div></div><p class="mute" style="margin:0 0 22px">${L("플레이할 모드를 고르세요. 같은 리그, 같은 경기 엔진에서 진행됩니다.","Choose how to play. Same leagues, same match engine.","モードを選んでください。","请选择模式。")}</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+  el.innerHTML=`<div style="max-width:860px;width:100%;margin:auto 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px"><div style="font:700 44px Anton,sans-serif;letter-spacing:2px">VCT MANAGE 2.0</div><div class="modeLang" style="display:flex;align-items:center;gap:8px"><span class="mute no-tr" style="font-size:12px;letter-spacing:.08em">LANGUAGE</span>${langSeg()}</div></div><p class="mute" style="margin:0 0 22px">${L("플레이할 모드를 고르세요. 같은 리그, 같은 경기 엔진에서 진행됩니다.","Choose how to play. Same leagues, same match engine.","モードを選んでください。","请选择模式。")}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px">
       ${card("modeManager()",L("매니저 모드","MANAGER MODE","マネージャー","经理模式"),L("구단을 고르고 운영","Pick a club and run it","球団を選んで運営","选择俱乐部并经营"),L("단장이 되어 선수 영입, 연봉, 전술, 시설, 스폰서를 모두 직접 관리합니다.","As GM you handle signings, pay, tactics, facilities and sponsors.","GMとして全てを管理します。","作为经理管理一切。"),"#ff4655")}
       ${card("pmOpen()",L("플레이 모드","PLAYER MODE","プレイヤー","选手模式"),L("선수 한 명의 커리어","One player's career","一人の選手のキャリア","一名选手的生涯"),L("선수 한 명이 되어 매일 개인 훈련과 휴식을 고르고, 오프시즌마다 들어오는 이적 제안으로 커리어를 쌓습니다.","Become one player, choose daily training and rest, and build a career through offseason offers.","一人の選手として育成し、移籍オファーでキャリアを築きます。","成为一名选手，通过训练和报价打造生涯。"),"#3ddba4")}
+      ${card("mpOpen()",L("멀티플레이","MULTIPLAYER","マルチプレイ","多人模式"),L("1대1 온라인 대전","1v1 online match","1対1オンライン対戦","1对1在线对战"),L("6자리 코드로 친구와 연결해 Bo1, Bo3, Bo5 시리즈를 치릅니다. 실제 선수 5명을 직접 고르거나 OVR 구간별 판타스틱 드래프트로 팀을 짭니다.","Connect with a friend by a 6-character code and play a Bo1, Bo3 or Bo5. Pick any 5 real players or build a fantasy draft by OVR tiers.","6桁コードで友達と対戦。Bo1/Bo3/Bo5。","用6位代码与好友对战。"),"#3aa7ff")}
     </div><div id="modeCont" style="display:none"></div></div>`;
   el.style.display="flex"; }
 function modeContHTML(){ return [1,2,3,4,5,6].map(n=>{ const m=slotMeta(n); return m?`<button class="ghost" style="background:rgba(0,0,0,.55)" onclick="modeLoad(${n})">${n>3?L("플레이","Player","プレイ","选手")+" P"+(n-3):L("매니저","Manager","マネージャー","经理")+" "+n} ${L("이어하기","continue","続ける","继续")}: ${esc(m.name||"")}</button>`:""; }).join(""); }
@@ -9179,7 +9182,7 @@ const COACH_DB=[
  {id:"joshrt",n:"JoshRT",real:"Josh Lee",nat:"미국",team:"g2",y:5,intl:3,st:"set",car:["2023.09 - 현재 | G2 Esports 감독 (Masters Bangkok 2025 준우승, Champions 2026 4위)","2023.01 - 2023.08 | The Guard 감독","2021.05 - 2022.09 | NRG 감독","2020 | Prospects"]},
  {id:"stunner",n:"Stunner",real:"Dakota MacLeod",nat:"캐나다",team:"envy",y:2,intl:0,st:"dev",car:["2025.03 - 현재 | ENVY 감독","- 2025.03 | RANKERS 코치","2021.04 - 2024.07 | T1 코치"]},
  {id:"key",n:"KEY",real:"Mert Çelebi",nat:"튀르키예",team:"bbl",y:2,intl:0,st:"loose",car:["2025.11 - 현재 | BBL Esports 감독","2024.10 - 2025.11 | BBL PCIFIC 코치","2024.06 - 2024.10 | PCIFIC Esports 코치","2022.07 - 2023.12 | Natus Vincere Celestials 코치","2021.04 - 2021.08 | XFlow Esports 감독"]},
- {id:"engh",n:"ENGH",real:"",nat:"-",team:"fnc",y:3,intl:0,st:"set",car:["2026.05 - 2026 시즌 종료 | Fnatic 감독 (Stage 2 직전 부임)","- 2026.04 | Karmine Corp 감독 (2026 Stage 1 이후 사임)"]},
+ {id:"engh",n:"ENGH",real:"Andrey Sholokhov",nat:"러시아",team:"fnc",y:3,intl:0,st:"set",car:["2026.05 - 2026 시즌 종료 | Fnatic 감독 (Stage 2 직전 부임)","- 2026.04 | Karmine Corp 감독 (2026 Stage 1 이후 사임)"]},
  {id:"vlad",n:"Vlad",real:"Berke Kantürk",nat:"튀르키예",team:"fut",y:3,intl:0,st:"loose",car:["2026.03 - 현재 | FUT Esports 감독","2025.07 - 2025.12 | ULF Esports 감독","2024.06 - 2024.09 | Natus Vincere 분석가","2022.10 - 2023.04 | BBL Esports 감독","2022.05 - 2022.10 | Giants Gaming 분석가","2021.09 - 2022.04 | BBL Esports 감독"]},
  {id:"pipson",n:"pipsoN",real:"Daniil Meshcheryakov",nat:"러시아",team:"gx",y:4,intl:0,st:"set",car:["2022.11 - 2026 | Giants Gaming / GIANTX 감독 (Champions 2025 진출)","G2 Esports 코치 (단기)"]},
  {id:"ze1sh",n:"ZE1SH",real:"Ahmed El Sheikh",nat:"이집트",team:"kc",y:2,intl:0,st:"loose",car:["2026.05 - 현재 | Karmine Corp 감독 (VCT EMEA 2026 Stage 2 우승)","2023.12 - 2026.05 | Karmine Corp 코치","2022.05 - 2023.12 | Karmine Corp 스태프","2021.09 - 2022.04 | Team Vitality 코치","- 2021.07 | Anubis Gaming 코치"]},
@@ -9195,7 +9198,7 @@ const COACH_DB=[
  {id:"solo",n:"solo",real:"강근철",nat:"한국",team:"gen",y:5,intl:5,st:"anti",car:["2024.01 - 현재 | Gen.G 감독 (Masters Shanghai 2024 우승, Masters Madrid 2024 준우승)","2021.12 - 2023.12 | DAMWON / Dplus 감독","NUTURN, PROPARTY"]},
  {id:"platoon",n:"Platoon",real:"Daniel Zhou",nat:"캐나다",team:"ge",y:1,intl:0,st:"anti",car:["2026.06 - 현재 | Global Esports 감독 (VCT Pacific 2026 Stage 2 우승)","2025.05 - 2026.06 | Global Esports 분석가 / 코치"]},
  {id:"alecks",n:"alecks",real:"Alexandre Sallé",nat:"프랑스",team:"prx",y:6,intl:9,st:"loose",car:["2021.02 - 현재 | Paper Rex 감독 (Champions 2023 준우승, Masters Toronto 2025 우승, Masters Santiago / London 2026 준우승)"]},
- {id:"jovi",n:"Jovi",real:"Jovanni Vera",nat:"미국",team:"rrq",y:2,intl:0,st:"anti",car:["2025.12 - 2026.09 | Rex Regum Qeon 감독","2025 | TALON 코치","2021 | 100 Thieves 코치"]},
+ {id:"jovi",n:"Jovi",real:"Jovanni Vera",nat:"미국",team:"rrq",y:2,intl:0,st:"anti",car:["2025.12 - 2026.09 | Rex Regum Qeon 감독","2025 | TALON 코치","2022.01 - 2022.03 | 100 Thieves 감독"]},
  {id:"kdg",n:"KDG",real:"김동건",nat:"한국",team:"t1",y:1,intl:0,st:"dev",car:["2025.10 - 2026.11 | T1 감독","- 2025.10 | T1 Academy 감독"]},
  {id:"tk9",n:"TK9",real:"",nat:"한국",team:"varrel",y:1,intl:0,st:"loose",car:["2026 | VARREL 감독","2025 | SLT Seongnam 감독 (Ascension Pacific 2025 우승)"]},
  {id:"spin",n:"Spin",real:"Peter Bradford",nat:"영국",team:"ts",y:3,intl:0,st:"dev",car:["2026.07 - 2026 시즌 종료 | Team Secret 감독","2025 | Motiv Esports","DVM Esport","2024 | Global Esports 감독","2023 | Global Esports 코치"]},
@@ -9219,7 +9222,41 @@ const COACH_DB=[
  {id:"valanalysis",n:"ValAnalysis",real:"마현성",nat:"한국",team:null,y:3,intl:0,st:"anti",car:["2026 | T1 Academy 감독","2025 | Nongshim RedForce 감독 (Stage 2 5-6위)","2023 | Rare Atom 코치 (China Ascension 2023 준우승)"]},
  {id:"meow",n:"meow",real:"지동준",nat:"한국",team:null,y:2,intl:0,st:"dev",car:["2025 | Team Secret 감독"]},
  {id:"leader",n:"Leader",real:"Kaan Taşpınar",nat:"튀르키예",team:null,y:2,intl:0,st:"set",car:["2026.01 - 2026.03 | PCIFIC Esports 감독 (킥오프)","2025 | Apeks 감독"]},
- {id:"rbtx",n:"Rbtx",real:"Jose Jamir",nat:"필리핀",team:null,y:2,intl:0,st:"dev",car:["2025.12 - 2026.06 | Team Secret 감독","Team Secret Academy 감독 / 코치","2022 - 2023 | Rex Regum Qeon 코치"]}
+ {id:"rbtx",n:"Rbtx",real:"Jose Jamir",nat:"필리핀",team:null,y:2,intl:0,st:"dev",car:["2025.12 - 2026.06 | Team Secret 감독","Team Secret Academy 감독 / 코치","2022 - 2023 | Rex Regum Qeon 코치"]},
+ /* former VCT head coaches 2022~2026 with no team in this game (vlr.gg team transaction pages) */
+ {id:"bzka",n:"bzkA",real:"Matheus Tarasconi",nat:"브라질",team:null,y:3,intl:6,st:"loose",car:["2022.02 - 2022.09 | LOUD 감독 (Champions 2022 우승)"]},
+ {id:"rawkus",n:"Rawkus",real:"Shane Flaherty",nat:"미국",team:null,y:2,intl:0,st:"dev",car:["2022.05 - 2022.10 | Sentinels 감독","2021.11 - 2022.02 | Sentinels 코치"]},
+ {id:"syykont",n:"SyykoNT",real:"Don Muir",nat:"미국",team:null,y:2,intl:0,st:"set",car:["2022.10 - 2023.04 | Sentinels 감독"]},
+ {id:"seangares",n:"seangares",real:"Sean Gares",nat:"미국",team:null,y:1,intl:0,st:"anti",car:["2022.03 - 2022.10 | 100 Thieves 감독","CS:GO 선수 출신"]},
+ {id:"mikes",n:"Mikes",real:"Michael Hockom",nat:"미국",team:null,y:3,intl:0,st:"set",car:["2025.02 - 2025.05 | NRG 감독","2022.10 - 2023.09 | 100 Thieves 감독"]},
+ {id:"zikz",n:"Zikz",real:"Anthony Gray",nat:"영국",team:null,y:3,intl:0,st:"anti",car:["2023.09 - 2025.10 | 100 Thieves 감독"]},
+ {id:"jamezirl",n:"JamezIRL",real:"James Macaulay",nat:"미국",team:null,y:2,intl:0,st:"dev",car:["2020.11 - 2022.10 | Cloud9 감독"]},
+ {id:"immi",n:"Immi",real:"Ian Harding",nat:"미국",team:null,y:4,intl:0,st:"set",car:["2023.09 - 2026.07 | Cloud9 감독","2022.12 - 2023.07 | G2 Esports 코치"]},
+ {id:"zeck",n:"zecK",real:"Addison Gorzeck",nat:"미국",team:null,y:1,intl:3,st:"set",car:["2023.05 - 2023.09 | Evil Geniuses 감독 (Champions 2023 우승)"]},
+ {id:"chet",n:"Chet",real:"Chet Singh",nat:"미국",team:null,y:4,intl:1,st:"dev",car:["2022.11 - 2024.07 | NRG 감독 (Champions 2023 3위)","2020.10 - 2021.04 | NRG 코치"]},
+ {id:"goked",n:"goked",real:"Alex Kie",nat:"미국",team:null,y:1,intl:0,st:"anti",car:["2023.10 - 2024.06 | LEVIATÁN 감독"]},
+ {id:"desmo",n:"Desmo",real:"Casper Rasmussen",nat:"덴마크",team:null,y:2,intl:0,st:"dev",car:["2025.12 - 2026.11 | FNATIC 코치","2025.07 - 2025.10 | LEVIATÁN 감독"]},
+ {id:"carlao",n:"Carlao",real:"Carlos Mohn",nat:"브라질",team:null,y:4,intl:0,st:"loose",car:["- 2025.09 | ZETA DIVISION 코치","2021.01 - 2023.08 | FURIA 감독"]},
+ {id:"leazo",n:"Leazo",real:"Leandro Liset",nat:"아르헨티나",team:null,y:1,intl:0,st:"loose",car:["2022.05 - 2023.03 | KRÜ Esports 감독"]},
+ {id:"atom",n:"Atom",real:"Jorge Siero",nat:"-",team:null,y:3,intl:0,st:"set",car:["2023.03 - 2025.07 | KRÜ Esports 감독"]},
+ {id:"eraser",n:"Eraser",real:"홍창표",nat:"한국",team:null,y:2,intl:0,st:"set",car:["2022.04 - 2023.07 | Global Esports 감독"]},
+ {id:"juv3nile",n:"Juv3nile",real:"Preston Dornon",nat:"미국",team:null,y:1,intl:0,st:"dev",car:["2024.10 - 2025.04 | Global Esports 감독"]},
+ {id:"elevated",n:"Elevated",real:"Donnie Chell",nat:"미국",team:null,y:1,intl:0,st:"loose",car:["2024.11 - 2025.10 | Global Esports 감독"]},
+ {id:"vyminal",n:"Vyminal",real:"Paco Santos",nat:"필리핀",team:null,y:1,intl:0,st:"loose",car:["2022.03 - 2022.09 | Rex Regum Qeon 감독"]},
+ {id:"xqq",n:"XQQ",real:"Motoyama Hibiki",nat:"일본",team:null,y:5,intl:1,st:"set",car:["2026.04 - | ZETA DIVISION 코치","2022 - 2026.04 | ZETA DIVISION 감독 (Masters Reykjavik 2022 3위)"]},
+ {id:"dd8",n:"dd8",real:"David Denis",nat:"-",team:null,y:2,intl:0,st:"anti",car:["2021.02 - 2022.05 | T1 감독"]},
+ {id:"elmapuddy",n:"Elmapuddy",real:"Chris Tebbit",nat:"영국",team:null,y:5,intl:1,st:"set",car:["2023.10 - 2025.02 | FNATIC 감독","2021.09 - 2023.09 | Gen.G 감독"]},
+ {id:"mini",n:"Mini",real:"Jacob Harris",nat:"영국",team:null,y:5,intl:6,st:"anti",car:["- 2026.09 | ZETA DIVISION 스태프","2021.02 - 2023.09 | FNATIC 감독 (LOCK//IN 2023, Masters Tokyo 2023 우승)"]},
+ {id:"noel",n:"Noel",real:"Noel Garberi",nat:"스페인",team:null,y:1,intl:0,st:"dev",car:["2022.01 - 2022.10 | Team Heretics 감독"]},
+ {id:"emil",n:"eMIL",real:"Emil Sandgren",nat:"스웨덴",team:null,y:3,intl:1,st:"set",car:["2022.08 - 2024.09 | Team Liquid 감독"]},
+ {id:"tanizhq",n:"Tanizhq",real:"Tanishq Sabharwal",nat:"인도",team:null,y:2,intl:0,st:"anti",car:["2022.04 - 2022.09 | Team Vitality 감독","2020.10 - 2021.05 | Team Heretics 코치"]},
+ {id:"salah",n:"salah",real:"Salah Barakat",nat:"-",team:null,y:3,intl:0,st:"dev",car:["2026.06 - | Natus Vincere 코치","2022.10 - 2024.05 | Team Vitality 감독"]},
+ {id:"faded",n:"Faded",real:"Daniel Hwang",nat:"미국",team:null,y:2,intl:0,st:"dev",car:["2026.05 - | Evil Geniuses 코치","2024.11 - 2026.01 | Team Vitality 감독"]},
+ {id:"pm",n:"pm",real:"Arthur Guillermet",nat:"프랑스",team:null,y:2,intl:0,st:"loose",car:["2022.05 - 2023.11 | Karmine Corp 감독","2021.05 - 2022.04 | Team Vitality 코치"]},
+ {id:"d00mbr0s",n:"d00mbr0s",real:"Carl Erik Sandgren",nat:"스웨덴",team:null,y:2,intl:0,st:"set",car:["2022.11 - 2024.05 | Natus Vincere 감독"]},
+ {id:"lateks",n:"LATEKS",real:"Oliwer Fahlander",nat:"스웨덴",team:null,y:1,intl:0,st:"anti",car:["2024.05 - 2024.10 | Natus Vincere 감독"]},
+ {id:"happy",n:"Happy",real:"Vincent Schopenhauer",nat:"독일",team:null,y:1,intl:0,st:"dev",car:["2024.12 - 2025.12 | Natus Vincere 감독"]},
+ {id:"gais",n:"Gais",real:"Eray Sarikaya",nat:"튀르키예",team:null,y:5,intl:0,st:"set",car:["2021.09 - 2026.03 | FUT Esports 감독"]}
 ];
 const CO_NAMES_A=["Kairo","Mistral","Vexa","Orin","Tamsin","Jaeho","Ryuga","Lucan","Marek","Ishaan","Dario","Yusei","Hanbit","Teodor","Caspian","Nilo","Sorin","Haneul","Ezra","Pavel","Junseo","Kaito","Mateo","Rafa","Emre","Jonas","Bram","Tavi","Linh","Arjun"];
 const CO_NAMES_B=["","x","z","o","ix","er","an","ky","on","el"];
@@ -9291,12 +9328,17 @@ function t2CoachSetup(){ if(!G||!G.co||G.coT2v>=2) return;
   Object.values(T2X).forEach(x=>{ if(G.coTeam[x.key]||x.key===G.team) return; const c=addGenCoach("t2_"+x.key); c.y=Math.min(c.y||0,2); c.intl=0; Object.assign(c,mkCoachStats(c)); G.coFA=G.coFA.filter(i=>i!==c.id); G.coTeam[x.key]=c.id; }); }
 function coDBTeam(k){ const tt=T(k); if(tt&&tt.custom&&tt.rep){ const r=tt.rep; return COACH_DB.find(c=>c.team===r)||(tt.t2?COACH_T2.find(c=>t2CoKey(c)===r):null); } return COACH_DB.find(c=>c.team===k)||(T(k)&&T(k).t2?COACH_T2.find(c=>t2CoKey(c)===k):null); }
 function initCoaches(){
-  if(G.co){ try{ t2CoachSetup(); }catch(e){ console.error(e); } return; }
+  if(G.co){ try{ t2CoachSetup(); }catch(e){ console.error(e); } coDBMigrate(); return; }
   G.co={}; G.coTeam={}; G.coFA=[];
   COACH_DB.forEach(c=>{ G.co[c.id]=Object.assign({},c,mkCoachStats(c),{sty:c.st}); if(c.team) G.coTeam[c.team]=c.id; else G.coFA.push(c.id); });
-  for(let i=0;i<20;i++) addGenCoach(G.team+"_"+i);
+  G.coDBv=3; for(let i=0;i<20;i++) addGenCoach(G.team+"_"+i);
   try{ t2CoachSetup(); }catch(e){ console.error(e); }
 }
+function coDBMigrate(){ if(!G||!G.co||G.coDBv>=3) return;
+  if(G.coDBv===2){ G.coDBv=3; ["peu","stkj","mce","itopata","milan","gorilla","johnta"].forEach(id=>{ if(Object.values(G.coTeam||{}).includes(id)) return; G.coFA=G.coFA.filter(x=>x!==id); delete G.co[id]; }); return; }
+  G.coDBv=3; const used=new Set(Object.values(G.coTeam||{}));
+  COACH_DB.forEach(c=>{ const x=G.co[c.id]; if(!x){ G.co[c.id]=Object.assign({},c,mkCoachStats(c),{sty:c.st}); if(!used.has(c.id)&&!G.coFA.includes(c.id)) G.coFA.push(c.id); }
+    else if(!x.gen){ x.real=x.real||c.real; if(x.nat==="-"&&c.nat!=="-") x.nat=c.nat; if((c.car||[]).length>(x.car||[]).length) x.car=c.car.slice(); } }); }
 function addGenCoach(seed){ const c=genCoach(seed); G.co[c.id]=Object.assign(c,mkCoachStats(c),{sty:c.st}); G.coFA.push(c.id); return c; }
 function coOf(k){ if(!G||!G.co) { const b=coDBTeam(k); return b?Object.assign({},b,mkCoachStats(b),{sty:b.st}):null; } const id=G.coTeam[k]; return id?G.co[id]:null; }
 function myCoach(){ return coOf(G.team); }
@@ -9383,11 +9425,42 @@ function coachHTML(){
       <div class="costy">${Object.keys(COACH_STYLES).map(s=>{ const S=COACH_STYLES[s]; return `<button class="${c.sty===s?"on":""}" style="--c:${S.c}" onclick="setCoachStyle('${s}')"><b>${S.n}${s===c.st?" ★":""}</b><span>${S.d}</span></button>`; }).join("")}</div>
       <p class="mute" style="font-size:11px;margin-top:6px">${L("소통 점수가 낮으면 감독 능력치 효과가 최대 45%까지 줄어듭니다. 같은 언어를 쓰는 선수와 감독은 서로를 선호해서 계약 협상도 쉬워집니다. ★ = 감독 본래 성향 (효과 100%). 다른 방식을 고르면 효과가 70%로 줄어듭니다. 감독 이름을 꾹 누르면 경력이 나옵니다.","Low communication cuts the coach rating effect by up to 45%. Players and coaches who share a language prefer each other and negotiate more easily. ★ = coach's base style (100% effect). Other styles work at 70%. Long-press a coach name to see the career.","意思疎通スコアが低いと監督能力の効果が最大45%減ります。同じ言語の選手と監督は互いを好み、契約交渉も楽になります。★ = 監督本来の傾向 (効果100%)。他の方式を選ぶと効果は70%に減ります。監督名を長押しすると経歴が出ます。","沟通分数低时，教练能力效果最多降低45%。语言相同的选手和教练互相偏好，合同谈判也更容易。★ = 教练本来风格 (效果100%)，选择其他方式效果降为70%。长按教练名字可查看履历。")}</p></div>`
     :`<div class="cocard"><b>감독 공석</b><p class="mute" style="font-size:12px">감독이 없어서 경기 중 전술 판단이 떨어집니다. 아래에서 영입하세요.</p></div>`;
-  const fa=G.coFA.map(id=>G.co[id]).filter(Boolean).map(x=>Object.assign(x,{_f:coFitWith(x)})).sort((a,b)=>(b._f>=0.8)-(a._f>=0.8)||coTier(b)-coTier(a)||b.ovr-a.ovr);
   return `<div class="sub">감독</div>${cur}
-    <div class="sub" style="margin-top:18px">FA 감독 시장 (${fa.length}명)</div>
-    <div style="overflow-x:auto"><table class="tbl" style="min-width:820px"><tr><th>감독</th><th>명성</th><th>OVR</th><th>성향</th><th>언어</th><th>소통</th><th>수락</th><th>경력</th><th>연봉</th><th></th></tr>${fa.map(x=>`<tr><td style="white-space:nowrap"><b>${coName(x)}</b> <span class="mute" style="font-size:11px">${esc(x.nat)}${x.gen?" | 가상":""}</span></td><td>${coBadge(x)}</td><td class="num">${x.ovr}</td><td style="color:${COACH_STYLES[x.st].c};white-space:nowrap">${COACH_STYLES[x.st].n}</td><td style="white-space:nowrap;font-size:12px">${coLangTag(x)}</td><td class="num" style="color:${coFitCol(x._f)}">${Math.round(x._f*100)}%</td><td style="font-size:12px;white-space:nowrap">${(G.coLock||{})[x.id]?`<span class="mute">거절 ${G.coLock[x.id]}일</span>`:accLabel(coAccept(x))}</td><td class="num" style="white-space:nowrap">${x.y}년</td><td class="num">${short(coSal(x))}</td><td style="white-space:nowrap"><button class="sbtn" onclick="openCoach('${esc(x.id)}')">경력</button> <button class="sbtn" onclick="hireCoach('${esc(x.id)}')">영입</button></td></tr>`).join("")}</table></div>
+    <div class="sub" style="margin-top:18px">${L("FA 감독 시장","FA coach market","FA監督市場","自由教练市场")} <span class="mute" id="coFAn" style="font-size:12px"></span></div>
+    ${coFBarHTML()}<div id="coFAbox">${coFAList()}</div>
     <p class="mute" style="font-size:11px;margin-top:6px">명성 단계: 무명, 초짜, 중급, 고급, 명장. 감독 경력 연수와 국제대회 성적으로 정해지고, 시즌이 지나고 성적을 내면 오릅니다.</p>`; }
+/* FA coach market: search + filters (state kept per session like the transfer market) */
+let CO_F={q:"",st:"",t:"",lang:"",kind:"",ovr:0,sal:0,acc:false,sort:"rec"};
+function coFAAll(){ return (G.coFA||[]).map(id=>G.co[id]).filter(Boolean); }
+function coFBarHTML(){ const F=CO_F, langs=[...new Set(coFAAll().map(coLang))].sort();
+  const opt=(v,t,cur)=>`<option value="${esc(v)}"${String(cur)===String(v)?" selected":""}>${esc(t)}</option>`;
+  const sel=(k,arr)=>`<select onchange="coF('${k}',this.value)" style="height:32px">${arr.map(a=>opt(a[0],a[1],F[k])).join("")}</select>`;
+  return `<div class="cofbar" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px">
+    <input type="search" placeholder="${L("감독 이름, 본명, 국적, 경력 팀 검색","Search name, real name, country, past team","名前・本名・国籍・経歴チームで検索","搜索名字、本名、国籍、执教球队")}" value="${esc(F.q)}" oninput="coF('q',this.value)" style="flex:1 1 220px;min-width:180px;height:32px;padding:0 10px">
+    ${sel("st",[["",L("성향 전체","All styles","傾向すべて","全部风格")]].concat(Object.keys(COACH_STYLES).map(k=>[k,COACH_STYLES[k].n])))}
+    ${sel("t",[["",L("명성 전체","All tiers","名声すべて","全部声望")]].concat([4,3,2,1,0].map(i=>[i,COACH_TIERS[i]+(i?" "+L("이상","+","以上","以上"):"")])))}
+    ${sel("lang",[["",L("언어 전체","All languages","言語すべて","全部语言")]].concat(langs.map(l=>[l,langName(l)||l])))}
+    ${sel("kind",[["",L("실존+가상","Real + virtual","実在+架空","真实+虚拟")],["real",L("실존 감독만","Real coaches only","実在のみ","仅真实教练")],["gen",L("가상 감독만","Virtual only","架空のみ","仅虚拟")]])}
+    ${sel("ovr",[[0,"OVR "+L("전체","all","すべて","全部")],[60,"OVR 60+"],[70,"OVR 70+"],[75,"OVR 75+"],[80,"OVR 80+"]])}
+    ${sel("sal",[[0,L("연봉 전체","Any salary","年俸すべて","全部年薪")],[200000,"~ "+short(200000)],[400000,"~ "+short(400000)],[700000,"~ "+short(700000)]])}
+    ${sel("sort",[["rec",L("추천순","Recommended","おすすめ順","推荐")],["ovr",L("OVR 높은순","OVR high","OVR高い順","OVR从高")],["tier",L("명성 높은순","Reputation","名声順","声望")],["fit",L("소통 좋은순","Best communication","意思疎通順","沟通")],["acc",L("수락 확률순","Acceptance","受諾率順","接受率")],["y",L("경력 긴순","Experience","経歴順","执教年限")],["salA",L("연봉 낮은순","Salary low","年俸安い順","年薪从低")],["salD",L("연봉 높은순","Salary high","年俸高い順","年薪从高")],["name",L("이름순","Name","名前順","名字")]])}
+    <label style="display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap"><input type="checkbox"${F.acc?" checked":""} onchange="coF('acc',this.checked)">${L("수락 가능성 50% 이상","Acceptance 50%+","受諾率50%以上","接受率50%以上")}</label>
+    <button class="sbtn" onclick="coFReset()">${L("초기화","Reset","リセット","重置")}</button></div>`; }
+function coF(k,v){ if(k==="t"&&v!=="") v=+v; if(k==="ovr"||k==="sal") v=+v; CO_F[k]=v; const b=$("#coFAbox"); if(b) b.innerHTML=coFAList(); }
+function coFReset(){ CO_F={q:"",st:"",t:"",lang:"",kind:"",ovr:0,sal:0,acc:false,sort:"rec"}; openSheet("club",true); }
+function coFAList(){ const F=CO_F, q=String(F.q||"").trim().toLowerCase();
+  let fa=coFAAll().map(x=>Object.assign(x,{_f:coFitWith(x),_a:(G.coLock||{})[x.id]?0:coAccept(x)}));
+  const total=fa.length;
+  fa=fa.filter(x=>{ if(q){ const hay=[x.n,x.real,x.nat,natName(x.nat)].concat(x.car||[]).join(" ").toLowerCase(); if(!q.split(/\s+/).every(w=>hay.includes(w))) return false; }
+    if(F.st&&x.st!==F.st) return false; if(F.t!==""&&coTier(x)<F.t) return false; if(F.lang&&coLang(x)!==F.lang) return false;
+    if(F.kind==="real"&&x.gen) return false; if(F.kind==="gen"&&!x.gen) return false;
+    if(F.ovr&&x.ovr<F.ovr) return false; if(F.sal&&coSal(x)>F.sal) return false; if(F.acc&&x._a<0.5) return false; return true; });
+  const S={rec:(a,b)=>(b._f>=0.8)-(a._f>=0.8)||coTier(b)-coTier(a)||b.ovr-a.ovr, ovr:(a,b)=>b.ovr-a.ovr, tier:(a,b)=>coTier(b)-coTier(a)||b.ovr-a.ovr, fit:(a,b)=>b._f-a._f||b.ovr-a.ovr,
+    acc:(a,b)=>b._a-a._a, y:(a,b)=>b.y-a.y||b.ovr-a.ovr, salA:(a,b)=>coSal(a)-coSal(b), salD:(a,b)=>coSal(b)-coSal(a), name:(a,b)=>String(a.n).localeCompare(String(b.n))};
+  fa.sort(S[F.sort]||S.rec);
+  setTimeout(()=>{ const n=$("#coFAn"); if(n) n.textContent=`(${fa.length} / ${total}${L("명","","名","人")})`; },0);
+  if(!fa.length) return `<div class="mute" style="padding:14px;font-size:13px">${L("조건에 맞는 감독이 없습니다.","No coaches match these filters.","条件に合う監督がいません。","没有符合条件的教练。")}</div>`;
+  return `<div style="overflow-x:auto"><table class="tbl" style="min-width:820px"><tr><th>감독</th><th>명성</th><th>OVR</th><th>성향</th><th>언어</th><th>소통</th><th>수락</th><th>경력</th><th>연봉</th><th></th></tr>${fa.map(x=>`<tr><td style="white-space:nowrap"><b>${coName(x)}</b> <span class="mute" style="font-size:11px">${esc(natName(x.nat))}${x.gen?" | 가상":""}${x.real?" | "+esc(x.real):""}</span></td><td>${coBadge(x)}</td><td class="num">${x.ovr}</td><td style="color:${COACH_STYLES[x.st].c};white-space:nowrap">${COACH_STYLES[x.st].n}</td><td style="white-space:nowrap;font-size:12px">${coLangTag(x)}</td><td class="num" style="color:${coFitCol(x._f)}">${Math.round(x._f*100)}%</td><td style="font-size:12px;white-space:nowrap">${(G.coLock||{})[x.id]?`<span class="mute">거절 ${G.coLock[x.id]}일</span>`:accLabel(x._a)}</td><td class="num" style="white-space:nowrap">${x.y}년</td><td class="num">${short(coSal(x))}</td><td style="white-space:nowrap"><button class="sbtn" onclick="openCoach('${esc(x.id)}')">경력</button> <button class="sbtn" onclick="hireCoach('${esc(x.id)}')">영입</button></td></tr>`).join("")}</table></div>`; }
 function aiCoachMoves(L){ const moved=[];
   DB.teams.forEach(t=>{ if(t.key===G.team) return; const c=coOf(t.key), f=coFit(t.key);
     if(c&&f>=0.62) return; if(c&&Math.random()>0.45) return;
@@ -9811,6 +9884,863 @@ function gmRetireSelf(){ if(pm()||G.gmRetired) return; const yr=G.sea?G.sea.yr:2
     try{ closeSettings(); }catch(e){} G.gmRetired={yr,team:G.team}; try{ G.log.push(`단장 은퇴: ${T(G.team).name}`); txNews(`${T(G.team).name} 단장, 은퇴 발표`); }catch(e){} save(true); gmEndOpen(); }); }
 (function(){ const a0=window.advance0; if(typeof a0==="function"&&!a0._gm){ const f=function(){ if(G&&!pm()&&G.gmRetired) return gmEndOpen(); return a0.apply(this,arguments); }; f._gm=1; window.advance0=f; advance0=f; } })();
 
+/* ==== MP MODULE: 1v1 online multiplayer (WebGL match view) ==== */
+/* transports: WebRTC data channel (signalling relayed by the public PeerJS server), Claude artifact room, BroadcastChannel (same browser).
+   The host simulates every round and sends the result; the guest only renders. */
+const MP_PFX="vctm2-", MP_MAPS=["Bind","Haven","Lotus","Sunset","Abyss","Corrode","Summit"];
+const MP_TIERS=[{lo:84,hi:87,ko:"80 중반",en:"Mid 80s"},{lo:80,hi:83,ko:"80 초반",en:"Low 80s"},{lo:77,hi:79,ko:"70 후반",en:"High 70s"},{lo:74,hi:76,ko:"70 중반",en:"Mid 70s"},{lo:70,hi:73,ko:"70 초반",en:"Low 70s"}];
+const MP_COL={h:"#ff4655",g:"#3aa7ff"};
+let MP=null, MPF={q:"",role:"",reg:"",sort:"ovr",tier:0,cq:""};
+function mpL(ko,en){ return L(ko,en,en,en); }
+function mpCode(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s=""; for(let i=0;i<6;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+function mpPlayers(){ if(mpPlayers._c) return mpPlayers._c; return mpPlayers._c=Object.values(DB.players).filter(p=>p&&p.name&&p.ovr>0); }
+function mpP(id){ return DB.players[id]; }
+function mpCoaches(){ if(mpCoaches._c) return mpCoaches._c; const seen=new Set(), out=[];
+  COACH_DB.concat(typeof COACH_T2!=="undefined"?COACH_T2:[]).forEach(c=>{ if(seen.has(c.id)) return; seen.add(c.id); out.push(Object.assign({},c,mkCoachStats(c))); });
+  return mpCoaches._c=out.sort((a,b)=>b.ovr-a.ovr); }
+function mpCo(id){ return mpCoaches().find(c=>c.id===id)||null; }
+function mpTeam(k){ return DB.teams.find(t=>t.key===k)||DB.teams[0]; }
+function mpTierOf(o){ return MP_TIERS.findIndex(t=>o>=t.lo&&o<=t.hi); }
+function mpValid(side,mode){ const ps=(side.players||[]); if(ps.length!==5||ps.some(id=>!mpP(id))) return false; if(new Set(ps).size!==5) return false;
+  if(mode==="draft") return ps.every((id,i)=>{ const o=mpP(id).ovr; return o>=MP_TIERS[i].lo&&o<=MP_TIERS[i].hi; }); return true; }
+
+/* ---------------- network ---------------- */
+function mpNet(role,code,onMsg,onState,opts){ opts=opts||{};
+  const N={role,code,via:null,closed:false,send:null,cleanup:[],lastSeen:Date.now(),id:Math.random().toString(36).slice(2,10)};
+  const hello=()=>Object.assign({t:"hello",from:N.id,pid:MP_PID},opts.hello||{});
+  const deliver=(m,via,reply)=>{ if(N.closed||!m||typeof m!=="object") return; if(m.from===N.id||m.pid===MP_PID) return; if(m.to&&m.to!==N.id) return; if(N.peer&&m.from!==N.peer){ if(role==="host"&&m.t==="hello") reply({t:"full",from:N.id,pid:MP_PID,to:m.from}); return; }
+    if(!N.via&&role==="host"&&m.t==="hello"&&!m.name){ if(opts.accept&&!opts.accept(m)) reply({t:"full",from:N.id,pid:MP_PID,to:m.from}); else reply(Object.assign(mpWelcomeMsg(),{from:N.id,pid:MP_PID,to:m.from})); return; }
+    if(!N.via){ if(role==="host"&&m.t!=="hello") return; if(role==="guest"&&m.t!=="welcome"&&m.t!=="full") return;
+      if(role==="host"&&opts.accept&&!opts.accept(m)){ reply({t:"full",from:N.id,pid:MP_PID,to:m.from}); return; }
+      if(role==="guest"&&m.t==="full"){ onState("full"); return; }
+      N.via=via; N.send=reply; N.peer=m.from; if(via==="rtc") N.rtcCh=N._lastCh; onState("open",via); }
+    if(N.via!==via) { if(role==="host"&&m.t==="hello") reply({t:"full",from:N.id,pid:MP_PID}); return; }
+    N.lastSeen=Date.now(); if(m.t==="ping") return; onMsg(m); };
+  N.out=m=>{ if(!N.send||N.closed) return; m.from=N.id; m.pid=MP_PID; if(N.peer) m.to=N.peer; try{ N.send(m); }catch(e){ console.warn(e); } };
+  N.hello=hello;
+  /* BroadcastChannel */
+  try{ const bc=new BroadcastChannel("vctmp-"+code); bc.onmessage=e=>deliver(e.data,"bc",m=>bc.postMessage(m)); N.cleanup.push(()=>bc.close());
+    if(role==="guest"){ const hi=()=>{ if(!N.via) bc.postMessage(hello()); }; hi(); const h=setInterval(hi,700); N.cleanup.push(()=>clearInterval(h)); } }catch(e){}
+  /* WebRTC via PeerJS signalling */
+  try{ mpRTC(N,role,code,deliver,onState); }catch(e){ console.warn(e); }
+  /* artifact room */
+  try{ if(window.claude&&typeof window.claude.use==="function"){ window.claude.use("room").then(async room=>{ if(!room||N.closed) return; let r; try{ r=await room.join("vctmp-"+code.toLowerCase()); }catch(e){ return; } if(N.closed){ r.leave().catch(()=>{}); return; }
+      N.cleanup.push(()=>{ r.leave().catch(()=>{}); });
+      r.on("mp",msg=>{ if(!msg||msg.sameTab) return; deliver(msg.data,"room",m=>{ r.emit("mp",m).catch(()=>{}); }); },()=>{});
+      if(role==="guest"){ const hi=()=>{ if(!N.via) r.emit("mp",hello()).catch(()=>{}); }; hi(); const h=setInterval(hi,1500); N.cleanup.push(()=>clearInterval(h)); } }).catch(()=>{}); } }catch(e){}
+  N.hb=setInterval(()=>{ if(!N.via) return; N.out({t:"ping"}); if(N.via!=="rtc"&&Date.now()-N.lastSeen>15000) onState("lost"); },3000);
+  N.close=()=>{ if(N.closed) return; if(N.via&&opts.byeOnClose&&!(MP&&MP.net===N)) N.out({t:"bye"}); N.closed=true; clearInterval(N.hb); N.cleanup.forEach(f=>{ try{ f(); }catch(e){} }); };
+  return N;
+}
+function mpRTC(N,role,code,deliver,onState){
+  if(typeof RTCPeerConnection==="undefined"||typeof WebSocket==="undefined") return;
+  const myId=role==="host"?MP_PFX+code.toLowerCase():MP_PFX+"g-"+N.id, hostId=MP_PFX+code.toLowerCase();
+  const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"}]};
+  let ws; try{ ws=new WebSocket(`wss://0.peerjs.com/peerjs?key=peerjs&id=${encodeURIComponent(myId)}&token=${Math.random().toString(36).slice(2)}&version=1.5.4`); }catch(e){ return; }
+  const sig=o=>{ try{ if(ws.readyState===1) ws.send(JSON.stringify(o)); }catch(e){} };
+  const hb=setInterval(()=>sig({type:"HEARTBEAT"}),5000); N.closeSig=()=>{ clearInterval(hb); try{ ws.close(); }catch(e){} }; N.cleanup.push(N.closeSig);
+  const pcs={}; let gpc=null; const cid="dc_"+N.id;
+  const bindDC=ch=>{ ch.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(x){ return; } N._lastCh=ch; deliver(m,"rtc",o=>{ if(ch.readyState==="open") ch.send(JSON.stringify(o)); }); };
+    ch.onclose=()=>{ if(N.via==="rtc"&&N.rtcCh===ch&&!N.closed) onState("lost"); }; if(role==="guest") ch.onopen=()=>ch.send(JSON.stringify(N.hello())); };
+  const mkPC=peer=>{ const pc=new RTCPeerConnection(ICE); N.cleanup.push(()=>{ try{ pc.close(); }catch(e){} });
+    pc.onicecandidate=e=>{ if(e.candidate) sig({type:"CANDIDATE",dst:peer,payload:{candidate:e.candidate,type:"data",connectionId:cid}}); };
+    pc.ondatachannel=e=>bindDC(e.channel); return pc; };
+  ws.onmessage=async e=>{ let m; try{ m=JSON.parse(e.data); }catch(x){ return; }
+    try{
+    if(m.type==="OPEN"){ N.sigOK=true; onState("sig");
+      if(role==="guest"){ gpc=mkPC(hostId); bindDC(gpc.createDataChannel("mp",{ordered:true})); const off=await gpc.createOffer(); await gpc.setLocalDescription(off); sig({type:"OFFER",dst:hostId,payload:{sdp:off,type:"data",connectionId:cid,label:"mp",reliable:true,serialization:"json"}}); } return; }
+    if(m.type==="ID-TAKEN"){ onState("taken"); return; }
+    if(m.type==="ERROR"){ onState("sigerr"); return; }
+    if(m.type==="OFFER"&&role==="host"){ if(pcs[m.src]||N.via) return; const pc=pcs[m.src]=mkPC(m.src); await pc.setRemoteDescription(m.payload.sdp); const ans=await pc.createAnswer(); await pc.setLocalDescription(ans); sig({type:"ANSWER",dst:m.src,payload:{sdp:ans,type:"data",connectionId:m.payload.connectionId}}); return; }
+    if(m.type==="ANSWER"&&gpc){ await gpc.setRemoteDescription(m.payload.sdp); return; }
+    if(m.type==="CANDIDATE"&&m.payload&&m.payload.candidate){ const pc=role==="host"?pcs[m.src]:gpc; if(pc) await pc.addIceCandidate(m.payload.candidate); return; }
+    if(m.type==="EXPIRE"&&role==="guest"){ onState("nohost"); }
+    }catch(x){}
+  };
+  ws.onerror=()=>onState("sigerr");
+}
+/* ---------------- screens ---------------- */
+function mpOpen(){ closeM&&closeM(); mpStyle(); const ms=$("#modeScreen"); if(ms) ms.style.display="none";
+  let el=$("#mpScreen"); if(!el){ document.body.insertAdjacentHTML("beforeend",'<div id="mpScreen"></div>'); el=$("#mpScreen"); }
+  el.style.display="block";
+  if(!MP){ let nm="", tk="sen"; try{ nm=localStorage.getItem("vctmp_name")||""; tk=localStorage.getItem("vctmp_team")||"sen"; }catch(e){}
+    MP={phase:"lobby",cfg:{bo:3,mode:"pick"},me:{name:nm||("Player"+Math.floor(Math.random()*900+100)),team:mpTeam(tk).key,players:[],coach:null,ready:false},op:null}; }
+  mpRender(); }
+function mpExit(){ mpLeave(); const el=$("#mpScreen"); if(el) el.style.display="none"; MP=null; if(typeof modeOpen==="function") modeOpen(); }
+function mpLeave(){ mpBDStop(); if(MP){ MP.aiOpp=false; MP.via=null; clearTimeout(MP.stratT); clearTimeout(MP.joinT); mpMMStop(); } if(MP&&MP.net){ try{ MP.net.out({t:"bye"}); }catch(e){} MP.net.close(); MP.net=null; } mpGLStop(); if(MP&&MP.timer){ clearTimeout(MP.timer); MP.timer=null; } }
+function mpStyle(){ if($("#mpStyle")) return; document.head.insertAdjacentHTML("beforeend",`<style id="mpStyle">
+#mpScreen{position:fixed;inset:0;z-index:46;overflow:auto;background:radial-gradient(ellipse at top,#1a1020 0%,#07090d 70%);color:#eee;display:none}
+#mpScreen .mpw{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
+#mpScreen .mph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+#mpScreen .mpt{font:700 38px Anton,sans-serif;letter-spacing:2px}
+#mpScreen .mpcard{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:16px;margin-bottom:14px}
+#mpScreen .mpseg{display:inline-flex;border:1px solid rgba(255,255,255,.18);border-radius:8px;overflow:hidden}
+#mpScreen .mpseg button{background:none;border:0;color:#bbb;padding:8px 14px;cursor:pointer;font-weight:700}
+#mpScreen .mpseg button.on{background:#ff4655;color:#fff}
+#mpScreen input,#mpScreen select{background:#0d1117;border:1px solid rgba(255,255,255,.18);color:#eee;border-radius:6px;height:36px;padding:0 10px}
+#mpScreen .mpbtn{background:#ff4655;border:0;color:#fff;font-weight:800;border-radius:8px;padding:10px 18px;cursor:pointer}
+#mpScreen .mpbtn.g{background:none;border:1px solid rgba(255,255,255,.25)}
+#mpScreen .mpbtn:disabled{opacity:.4;cursor:default}
+#mpScreen .mpcode{font:700 54px Anton,sans-serif;letter-spacing:10px;color:#ff4655}
+#mpScreen .mpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+#mpScreen .mplist{max-height:430px;overflow:auto;border:1px solid rgba(255,255,255,.08);border-radius:8px}
+#mpScreen .mprow{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;font-size:13px}
+#mpScreen .mprow:hover{background:rgba(255,255,255,.05)} #mpScreen .mprow.on{background:rgba(255,70,85,.16)}
+#mpScreen .mprow .o{font:700 16px Anton,sans-serif;width:34px;text-align:center}
+#mpScreen .mpslot{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px dashed rgba(255,255,255,.2);border-radius:8px;margin-bottom:6px;cursor:pointer;min-height:44px}
+#mpScreen .mpslot.on{border-color:#ff4655;background:rgba(255,70,85,.08)} #mpScreen .mpslot.f{border-style:solid}
+#mpScreen .mpteam{display:flex;align-items:center;gap:10px} #mpScreen .mpteam img{width:34px;height:34px;object-fit:contain}
+#mpScreen .mpmaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+#mpScreen .mpmap{border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:16px 10px;text-align:center;font:700 20px Anton,sans-serif;letter-spacing:1px;cursor:pointer;background:rgba(255,255,255,.03)}
+#mpScreen .mpmap.ban{opacity:.3;text-decoration:line-through;cursor:default} #mpScreen .mpmap.pick{border-color:#3ddba4;color:#3ddba4;cursor:default}
+#mpScreen .mpmap small{display:block;font:600 11px sans-serif;margin-top:4px;color:#aaa;text-decoration:none}
+#mpMatch{position:relative;height:min(62vh,560px);border-radius:10px;overflow:hidden;background:#05070a;border:1px solid rgba(255,255,255,.08)}
+#mpMatch canvas{width:100%;height:100%;display:block;touch-action:none}
+#mpMatch .lb{position:absolute;transform:translate(-50%,-100%);font:700 10px sans-serif;padding:1px 4px;border-radius:3px;white-space:nowrap;pointer-events:none;color:#fff}
+#mpMatch .feed{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:3px;align-items:flex-end;pointer-events:none}
+#mpMatch .feed div{background:rgba(0,0,0,.65);padding:3px 8px;border-radius:4px;font-size:12px}
+#mpMatch .ban{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:4px 14px;border-radius:6px;font-weight:700;font-size:13px;pointer-events:none}
+#mpScreen .mpsb{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 10px;flex-wrap:wrap}
+#mpScreen .mpsb .sc{font:700 44px Anton,sans-serif}
+#mpScreen table.mpst{width:100%;border-collapse:collapse;font-size:12px} #mpScreen table.mpst td,#mpScreen table.mpst th{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.06);text-align:right} #mpScreen table.mpst td:first-child,#mpScreen table.mpst th:first-child{text-align:left}
+#mpStrat{position:absolute;inset:0;background:rgba(5,7,10,.82);display:flex;align-items:center;justify-content:center;z-index:3}
+@media(max-width:700px){#mpScreen .mpgrid{grid-template-columns:1fr!important}#mpScreen .mpt{font-size:28px}}
+#mpStrat .bx{background:#0d1117;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:18px;max-width:520px;width:92%}
+#mpScreen .mpbtn{min-height:42px}
+#mpScreen .mprl{display:flex;align-items:center;gap:5px} #mpScreen td.mprl{display:table-cell} #mpScreen td.mprl .ricon{vertical-align:middle;margin-right:5px}
+#mpStrat{position:fixed!important;inset:0;z-index:60;overflow:auto;align-items:flex-start!important;padding:16px 10px 30px}
+#mpStrat .bx.mptf{display:block!important;max-width:780px;width:100%;margin:0 auto;color:#eee}
+#mpStrat .bx.mptf .tk{font-weight:800;font-size:15px;margin-bottom:8px}
+#mpStrat .bx.mptf .seg{flex-wrap:wrap}
+#mpStrat .bx.mptf .tabs2{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:10px}
+#mpStrat .opph{font-size:11.5px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px} #mpStrat .opph .pos{color:#3ddba4} #mpStrat .opph .neg{color:#ff4655}
+#mpScreen .mpag{margin-top:4px;height:30px!important;font-size:12px!important;max-width:100%}
+#mpScreen .mptac{border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px}
+#mpScreen .mptac .h{display:flex;gap:6px;align-items:center;flex-wrap:wrap} #mpScreen .mptac .st{color:#aab;margin-top:4px;line-height:1.5}
+#mpTE{position:fixed;inset:0;z-index:62;background:rgba(5,7,10,.85);overflow:auto;padding:16px 10px}
+#mpTE .bx{max-width:720px;margin:0 auto;background:#0d1117;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:16px;color:#eee}
+#mpTE select,#mpTE input,#mpStrat .cmbr select{background:#141414;color:#eee;border:1px solid #333;border-radius:4px;padding:4px 6px;font-size:13px;max-width:100%}
+.mpcr .cb{display:inline-flex;gap:4px}
+@media(max-width:820px){ .mpcr{display:grid!important;grid-template-columns:24px 1fr 1fr;gap:5px!important;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)} .mpcr .cp{grid-column:2/4} .mpcr .ck{grid-column:2} .mpcr .cz{grid-column:3} .mpcr .cb{grid-column:2/4;justify-content:flex-end} .mpcr select{min-height:38px;max-width:none!important;width:100%} .mpcr .cb button{min-width:40px;min-height:32px} }
+#mpHL{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:2;pointer-events:none;animation:mphl .35s ease-out}
+#mpHL b{font:700 64px Anton,sans-serif;letter-spacing:4px;color:var(--c);text-shadow:0 0 24px var(--c)} #mpHL span{font-weight:700;margin-top:6px}
+#mpHL.rep{background:none;justify-content:flex-start;align-items:flex-start;padding:10px;animation:none} #mpHL.rep b{font-size:18px;letter-spacing:2px;text-shadow:none} #mpHL.rep b::before{content:"REPLAY  ";color:#fff} #mpHL.rep span{font-size:12px}
+@keyframes mphl{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+@media(max-width:820px){ #mpHL b{font-size:40px} }
+#mpScreen .mpbt{font-size:13px;margin-bottom:8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap} #mpScreen .mpbt b{font:700 22px Anton,sans-serif;letter-spacing:1px}
+#mpScreen .mpnote{border-color:#f5c542;color:#f5c542;font-weight:700}
+@media(max-width:820px){ #mpScreen .mpbt .mute{display:none} #mpScreen .mpbt{margin-bottom:4px} }
+#mpRB{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;text-align:center;padding:10px 34px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.72) 18%,rgba(0,0,0,.72) 82%,transparent);border-top:2px solid var(--c);border-bottom:2px solid var(--c);animation:mprbIn .35s cubic-bezier(.2,.9,.3,1.2);min-width:60%}
+#mpRB b{display:block;font:700 40px Anton,sans-serif;letter-spacing:3px;color:var(--c);text-shadow:0 0 18px var(--c)} #mpRB small{display:block;font-weight:800;font-size:12px;letter-spacing:2px;color:#ddd} #mpRB em{display:block;font-style:normal;font-weight:700;font-size:13px;color:#eee;margin-top:2px}
+#mpRB.st b{font-size:30px} #mpRB.map b{font-size:52px} #mpRB.lose{filter:saturate(.7)} #mpRB.out{animation:mprbOut .4s ease-in forwards}
+@keyframes mprbIn{from{opacity:0;transform:translate(-50%,-50%) scaleX(.2)}to{opacity:1;transform:translate(-50%,-50%)}} @keyframes mprbOut{to{opacity:0;transform:translate(-50%,-50%) scaleY(.2)}}
+#mpScreen .mpsb .sc span{display:inline-block;transition:transform .25s} #mpScreen .mpsb .sc span.bump{animation:mpbump .5s ease-out}
+@keyframes mpbump{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+#mpFeed div{animation:mpfeed .25s ease-out} @keyframes mpfeed{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@media(max-width:820px){ #mpRB b{font-size:28px} #mpRB.map b{font-size:34px} #mpRB{min-width:80%;padding:8px 14px} }
+#mpScreen .mpbtn.y{background:#f5c542;color:#111}
+#mpScreen .mpacts{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+#mpScreen .mpwait{text-align:center;padding:30px}
+#mpScreen .mpspin{width:54px;height:54px;margin:0 auto;border-radius:50%;border:4px solid rgba(245,197,66,.2);border-top-color:#f5c542;animation:mpspin 1s linear infinite}
+@keyframes mpspin{to{transform:rotate(360deg)}}
+#mpScreen .mptop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#mpScreen .mpcfg{text-align:center} #mpScreen .mpcfgb{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#mpScreen .mpb{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1.6fr);grid-template-areas:"team pl" "co pl" "tac pl";gap:0 14px}
+#mpScreen .mpPanTeam{grid-area:team} #mpScreen .mpPanCo{grid-area:co} #mpScreen .mpPanPl{grid-area:pl} #mpScreen .mpPanTac{grid-area:tac}
+#mpScreen .mptabs{display:none}
+#mpScreen .mplist.pl{max-height:620px} #mpScreen .mplist.co{max-height:240px}
+#mpScreen .mpslot .tr{width:62px;font-size:11px;color:#9aa}
+#mpScreen .mpslot .mpov{font:700 18px Anton,sans-serif;width:34px;text-align:center}
+#mpScreen .mpslot .nm{flex:1;min-width:0} #mpScreen .mpslot .nm .mute{font-size:11px}
+#mpScreen .mpslot .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mpScreen .mpx{background:none;border:1px solid rgba(255,255,255,.25);color:#ddd;border-radius:6px;width:34px;height:34px;cursor:pointer}
+#mpScreen .mpflt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0} #mpScreen .mpflt input{flex:1 1 160px}
+#mpScreen .mptiers{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap} #mpScreen .mptiers button{flex:1;min-width:56px;background:none;border:1px solid rgba(255,255,255,.2);color:#bbb;border-radius:6px;padding:7px 4px;font-weight:700;cursor:pointer}
+#mpScreen .mptiers button.on{background:#ff4655;border-color:#ff4655;color:#fff} #mpScreen .mptiers button.f:not(.on){border-color:#3ddba4;color:#3ddba4}
+#mpScreen .mpinfo{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:8px 0;flex-wrap:wrap} #mpScreen .mpinfo span{font-size:12px}
+#mpScreen .mpst{min-width:0}
+@media(max-width:1024px){ #mpScreen .mpw{padding:16px 14px 60px} #mpMatch{height:min(52vh,520px)} }
+@media(max-width:820px){
+  #mpScreen .mpw{padding:12px 10px 90px} #mpScreen .mpt{font-size:26px} #mpScreen .mph{margin-bottom:10px}
+  #mpScreen .mpcard{padding:12px;margin-bottom:10px}
+  #mpScreen .mpgrid{grid-template-columns:1fr!important;gap:10px}
+  #mpScreen .mptop{justify-content:center;text-align:center} #mpScreen .mptop .mpteam{flex:1 1 40%;justify-content:center} #mpScreen .mpcfg{order:3;flex:1 1 100%}
+  #mpScreen .mptabs{display:flex;position:sticky;top:0;z-index:4;background:#07090d;border:1px solid rgba(255,255,255,.12);border-radius:10px;overflow:hidden;margin-bottom:10px}
+  #mpScreen .mptabs button{flex:1;background:none;border:0;color:#aaa;font-weight:800;padding:12px 4px;font-size:14px}
+  #mpScreen .mptabs button.on{background:#ff4655;color:#fff}
+  #mpScreen .mpb{display:block}
+  #mpScreen .mpb>.mpcard{display:none}
+  #mpScreen .mpb[data-t="team"] .mpPanTeam,#mpScreen .mpb[data-t="pl"] .mpPanPl,#mpScreen .mpb[data-t="co"] .mpPanCo,#mpScreen .mpb[data-t="tac"] .mpPanTac{display:block}
+  #mpScreen .mplist.pl,#mpScreen .mplist.co{max-height:none;border:0}
+  #mpScreen .mprow{min-height:52px;padding:9px 6px}
+  #mpScreen .mpflt input{flex:1 1 100%} #mpScreen .mpflt select{flex:1}
+  #mpScreen input,#mpScreen select{height:42px;font-size:16px}
+  #mpScreen .mpready{position:fixed;left:8px;right:8px;bottom:8px;margin:0;z-index:5;background:#0d1117;box-shadow:0 -6px 24px rgba(0,0,0,.6)}
+  #mpScreen .mpready p{display:none}
+  #mpScreen .mpseg button{padding:9px 12px}
+  #mpScreen .mpcode{font-size:40px;letter-spacing:6px}
+  #mpScreen .mpacts .mpbtn{flex:1 1 100%}
+  #mpScreen .mpmaps{grid-template-columns:repeat(2,1fr)} #mpScreen .mpmap{padding:18px 6px}
+  #mpScreen .mpsb{gap:8px;flex-wrap:nowrap} #mpScreen .mpsb .sc{font-size:34px} #mpScreen .mpsb .mpteam img{width:24px;height:24px} #mpScreen .mpsb .mpteam b{font-size:13px} #mpScreen .mpsb .mpteam .mute{display:none} #mpScreen .mpsb>div:first-child,#mpScreen .mpsb>div:last-child{flex:1;min-width:0}
+  #mpMatch{height:46vh;min-height:280px} #mpMatch .lb{font-size:9px} #mpMatch .feed div{font-size:11px;padding:2px 6px}
+  #mpScreen table.mpst .fk{display:none} #mpScreen table.mpst td,#mpScreen table.mpst th{padding:5px 4px}
+  #mpStrat .bx{padding:14px} #mpStrat .mpseg{display:flex;width:100%} #mpStrat .mpseg button{flex:1;padding:12px 4px}
+}
+@media(max-width:400px){ #mpScreen .mpslot .tr{width:48px} #mpScreen .mpsb .sc{font-size:28px} }
+</style>`); }
+function mpSeg(cur,opts,fn,dis){ return `<div class="mpseg">${opts.map(o=>`<button class="${cur===o[0]?"on":""}" ${dis?"disabled":""} onclick="${fn}('${o[0]}')">${o[1]}</button>`).join("")}</div>`; }
+function mpTeamOpts(cur){ const R={AM:"Americas",EM:"EMEA",PA:"Pacific",CN:"China"}; return Object.keys(R).map(r=>`<optgroup label="${R[r]}">${DB.teams.filter(t=>t.region===r).map(t=>`<option value="${esc(t.key)}"${t.key===cur?" selected":""}>${esc(t.name)}</option>`).join("")}</optgroup>`).join(""); }
+function mpTeamHTML(k,name,col){ const t=mpTeam(k); return `<div class="mpteam">${t.logo?`<img src="${t.logo}" alt="">`:""}<div><b style="color:${col||"#fff"}">${esc(t.name)}</b>${name?`<div class="mute" style="font-size:12px">${esc(name)}</div>`:""}</div></div>`; }
+function mpRender(){ const el=$("#mpScreen"); if(!el||!MP) return; const ph=MP.phase;
+  const head=`<div class="mph"><div class="mpt">${mpL("멀티플레이 1대1","MULTIPLAYER 1V1")}</div><div style="display:flex;gap:6px"><button class="mpbtn g" id="mpSnd" onclick="mpSndToggle()">${SFX.on?mpL("소리 켜짐","Sound on"):mpL("소리 꺼짐","Sound off")}</button><button class="mpbtn g" onclick="mpExit()">${mpL("나가기","Leave")}</button></div></div>`;
+  if(ph==="lobby") el.innerHTML=`<div class="mpw">${head}${mpLobbyHTML()}</div>`;
+  else if(ph==="wait") el.innerHTML=`<div class="mpw">${head}${mpWaitHTML()}</div>`;
+  else if(ph==="build") el.innerHTML=`<div class="mpw">${head}${mpBuildHTML()}</div>`;
+  else if(ph==="veto") el.innerHTML=`<div class="mpw">${head}${mpVetoHTML()}</div>`;
+  else if(ph==="match"||ph==="done") { if(!$("#mpMatch")) el.innerHTML=`<div class="mpw">${head}<div id="mpMatchWrap"></div></div>`; mpMatchUI(); }
+}
+/* ---------- 40-second roster deadline for online games (random or friend). Missing it voids the game ---------- */
+const MP_BUILD_MS=40000;
+function mpBuildDeadline(force){ if(!MP||MP.role==="ai"||MP.aiOpp) return; if(MP.bdl&&!force) return; MP.bdl=Date.now()+MP_BUILD_MS; clearInterval(MP.bdlT);
+  MP.bdlT=setInterval(()=>{ if(!MP||!MP.bdl){ clearInterval(MP&&MP.bdlT); return; } const left=Math.max(0,Math.ceil((MP.bdl-Date.now())/1000)), e=$("#mpBT"); if(e){ e.textContent=left+mpL("초","s"); e.style.color=left<=10?"#ff4655":""; }
+    if(left<=0&&MP.phase==="build"){ mpVoid(false); } },250); }
+function mpBDStop(){ if(!MP) return; clearInterval(MP.bdlT); MP.bdl=null; }
+function mpVoid(fromOp){ if(!MP) return; mpSfx("error"); mpBDStop(); if(!fromOp&&MP.net) try{ MP.net.out({t:"void"}); }catch(e){} const wasRandom=MP.code&&/^RND(MM|DR)/.test(MP.code);
+  if(MP.net){ MP.net.close(); MP.net=null; } mpLeave(); MP.op=null; MP.me.ready=false; MP.code=null; MP.phase="lobby";
+  MP.notice=mpL("제한 시간(40초) 안에 두 사람 모두 선수 구성을 마치지 못해 게임이 무효 처리되었습니다.","The game was voided: both players did not finish their rosters within 40 seconds.")+(wasRandom?" "+mpL("다시 랜덤 매치를 눌러 새 상대를 찾을 수 있습니다.","Press random match again to find a new opponent."):"");
+  mpRender(); }
+function mpLobbyHTML(){ const m=MP.me; const note=MP.notice; MP.notice=null;
+  return `${note?`<div class="mpcard mpnote">${esc(note)}</div>`:""}<div class="mpgrid"><div class="mpcard"><div class="sub">${mpL("내 정보","You")}</div>
+      <div style="display:grid;gap:10px;margin-top:8px"><label>${mpL("닉네임","Nickname")}<br><input id="mpName" maxlength="16" value="${esc(m.name)}" oninput="MP.me.name=this.value.slice(0,16);try{localStorage.setItem('vctmp_name',MP.me.name)}catch(e){}" style="width:100%"></label>
+      <label>${mpL("소속팀","Club")}<br><select style="width:100%" onchange="mpSetTeam(this.value)">${mpTeamOpts(m.team)}</select></label>${mpTeamHTML(m.team)}</div></div>
+    <div class="mpcard"><div class="sub">${mpL("방 만들기","Create a room")}</div>
+      <div style="margin:10px 0 6px" class="mute">${mpL("경기 방식","Series")}</div>${mpSeg(String(MP.cfg.bo),[["1","Bo1"],["3","Bo3"],["5","Bo5"]],"mpSetBo")}
+      <div style="margin:12px 0 6px" class="mute">${mpL("선수 구성","Roster rule")}</div>${mpSeg(MP.cfg.mode,[["pick",mpL("지정 선수","Pick any 5")],["draft",mpL("판타스틱 드래프트","Fantasy draft")]],"mpSetMode")}
+      <p class="mute" style="font-size:12px;line-height:1.6;margin:8px 0 12px">${MP.cfg.mode==="pick"?mpL("모든 실제 선수 중 5명을 자유롭게 고릅니다.","Choose any 5 real players."):mpL("OVR 80 중반, 80 초반, 70 후반, 70 중반, 70 초반 선수를 1명씩 뽑아 5명을 구성합니다.","One player each from OVR mid 80s, low 80s, high 70s, mid 70s and low 70s.")} ${mpL("감독은 두 방식 모두 자유롭게 고릅니다.","Coach is a free pick in both.")}</p>
+      <button class="mpbtn" onclick="mpCreate()">${mpL("방 만들기 (코드 발급)","Create (get a code)")}</button></div>
+    <div class="mpcard"><div class="sub">${mpL("코드로 참가","Join with a code")}</div>
+      <p class="mute" style="font-size:12px;margin:8px 0">${mpL("상대가 알려준 6자리 코드(영문/숫자)를 입력하세요.","Enter the 6-character code from the host.")}</p>
+      <input id="mpJoinCode" maxlength="6" placeholder="ABC123" style="width:100%;font:700 26px Anton,sans-serif;letter-spacing:8px;text-transform:uppercase;height:52px" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter')mpJoin()">
+      <div class="mpacts"><button class="mpbtn" onclick="mpJoin()">${mpL("참가","Join")}</button><button class="mpbtn y" onclick="mpRandom()">${mpL("랜덤 상대와 경기하기","Play a random opponent")}</button><button class="mpbtn g" onclick="mpVsAI()">${mpL("AI 상대로 연습","Practice vs AI")}</button></div></div></div>`; }
+function mpSetTeam(k){ MP.me.team=k; try{ localStorage.setItem("vctmp_team",k); }catch(e){} MP.me.players=[]; mpRender(); if(MP.net) mpSendLineup(); }
+function mpSetBo(v){ if(MP.role==="guest") return; MP.cfg.bo=+v; mpRender(); if(MP.net) MP.net.out({t:"cfg",cfg:MP.cfg}); }
+function mpSetMode(v){ if(MP.role==="guest") return; if(MP.code&&/^RND(MM|DR)/.test(MP.code)&&MP.phase!=="lobby") return toast(mpL("랜덤 매치는 같은 선수 구성 방식끼리 연결되어 바꿀 수 없습니다.","Random matches pair the same roster rule, so it can not be changed.")); if(MP.cfg.mode!==v){ MP.cfg.mode=v; MP.me.players=[]; MP.me.ready=false; } mpRender(); if(MP.net){ MP.net.out({t:"cfg",cfg:MP.cfg}); mpSendLineup(); } if(MP.role==="ai") mpAIReady(); }
+function mpCreate(){ mpLeave(); MP.role="host"; MP.code=mpCode(); MP.op=null; MP.me.ready=false; MP.phase="wait"; MP.status=mpL("상대를 기다리는 중","Waiting for opponent"); mpStartNet(); mpRender(); }
+function mpJoin(){ const c=(($("#mpJoinCode")||{}).value||"").toUpperCase(); if(!/^[A-Z0-9]{6}$/.test(c)) return toast(mpL("코드는 영문/숫자 6자리입니다.","The code is 6 letters/digits."));
+  mpLeave(); MP.role="guest"; MP.code=c; MP.op=null; MP.me.ready=false; MP.phase="wait"; MP.status=mpL("방에 연결하는 중","Connecting"); mpStartNet(); mpRender();
+  MP.joinT=setTimeout(()=>{ if(MP&&MP.phase==="wait"&&MP.role==="guest"&&!(MP.net&&MP.net.via)){ MP.status=mpL("방을 찾지 못했습니다. 코드를 확인하거나 방장이 접속해 있는지 확인하세요.","Room not found. Check the code and that the host is online."); mpRender(); } },15000); }
+function mpNetState(s,via){ if(!MP) return;
+  if(s==="open"){ MP.via=via; if(MP.role==="guest") MP.net.out({t:"hello",name:MP.me.name,team:MP.me.team}); MP.status=mpL("연결됨","Connected")+" ("+({rtc:"WebRTC",room:"Claude room",bc:mpL("같은 브라우저","same browser")}[via]||via)+")"; if(MP.mm){ mpMMStop(true); if(MP.net&&MP.net.closeSig&&via==="rtc") MP.net.closeSig(); } mpRender(); }
+  else if(s==="taken"&&MP.role==="host"&&!MP.net.via&&!MP.mm){ MP.code=mpCode(); MP.net.close(); mpStartNet(); mpRender(); }
+  else if(s==="lost"){ toast(mpL("상대와 연결이 끊겼습니다.","Opponent disconnected.")); MP.status=mpL("연결 끊김","Disconnected"); mpOpLeft(); } }
+function mpStartNet(){ MP.net=mpNet(MP.role,MP.code,mpOnMsg,mpNetState); }
+/* ---- random matchmaking: waiting players hold one of a few fixed room codes; seekers try those codes first ---- */
+const MP_PID=Math.random().toString(36).slice(2,12), MM_SLOTS=5;
+function mpMMCode(i){ return (MP&&MP.cfg.mode==="draft"?"RNDDR":"RNDMM")+i; }
+function mpRandom(){ mpLeave(); MP.role="host"; MP.op=null; MP.me.ready=false; MP.phase="wait"; MP.code=null;
+  const mm=MP.mm={t0:Date.now(),slot:-1,probes:[],tick:null,probeT:null};
+  MP.status=mpL("랜덤 상대를 찾는 중","Finding a random opponent"); mpRender();
+  mm.tick=setInterval(()=>{ const e=$("#mpMMt"); if(e&&MP&&MP.mm===mm) e.textContent=Math.floor((Date.now()-mm.t0)/1000)+mpL("초","s"); },1000);
+  mpMMProbe([0,1,2,3,4],5000,()=>{ if(MP&&MP.mm===mm) mpMMHost(0); }); }
+function mpMMProbe(slots,ms,onFail){ const mm=MP.mm; if(!mm) return; let done=false; const nets=[];
+  slots.forEach(i=>{ const code=mpMMCode(i); const N=mpNet("guest",code,m=>{ if(!MP||MP.mm!==mm||done) { if(MP&&MP.net===N) mpOnMsg(m); return; } if(m.t==="welcome"){ done=true; mpMMAdopt(N,code,m,nets); } },(st)=>{ if(MP&&MP.net===N&&st!=="open") mpNetState(st); if(st==="full") N.close(); },{hello:{mmHost:mm.slot>=0},byeOnClose:true}); nets.push(N); mm.probes.push(N); });
+  const t=setTimeout(()=>{ nets.forEach(n=>{ if(!(MP&&MP.net===n)) n.close(); }); mm.probes=mm.probes.filter(n=>!nets.includes(n)); if(!done&&onFail) onFail(); },ms); mm.timers=(mm.timers||[]).concat([t]); }
+function mpMMAdopt(N,code,m,nets){ const mm=MP.mm; nets.forEach(n=>{ if(n!==N) n.close(); }); if(MP.net&&MP.net!==N){ MP.net.close(); }
+  MP.net=N; MP.role="guest"; MP.code=code; mpNetState("open",N.via); mpOnMsg(m); }
+function mpMMHost(i){ const mm=MP.mm; if(!mm) return; if(i>=MM_SLOTS){ mm.slot=-1; mm.timers=(mm.timers||[]).concat([setTimeout(()=>{ if(MP&&MP.mm===mm) mpMMProbe([0,1,2,3,4],5000,()=>mpMMHost(0)); },3000)]); return; }
+  mm.slot=i; MP.role="host"; MP.code=mpMMCode(i); if(MP.net) MP.net.close();
+  const N=MP.net=mpNet("host",MP.code,mpOnMsg,(st,via)=>{ if(!MP||MP.net!==N) return; if(st==="taken"&&!N.via){ N.close(); mpMMHost(i+1); return; } mpNetState(st,via); },
+    {accept:h=>!(h.mmHost&&String(h.pid)>MP_PID)});
+  MP.status=mpL("랜덤 상대를 기다리는 중","Waiting for a random opponent"); mpRender();
+  /* a waiting player also checks the other waiting slots, so two waiting players find each other */
+  clearInterval(mm.probeT); mm.probeT=setInterval(()=>{ if(!MP||MP.mm!==mm||(MP.net&&MP.net.via)) return; const sl=[]; for(let k=0;k<MM_SLOTS;k++) if(k!==i||!N.sigOK) sl.push(k); mpMMProbe(sl,4500,null); },6000+Math.floor(Math.random()*2500)); }
+function mpMMStop(keepNet){ const mm=MP&&MP.mm; if(!mm) return; clearInterval(mm.tick); clearInterval(mm.probeT); (mm.timers||[]).forEach(clearTimeout); (mm.probes||[]).forEach(n=>{ if(!(keepNet&&MP.net===n)) n.close(); }); MP.mm=null; }
+function mpOpLeft(){ if(!MP) return; if(MP.code&&/^RND(MM|DR)/.test(MP.code)&&(MP.phase==="build"||MP.phase==="wait"||MP.phase==="veto")){ if(MP.net){ MP.net.close(); MP.net=null; } MP.op=null; toast(mpL("상대가 나가서 다시 찾습니다.","Opponent left. Searching again.")); mpRandom(); return; } mpGLStop(); if(MP.timer) clearTimeout(MP.timer); if(MP.phase==="match"&&MP.match){ MP.phase="done"; MP.forfeit=MP.role==="guest"?"h":"g"; MP.net&&MP.net.close(); MP.net=null; } else if(MP.phase!=="done"){ MP.phase="wait"; MP.op=null; } mpRender(); }
+function mpWaitHTML(){ const host=MP.role==="host", mm=!!MP.mm;
+  const cfgT=`Bo${MP.cfg.bo} | ${MP.cfg.mode==="pick"?mpL("지정 선수","Pick any 5"):mpL("판타스틱 드래프트","Fantasy draft")}`;
+  if(mm) return `<div class="mpcard mpwait"><div class="mpspin"></div><div style="font:700 22px Anton,sans-serif;letter-spacing:1px;margin-top:14px">${mpL("랜덤 매치","RANDOM MATCH")}</div>
+    <p style="margin:10px 0 4px">${esc(MP.status||"")} <b id="mpMMt">0${mpL("초","s")}</b></p><p class="mute" style="font-size:12px;line-height:1.6">${MP.cfg.mode==="draft"?mpL("판타스틱 드래프트를 고른 사람끼리만 매칭됩니다.","Only fantasy-draft players are matched together."):mpL("지정 선수 방식을 고른 사람끼리만 매칭됩니다.","Only pick-any-5 players are matched together.")} ${mpL("Bo 수는 먼저 기다리던 사람의 설정을 따릅니다. 내가 먼저 기다리면 내 설정","Series length follows whoever waited first. If you wait first, yours")} (Bo${MP.cfg.bo}) ${mpL("이 적용됩니다.","applies.")}</p>
+    <button class="mpbtn g" onclick="mpLeave();MP.phase='lobby';mpRender()">${mpL("취소","Cancel")}</button></div>`;
+  return `<div class="mpcard mpwait">${host?`<div class="mute">${mpL("이 코드를 상대에게 알려주세요","Share this code")}</div><div class="mpcode" style="user-select:all">${MP.code}</div>
+      <button class="mpbtn g" onclick="navigator.clipboard&&navigator.clipboard.writeText('${MP.code}');toast('${mpL("복사했습니다","Copied")}')">${mpL("코드 복사","Copy code")}</button>`:`<div class="mute">${mpL("참가 코드","Room code")}</div><div class="mpcode">${MP.code}</div>`}
+    <p style="margin-top:16px">${esc(MP.status||"")}</p><p class="mute" style="font-size:12px">${cfgT}</p>
+    <button class="mpbtn g" onclick="mpLeave();MP.phase='lobby';mpRender()">${mpL("취소","Cancel")}</button></div>`; }
+/* ---------------- messages ---------------- */
+function mpOnMsg(m){ if(!MP) return; const host=MP.role==="host";
+  switch(m.t){
+    case "hello": if(!host) return; if(MP.phase!=="build") mpSfx("notify"); mpBuildDeadline(); MP.op={name:String(m.name||"Guest").slice(0,16),team:mpTeam(m.team).key,players:[],coach:null,ready:false};
+      MP.net.out(mpWelcomeMsg()); MP.phase="build"; MP.me.ready=false; mpSendLineup(); mpRender(); break;
+    case "welcome": if(host) return; clearTimeout(MP.joinT); if(MP.phase!=="build") mpSfx("notify"); mpBuildDeadline(); MP.cfg=m.cfg; MP.op={name:String(m.name||"Host").slice(0,16),team:mpTeam(m.team).key,players:[],coach:null,ready:false}; MP.phase="build"; MP.me.players=[]; MP.me.ready=false; mpSendLineup(); mpRender(); break;
+    case "full": toast(mpL("이미 다른 사람이 참가한 방입니다.","That room is full.")); break;
+    case "cfg": { if(host) return; const ch=m.cfg.mode!==MP.cfg.mode; MP.cfg=m.cfg; if(ch){ MP.me.players=[]; } MP.me.ready=false; if(MP.phase==="build") mpRender(); mpSendLineup(); break; }
+    case "lineup": if(!MP.op) return; MP.op.name=String(m.name||MP.op.name).slice(0,16); MP.op.team=mpTeam(m.team).key; MP.op.players=(m.players||[]).filter(id=>mpP(id)).slice(0,5); MP.op.coach=mpCo(m.coach)?m.coach:null; MP.op.ags=m.ags&&typeof m.ags==="object"?m.ags:{}; MP.op.ready=!!m.ready&&mpValid(MP.op,MP.cfg.mode);
+      if(MP.phase==="build"){ mpBuildStatus(); if(host) mpTryStart(); } break;
+    case "void": mpVoid(true); break;
+    case "veto": mpBDStop(); if(host){ mpVetoAct(m.map,"g"); } else { MP.veto=m.veto; MP.phase="veto"; mpRender(); } break;
+    case "start": if(host) return; MP.match=mpNewMatch(m.maps,m.sides); MP.phase="match"; mpRender(); break;
+    case "ask": if(host) return; MP.toLeft=m.to?m.to[mpMe()]:MP.toLeft; mpAskShow(m); break;
+    case "plan": if(host) mpPlanSubmit("g",m.k,m.plan||null,m.talk||"none"); break;
+    case "callto": if(host&&MP.match&&MP.match.to.g>0){ MP.match.wantTO.g=true; } break;
+    case "note": if(!host) mpBanner(esc(String(m.msg||"")).slice(0,160),3500); break;
+    case "round": if(host) return; mpApplyRound(m); break;
+    case "speed": if(!host) return; break;
+    case "mapend": if(host) return; mpMapEnd(m); break;
+    case "done": if(host) return; MP.phase="done"; MP.match.series=m.series; mpRender(); break;
+    case "again": if(MP.phase==="done"){ MP.op.ready=false; } break;
+    case "bye": toast(mpL("상대가 나갔습니다.","Opponent left.")); mpOpLeft(); break;
+  } }
+function mpWelcomeMsg(){ return {t:"welcome",cfg:MP.cfg,name:MP.me.name,team:MP.me.team}; }
+function mpSendLineup(){ if(MP.net&&MP.net.via) MP.net.out({t:"lineup",name:MP.me.name,team:MP.me.team,players:MP.me.players,coach:MP.me.coach,ags:mpAgsFor(MP.me.players,MP.me.ags),ready:MP.me.ready}); }
+
+/* ---------------- roster builder ---------------- */
+function mpBuildHTML(){ const me=MP.me, op=MP.op||{}, draft=MP.cfg.mode==="draft", host=MP.role!=="guest";
+  if(draft){ while(me.players.length<5) me.players.push(null); me.players=me.players.slice(0,5); } else me.players=me.players.filter(Boolean);
+  const agsNow=mpAgsFor(me.players,me.ags); const pl=(p,i,rm)=>`<b class="mpov">${p.ovr}</b><div class="nm"><b>${esc(p.name)}</b><div class="mute mprl">${ricon(p.role,13)}${esc(p.team||"FA")}</div>${mpAgSel(p,agsNow)}</div><button class="mpx" onclick="event.stopPropagation();mpRm(${i})" aria-label="remove">x</button>`;
+  const slots=draft?MP_TIERS.map((t,i)=>{ const id=me.players[i], p=id&&mpP(id); return `<div class="mpslot ${MPF.tier===i?"on":""} ${p?"f":""}" onclick="mpSlot(${i})"><span class="tr">${mpL(t.ko,t.en)}<br>${t.lo}~${t.hi}</span>${p?pl(p,i):`<span class="mute">${mpL("선택하세요","Pick a player")}</span>`}</div>`; }).join("")
+    :[0,1,2,3,4].map(i=>{ const id=me.players[i], p=id&&mpP(id); return `<div class="mpslot ${p?"f":""}" onclick="${p?"":"mpTab('pl')"}">${p?pl(p,i):`<span class="mute">${i+1}. ${mpL("빈 자리","Empty")}</span>`}</div>`; }).join("");
+  const co=mpCo(me.coach), valid=mpValid(me,MP.cfg.mode)&&!!co, n=me.players.filter(Boolean).length, tab=MPF.mtab||"team";
+  const opt=(arr,cur)=>arr.map(o=>`<option value="${o[0]}"${cur===o[0]?" selected":""}>${o[1]}</option>`).join("");
+  return `<div class="mpcard mptop">${mpTeamHTML(me.team,me.name,MP_COL[MP.role==="guest"?"g":"h"])}<div class="mpcfg"><div class="mute" style="font-size:12px">${MP.code&&!/^RND(MM|DR)/.test(MP.code)?mpL("코드","Code")+" "+MP.code+" | ":""}${MP.via?esc(MP.status||""):""}</div>
+      <div class="mpcfgb">${mpSeg(String(MP.cfg.bo),[["1","Bo1"],["3","Bo3"],["5","Bo5"]],"mpSetBo",!host)} ${mpSeg(MP.cfg.mode,[["pick",mpL("지정 선수","Pick 5")],["draft",mpL("드래프트","Draft")]],"mpSetMode",!host)}</div></div>
+      ${op.team?mpTeamHTML(op.team,op.name,MP_COL[MP.role==="guest"?"h":"g"]):""}</div>
+    <div class="mptabs">${[["team",mpL("내 팀","My team")+` ${n}/5`],["pl",mpL("선수","Players")],["co",mpL("감독","Coach")+(co?" ✓":"")],["tac",mpL("택틱","Tactics")]].map(t=>`<button class="${tab===t[0]?"on":""}" onclick="mpTab('${t[0]}')">${t[1]}</button>`).join("")}</div>
+    <div class="mpb" data-t="${tab}">
+      <div class="mpcard mpPanTeam"><div class="sub">${mpL("내 선수","My five")} ${draft?`<span class="mute" style="font-size:12px">${mpL("슬롯을 누르고 선수를 고르세요","Tap a slot, then pick")}</span>`:""}</div><div style="margin-top:8px">${slots}</div>
+        ${draft?"":`<button class="mpbtn g" style="margin-top:6px" onclick="mpFillTeam()">${mpL("소속팀 선수로 채우기","Fill from my club")}</button>`}</div>
+      <div class="mpcard mpPanCo"><div class="sub">${mpL("감독","Coach")}</div>${co?`<div style="margin:8px 0"><b>${esc(co.n)}</b> <span class="mute" style="font-size:12px">${esc(co.real||"")} | OVR ${co.ovr} | ${COACH_STYLES[co.st].n}</span></div>`:`<p class="mute" style="font-size:12px">${mpL("목록에서 감독을 고르세요.","Pick a coach from the list.")}</p>`}
+        <input type="search" placeholder="${mpL("감독 검색","Search coaches")}" value="${esc(MPF.cq)}" oninput="MPF.cq=this.value;$('#mpCoL').innerHTML=mpCoListHTML()" style="width:100%;margin-bottom:6px"><div class="mplist co" id="mpCoL">${mpCoListHTML()}</div></div>
+      <div class="mpcard mpPanTac">${mpTacBookHTML()}</div>
+      <div class="mpcard mpPanPl"><div class="sub">${draft?mpL(MP_TIERS[MPF.tier].ko+" 선수 ("+MP_TIERS[MPF.tier].lo+"~"+MP_TIERS[MPF.tier].hi+")","Players: "+MP_TIERS[MPF.tier].en):mpL("전체 실제 선수","All real players")}</div>
+        ${draft?`<div class="mptiers">${MP_TIERS.map((t,i)=>`<button class="${MPF.tier===i?"on":""} ${me.players[i]?"f":""}" onclick="MPF.tier=${i};mpRender()">${t.lo}~${t.hi}</button>`).join("")}</div>`:""}
+        <div class="mpflt"><input type="search" placeholder="${mpL("이름, 팀, 국적 검색","Search name, team, country")}" value="${esc(MPF.q)}" oninput="MPF.q=this.value;mpPL()">
+          <select onchange="MPF.role=this.value;mpPL()">${opt([["",mpL("포지션","Role")],["duelist","Duelist"],["initiator","Initiator"],["controller","Controller"],["sentinel","Sentinel"],["flex","Flex"]],MPF.role)}</select>
+          <select onchange="MPF.reg=this.value;mpPL()">${opt([["",mpL("지역","Region")],["AM","Americas"],["EM","EMEA"],["PA","Pacific"],["CN","China"]],MPF.reg)}</select>
+          <select onchange="MPF.sort=this.value;mpPL()">${opt([["ovr","OVR"],["aim","Aim"],["name",mpL("이름","Name")]],MPF.sort)}</select></div>
+        <div class="mplist pl" id="mpPL">${mpPLHTML()}</div></div>
+    </div>
+    <div class="mpcard mpready" id="mpReadyBox">${mpReadyHTML(valid)}</div>`; }
+function mpTab(t){ MPF.mtab=t; const b=document.querySelector("#mpScreen .mpb"); if(!b) return mpRender(); b.dataset.t=t; document.querySelectorAll("#mpScreen .mptabs button").forEach((x,i)=>x.classList.toggle("on",["team","pl","co","tac"][i]===t)); const w=$("#mpScreen"); if(w&&mpNarrow()) w.scrollTop=Math.min(w.scrollTop,document.querySelector("#mpScreen .mptabs").offsetTop-8); }
+function mpNarrow(){ return window.innerWidth<=820; }
+function mpSlot(i){ MPF.tier=i; if(mpNarrow()) MPF.mtab="pl"; mpRender(); }
+function mpReadyHTML(valid){ const me=MP.me, op=MP.op||{};
+  return `${MP.bdl?`<div class="mpbt">${mpL("선수 구성 제한 시간","Roster time left")} <b id="mpBT">${Math.max(0,Math.ceil((MP.bdl-Date.now())/1000))}${mpL("초","s")}</b> <span class="mute">${mpL("두 사람 모두 준비 완료를 눌러야 합니다. 넘기면 게임이 무효가 됩니다.","Both must be ready in time or the game is void.")}</span></div>`:""}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-size:13px">${mpL("상대","Opponent")}: ${op.name?`<b>${esc(op.name)}</b> ${op.ready?`<span style="color:#3ddba4">${mpL("준비 완료","Ready")}</span>`:`<span class="mute">${mpL("구성 중","Building")} (${(op.players||[]).filter(Boolean).length}/5)</span>`}`:`<span class="mute">-</span>`}</div>
+    <button class="mpbtn" ${valid?"":"disabled"} onclick="mpReady()">${me.ready?mpL("준비 취소","Unready"):mpL("준비 완료","Ready")}</button></div>${valid?"":`<p class="mute" style="font-size:12px;margin:6px 0 0">${mpL("선수 5명과 감독을 모두 정해야 준비할 수 있습니다.","Pick 5 players and a coach to get ready.")}</p>`}`; }
+function mpBuildStatus(){ const b=$("#mpReadyBox"); if(b) b.innerHTML=mpReadyHTML(mpValid(MP.me,MP.cfg.mode)&&!!mpCo(MP.me.coach)); }
+function mpPLHTML(){ const draft=MP.cfg.mode==="draft", t=MP_TIERS[MPF.tier], q=MPF.q.trim().toLowerCase(), mine=new Set(MP.me.players.filter(Boolean));
+  let ps=mpPlayers().filter(p=>{ if(draft&&(p.ovr<t.lo||p.ovr>t.hi)) return false; if(MPF.role&&p.role!==MPF.role) return false; if(MPF.reg&&p.region!==MPF.reg) return false;
+    if(q&&!(p.name+" "+(p.team||"")+" "+(p.nat||"")).toLowerCase().includes(q)) return false; return true; });
+  ps.sort(MPF.sort==="name"?(a,b)=>a.name.localeCompare(b.name):MPF.sort==="aim"?(a,b)=>((b.A||{}).aim||0)-((a.A||{}).aim||0):(a,b)=>b.ovr-a.ovr);
+  const n=ps.length; ps=ps.slice(0,150);
+  return `<div class="mute" style="font-size:11px;padding:6px 10px">${n}${mpL("명","")}${n>150?" ("+mpL("상위 150명 표시","top 150 shown")+")":""}</div>`+ps.map(p=>`<div class="mprow ${mine.has(p.id)?"on":""}" onclick="mpPick('${esc(p.id).replace(/'/g,"\\'")}')"><span class="o">${p.ovr}</span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b> <span class="mute" style="font-size:11px">${esc(p.team||"FA")}</span><div class="mute mprl" style="font-size:11px">${ricon(p.role,13)}${esc(natName(p.nat||""))} | AIM ${(p.A||{}).aim||"-"} | ENT ${(p.A||{}).entry||"-"}</div></div></div>`).join(""); }
+function mpPL(){ const b=$("#mpPL"); if(b) b.innerHTML=mpPLHTML(); }
+function mpCoListHTML(){ const q=MPF.cq.trim().toLowerCase(); const cs=mpCoaches().filter(c=>!q||(c.n+" "+(c.real||"")+" "+(c.nat||"")+" "+(c.car||[]).join(" ")).toLowerCase().includes(q)).slice(0,120);
+  return cs.map(c=>`<div class="mprow ${MP.me.coach===c.id?"on":""}" onclick="mpCoach('${esc(c.id)}')"><span class="o">${c.ovr}</span><div style="flex:1;min-width:0"><b>${esc(c.n)}</b> <span class="mute" style="font-size:11px">${esc(natName(c.nat||""))} | <span style="color:${COACH_STYLES[c.st].c}">${COACH_STYLES[c.st].n}</span></span><div class="mute" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((c.car||[])[0]||"")}</div></div></div>`).join(""); }
+function mpPick(id){ const me=MP.me, p=mpP(id); if(!p) return; me.ready=false;
+  if(MP.cfg.mode==="draft"){ const t=MP_TIERS[MPF.tier]; if(p.ovr<t.lo||p.ovr>t.hi) return; const j=me.players.indexOf(id); if(j>=0&&j!==MPF.tier) me.players[j]=null; me.players[MPF.tier]=id; const nx=me.players.findIndex(x=>!x); if(nx>=0) MPF.tier=nx; else if(mpNarrow()) MPF.mtab=mpCo(me.coach)?"team":"co"; if(mpNarrow()) toast(`${p.name} ${mpL("선택","picked")}`); }
+  else { const j=me.players.indexOf(id); if(j>=0) me.players.splice(j,1); else if(me.players.length<5){ me.players.push(id); if(mpNarrow()) toast(`${p.name} ${mpL("추가","added")} (${me.players.length}/5)`); if(me.players.length===5&&mpNarrow()) MPF.mtab=mpCo(me.coach)?"team":"co"; } else return toast(mpL("이미 5명입니다. 먼저 한 명을 빼세요.","Already 5. Remove one first.")); }
+  mpRender(); mpSendLineup(); }
+function mpRm(i){ const me=MP.me; me.ready=false; if(MP.cfg.mode==="draft") me.players[i]=null; else me.players.splice(i,1); mpRender(); mpSendLineup(); }
+function mpFillTeam(){ const t=mpTeam(MP.me.team); const ids=(t.roster||[]).filter(id=>mpP(id)).sort((a,b)=>mpP(b).ovr-mpP(a).ovr).slice(0,5); if(ids.length<5) return toast(mpL("소속팀 선수 정보가 부족합니다.","Not enough club players.")); MP.me.players=ids; MP.me.ready=false;
+  const c=COACH_DB.find(x=>x.team===t.key); if(c&&!MP.me.coach) MP.me.coach=c.id; mpRender(); mpSendLineup(); }
+function mpCoach(id){ MP.me.coach=id; MP.me.ready=false; if(mpNarrow()) MPF.mtab="team"; mpRender(); mpSendLineup(); }
+function mpReady(){ if(!mpValid(MP.me,MP.cfg.mode)||!mpCo(MP.me.coach)) return; mpSfx("confirm"); MP.me.ready=!MP.me.ready; mpBuildStatus(); mpSendLineup(); if(MP.role!=="guest") mpTryStart(); }
+function mpTryStart(){ if(!(MP.me.ready&&MP.op&&MP.op.ready&&mpValid(MP.op,MP.cfg.mode)&&mpCo(MP.op.coach))) return; mpBDStop();
+  MP.veto={bo:MP.cfg.bo,seq:mpVetoSeq(MP.cfg.bo),i:0,acts:[],picks:[]}; MP.phase="veto"; if(MP.net) MP.net.out({t:"veto",veto:MP.veto}); mpRender(); mpAIVeto(); }
+
+/* ---------------- map veto ---------------- */
+function mpVetoSeq(bo){ return bo===1?["ban","ban","ban","ban","ban","ban"]:bo===3?["ban","ban","pick","pick","ban","ban"]:["ban","ban","pick","pick","pick","pick"]; }
+function mpVetoHTML(){ const V=MP.veto, me=MP.role==="guest"?"g":"h", turn=V.i<V.seq.length?(V.i%2===0?"h":"g"):null, my=turn===me;
+  const st=m=>{ const a=V.acts.find(x=>x.map===m); return a?a:null; };
+  const who=s=>s==="h"?(MP.role==="guest"?MP.op.name:MP.me.name):(MP.role==="guest"?MP.me.name:MP.op.name);
+  return `<div class="mpcard"><div class="sub">${mpL("맵 밴픽","Map veto")} | Bo${V.bo}</div>
+    <p style="margin:10px 0 14px;font-size:15px">${turn?`<b style="color:${MP_COL[turn]}">${esc(who(turn))}</b> ${V.seq[V.i]==="ban"?mpL("의 밴 차례","to ban"):mpL("의 픽 차례","to pick")} ${my?`<span style="color:#3ddba4">(${mpL("내 차례","your turn")})</span>`:""}`:mpL("밴픽 완료","Veto done")}</p>
+    <div class="mpmaps">${MP_MAPS.map(m=>{ const a=st(m); return `<div class="mpmap ${a?a.act:""}" ${!a&&my?`onclick="mpVetoClick('${m}')"`:""}>${m}${a?`<small style="color:${MP_COL[a.by]||"#aaa"}">${a.act==="ban"?"BAN":a.act==="pick"?"PICK":"DECIDER"} ${a.by!=="-"?esc(who(a.by)):""}</small>`:""}</div>`; }).join("")}</div></div>`; }
+function mpVetoClick(m){ mpSfx("click"); const me=MP.role==="guest"?"g":"h"; if(me==="g") return MP.net.out({t:"veto",map:m}); mpVetoAct(m,"h"); }
+function mpVetoAct(map,by){ const V=MP.veto; if(!V||V.i>=V.seq.length) return; const turn=V.i%2===0?"h":"g"; if(by!==turn||!MP_MAPS.includes(map)||V.acts.some(a=>a.map===map)) return;
+  const act=V.seq[V.i]; V.acts.push({map,act,by}); if(act==="pick") V.picks.push(map); V.i++;
+  if(V.i>=V.seq.length){ const left=MP_MAPS.filter(m=>!V.acts.some(a=>a.map===m)); V.acts.push({map:left[0],act:"pick",by:"-"}); V.picks.push(left[0]); }
+  if(MP.net) MP.net.out({t:"veto",veto:V}); mpRender();
+  if(V.i>=V.seq.length&&MP.role!=="guest"){ MP.timer=setTimeout(mpHostStart,1800); } else mpAIVeto(); }
+function mpAIVeto(){ if(MP.role!=="ai"&&!MP.aiOpp) return; const V=MP.veto; if(!V||V.i>=V.seq.length||V.i%2!==1) return;
+  setTimeout(()=>{ const left=MP_MAPS.filter(m=>!V.acts.some(a=>a.map===m)); mpVetoAct(left[Math.floor(Math.random()*left.length)],"g"); },700); }
+
+/* ---------------- match: host simulation ---------------- */
+function mpSide(team,ids,coachId,ags){ const co=mpCo(coachId); ags=mpAgsFor(ids,ags);
+  return {team,co:co?{id:co.id,n:co.n,ovr:co.ovr,st:co.st,tac:co.tac,read:co.read,mind:co.mind}:null,
+    pl:ids.map(id=>{ const p=mpP(id), A=p.A||{}; return {id,ag:ags[id],name:p.name,role:p.role,ovr:p.ovr,aim:A.aim||50,fire:A.fire||50,entry:A.entry||50,util:A.util||50,cons:A.cons||50,k:0,d:0,a:0,fk:0,K:0,D:0,As:0}; })}; }
+function mpNewMatch(maps,sides){ return {maps,sides,mi:0,series:[0,0],score:[0,0],rn:0,cash:{h:800,g:800},loss:{h:0,g:0},streak:{h:0,g:0},
+  h:MP.role==="guest"?mpSide(MP.op.team,MP.op.players,MP.op.coach,MP.op.ags):mpSide(MP.me.team,MP.me.players,MP.me.coach,MP.me.ags),
+  g:MP.role==="guest"?mpSide(MP.me.team,MP.me.players,MP.me.coach,MP.me.ags):mpSide(MP.op.team,MP.op.players,MP.op.coach,MP.op.ags),
+  log:[],mapRes:[],feed:[],ult:{},cuse:{}}; }
+function mpHostStart(){ if(!MP||MP.role==="guest") return; const maps=MP.veto.picks.slice(0,MP.cfg.bo), sides=maps.map(()=>Math.random()<0.5?"h":"g");
+  MP.match=mpNewMatch(maps,sides); MP.strat={}; if(MP.net) MP.net.out({t:"start",maps,sides}); MP.phase="match"; mpRender(); mpHostMapBegin(); }
+function mpAtkTeam(M){ const r=M.rn, first=M.sides[M.mi]; const half=r<12?0:r<24?1:2; if(half===0) return first; if(half===1) return first==="h"?"g":"h"; return ((r-24)%2===0)===(first==="h")?"g":"h"; }
+function mpStratKey(M){ return M.mi+"-"+(M.rn<12?0:M.rn<24?1:2); }
+/* ---------- agents (per player, kept for the whole series) ---------- */
+function mpAgsFor(ids,cur){ ids=(ids||[]).filter(id=>id&&mpP(id)); cur=cur||{}; const used=new Set(), out={};
+  ids.forEach(id=>{ const a=cur[id]; if(a!=null&&DB.agents[a]&&!used.has(+a)){ out[id]=+a; used.add(+a); } });
+  ids.slice().sort((a,b)=>Math.max(...(mpP(b).prof||[0]))-Math.max(...(mpP(a).prof||[0]))).forEach(id=>{ if(out[id]!=null) return; const pr=mpP(id).prof||[]; const b=pr.map((v,i)=>[v,i]).filter(([v,i])=>!used.has(i)).sort((x,y)=>y[0]-x[0])[0]; if(b){ out[id]=b[1]; used.add(b[1]); } });
+  return out; }
+function mpAgSel(p,ags){ const pr=p.prof||[]; if(!pr.length) return ""; return `<select class="mpag" onclick="event.stopPropagation()" onchange="mpSetAg('${esc(p.id)}',this.value)">${pr.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,14).map(([v,i])=>`<option value="${i}" ${i===ags[p.id]?"selected":""}>${agNm(DB.agents[i])} (${v})</option>`).join("")}</select>`; }
+function mpSetAg(id,ag){ const c=mpAgsFor(MP.me.players,MP.me.ags), other=Object.keys(c).find(k=>k!==id&&c[k]===+ag); if(other) c[other]=c[id]; c[id]=+ag; MP.me.ags=c; MP.me.ready=false; mpRender(); mpSendLineup(); }
+function mpPlAg(team,id){ const M=MP.match; const p=M&&M[team].pl.find(x=>x.id===id); return p?p.ag:null; }
+/* ---------- tactic notebook (A-Z, kept in this browser) ---------- */
+function mpTacs(){ try{ return JSON.parse(localStorage.getItem("vctmp_tacs")||"{}"); }catch(e){ return {}; } }
+function mpTacsSave(t){ try{ localStorage.setItem("vctmp_tacs",JSON.stringify(t)); }catch(e){} }
+function mpTacFind(side,combo){ const sig=comboSig(combo); if(!sig) return null; const t=mpTacs(); return TAC_SLOTS.find(k=>t[k]&&t[k].side===side&&comboSig(t[k].combo)===sig)||null; }
+function mpTacMast(side,combo){ const k=mpTacFind(side,combo); return k?mpTacs()[k].m:TAC_ADHOC; }
+function mpStepsTxt(combo,agOf){ return (combo||[]).map(c=>{ const ag=agOf(c.id), p=mpP(c.id); return (ag!=null&&DB.agents[ag]?agNm(DB.agents[ag]):(p?p.name:"?"))+" "+c.k+(c.z?"@"+mpZ(c.z):""); }).join(" > "); }
+function mpTacBookHTML(){ const t=mpTacs(), list=TAC_SLOTS.filter(k=>t[k]), ags=mpAgsFor(MP.me.players,MP.me.ags), mine=new Set(MP.me.players.filter(Boolean));
+  return `<div class="sub">${mpL("택틱 노트 (A~Z)","Tactic book (A-Z)")}</div>
+    <p class="mute" style="font-size:12px;margin:6px 0 8px;line-height:1.55">${mpL("누가 어떤 스킬을 어디에 몇 번째로 쓸지 미리 짜 두고, 경기 중 작전 회의에서 불러옵니다. 경기에서 쓸 때마다 숙련도가 올라 효과와 성공률이 커집니다. 이 브라우저에 저장됩니다.","Plan who uses which skill, where and in what order, then load it during the match. Each use in a match raises mastery. Saved in this browser.")}</p>
+    ${list.length?list.map(k=>{ const x=t[k], miss=x.combo.some(c=>!mine.has(c.id)), lv=tacLv(x.m);
+      return `<div class="mptac"><div class="h"><b class="osw">${k}</b><b>${x.side==="atk"?mpL("공격","ATK"):mpL("수비","DEF")}</b> ${esc(x.name||"")} <span style="margin-left:auto">${tacLvTxt(x.m)}</span></div><div class="bar" style="height:4px;margin-top:4px"><i style="width:${x.m}%;background:${lv[5]}"></i></div>
+        <div class="st">${esc(mpStepsTxt(x.combo,id=>ags[id]))}</div>${miss?`<div style="color:#F59E0B;margin-top:3px">${mpL("현재 로스터에 없는 선수가 들어 있습니다","Includes players not in your roster")}</div>`:""}
+        <div style="display:flex;gap:6px;margin-top:6px"><button class="sbtn" onclick="mpTEOpen('${k}')">${mpL("편집","Edit")}</button><button class="sbtn" onclick="mpTacDel('${k}')">x</button></div></div>`; }).join(""):`<p class="mute" style="font-size:12px">${mpL("저장된 택틱이 없습니다.","No saved tactics.")}</p>`}
+    <button class="mpbtn g" style="margin-top:6px" onclick="mpTEOpen()" ${mine.size<5?"disabled":""}>+ ${mpL("새 택틱 만들기","New tactic")}</button>${mine.size<5?`<span class="mute" style="font-size:11px;margin-left:6px">${mpL("선수 5명을 먼저 고르세요","Pick 5 players first")}</span>`:""}`; }
+function mpTacDel(k){ const t=mpTacs(); delete t[k]; mpTacsSave(t); mpRender(); }
+let MTE=null;
+function mpTEOpen(k){ const t=mpTacs(), x=k&&t[k]; MTE={slot:k||TAC_SLOTS.find(s=>!t[s])||"A",side:x?x.side:"atk",combo:x?JSON.parse(JSON.stringify(x.combo)):[],name:x?x.name||"":""}; mpTERender(); }
+function mpTEClose(){ const e=$("#mpTE"); if(e) e.remove(); MTE=null; }
+function mpChainRows(combo,ids,ags,zones,fn){ return combo.map((st,i)=>{ const ag=ags[st.id];
+    const pOpt=ids.map(id=>`<option value="${esc(id)}" ${id===st.id?"selected":""}>${ags[id]!=null?agNm(DB.agents[ags[id]]):"-"} (${esc(mpP(id).name)})</option>`).join("")+(ids.includes(st.id)?"":`<option selected value="${esc(st.id)}">? ${esc((mpP(st.id)||{}).name||st.id)}</option>`);
+    const kOpt=["C","Q","E","X"].map(q=>{ const sk=ag!=null?skOf(ag,q):null; return `<option value="${q}" ${q===st.k?"selected":""}>${q} ${sk?sk.n+" ["+skT(sk.t)+"]":"-"}</option>`; }).join("");
+    const zOpt=zones.map(z=>`<option value="${z}" ${z===st.z?"selected":""}>${mpZ(z)}</option>`).join("");
+    return `<div class="cmbr mpcr"><b class="cmbn">${i+1}</b><select class="cp" onchange="${fn}('set',${i},'id',this.value)">${pOpt}</select><select class="ck" onchange="${fn}('set',${i},'k',this.value)">${kOpt}</select><select class="cz" onchange="${fn}('set',${i},'z',this.value)">${zOpt}</select><span class="cb"><button onclick="${fn}('mv',${i},-1)" ${i?"":"disabled"}>&uarr;</button><button onclick="${fn}('mv',${i},1)" ${i<combo.length-1?"":"disabled"}>&darr;</button><button onclick="${fn}('del',${i})">x</button></span></div>`; }).join(""); }
+function mpChainOp(combo,op,i,a,b,ids,z0){ if(op==="set") combo[i][a]=b; else if(op==="mv"){ const j=i+a; if(j>=0&&j<combo.length) [combo[i],combo[j]]=[combo[j],combo[i]]; } else if(op==="del") combo.splice(i,1); else if(op==="add"&&combo.length<8){ const id=ids[combo.length%ids.length]; combo.push({id,k:"E",z:z0}); } }
+function mpTE(op,i,a,b){ if(!MTE) return; const ids=MP.me.players.filter(Boolean); if(op==="side"){ MTE.side=i; } else mpChainOp(MTE.combo,op,i,a,b,ids,"A"); mpTERender(); }
+function mpTERender(){ const T_=MTE; if(!T_) return; let e=$("#mpTE"); if(!e){ ($("#mpScreen")||document.body).insertAdjacentHTML("beforeend",'<div id="mpTE"></div>'); e=$("#mpTE"); }
+  const ids=MP.me.players.filter(Boolean), ags=mpAgsFor(ids,MP.me.ags), t=mpTacs(), old=t[T_.slot], ev=mpComboEvalLite(T_.side,T_.combo,ags,null);
+  e.innerHTML=`<div class="bx"><div class="sub">${mpL("택틱 편집","Edit tactic")}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><select onchange="MTE.slot=this.value;mpTERender()">${TAC_SLOTS.map(k=>`<option value="${k}" ${k===T_.slot?"selected":""}>${mpL("슬롯","Slot")} ${k}${t[k]?" *":""}</option>`).join("")}</select>
+      <div class="seg"><button class="${T_.side==="atk"?"on":""}" onclick="mpTE('side','atk')">${mpL("공격","Attack")}</button><button class="${T_.side==="def"?"on":""}" onclick="mpTE('side','def')">${mpL("수비","Defense")}</button></div>
+      <input value="${esc(T_.name||"")}" maxlength="16" placeholder="${mpL("이름 (선택)","Name (optional)")}" oninput="MTE.name=this.value"></div>
+    <div class="cmb">${mpChainRows(T_.combo,ids,ags,["A","B","C","Mid"],"mpTE")||`<p class="mute" style="font-size:12px">${mpL("단계를 추가하세요. 권장 순서: 공격은 정보 > 연막 > 섬광/제압 > 진입, 수비는 정보 > 제압/장판 > 연막 > 회복.","Add steps. Suggested order - attack: info > smoke > flash/stun > entry; defense: info > stun/damage > smoke > heal.")}</p>`}</div>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="sbtn" onclick="mpTE('add')" ${T_.combo.length>=8?"disabled":""}>+ ${mpL("단계 추가","Add step")}</button><button class="sbtn" onclick="MTE.combo=mpComboSuggestLite(MTE.side,MP.me.players.filter(Boolean),mpAgsFor(MP.me.players,MP.me.ags),'A');mpTERender()">${mpL("추천 연계","Suggest")}</button></div>
+    ${T_.combo.length?`<p class="mute" style="font-size:12px;margin-top:8px">${mpL("예상 효과","Expected")} +${Math.max(0,ev.v).toFixed(1)} ${ev.notes.length?`<span style="color:#F59E0B">| ${ev.notes.map(esc).join(" / ")}</span>`:""}</p>`:""}
+    <p class="mute" style="font-size:12px">${mpL("숙련","Mastery")} ${tacLvTxt(old&&old.side===T_.side&&comboSig(old.combo)===comboSig(T_.combo)?old.m:20)} ${old&&comboSig(old.combo)!==comboSig(T_.combo)?mpL("(구성을 바꾸면 숙련도가 40%만 남습니다)","(changing steps keeps 40% of mastery)"):""}</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="mpbtn g" onclick="mpTEClose()">${mpL("취소","Cancel")}</button><button class="mpbtn" onclick="mpTESave()">${mpL("저장","Save")}</button></div></div>`; }
+function mpTESave(){ const T_=MTE; if(!T_||!T_.combo.length) return toast(mpL("단계를 하나 이상 넣으세요.","Add at least one step.")); const t=mpTacs(), old=t[T_.slot];
+  const same=old&&old.side===T_.side&&comboSig(old.combo)===comboSig(T_.combo); t[T_.slot]={side:T_.side,combo:T_.combo,name:String(T_.name||"").slice(0,16),m:same?old.m:old?Math.max(20,Math.round(old.m*0.4)):20}; mpTacsSave(t); mpTEClose(); mpRender(); toast(mpL(`택틱 ${T_.slot} 저장`,`Saved tactic ${T_.slot}`)); }
+/* chain evaluation: same rules as manager mode (order of utility types, focus zone, repeated players, mastery, coach tactics) */
+function mpComboEvalLite(side,combo,ags,plan,dry,tm,coTac,ult,sp){ tm=tm==null?TAC_ADHOC:tm; coTac=coTac==null?60:coTac; dry=dry!==false; const res={v:0,notes:[],steps:[]}; if(!combo||!combo.length) return res;
+  const rk=SKRANK[side]; let last=-1, bad=0; const types=new Set(), used={};
+  const focus=plan?(side==="atk"?(plan.target&&plan.target!=="Mid"?plan.target:null):plan.start):null, focusLane=side==="atk"&&focus&&sp?laneForSite(sp,focus):null, fake=side==="atk"&&plan&&plan.pat==="fake"?plan.fake:null;
+  combo.forEach(st=>{ const ag=ags[st.id], sk=ag!=null?skOf(ag,st.k):null, p=mpP(st.id); if(!p||!sk){ res.steps.push({ok:0,txt:"-"}); return; }
+    const pr=(p.prof&&p.prof[ag])||50, nm=`${agNm(DB.agents[ag])} ${st.k}`;
+    if(st.k==="X"&&!dry&&ult&&(ult[st.id]||0)<ULT_NEED){ res.steps.push({ok:0,txt:`${nm} ${mpL("궁극기 미충전","ult not ready")}`}); return; }
+    used[st.id]=(used[st.id]||0)+1; let v=0.2+(st.k==="X"?0.6:0); const r=rk[sk.t]; if(r<last){ v-=0.35; bad++; } else if(r>last) v+=0.15; last=Math.max(last,r); types.add(sk.t);
+    if(st.z&&focus){ const onF=st.z===focus||st.z===focusLane; if(onF) v+=0.15; else if(fake&&(st.z===fake||(sp&&st.z===laneForSite(sp,fake)))) v+=0.05; else v-=0.25; }
+    if(used[st.id]>2) v-=0.3;
+    const ok=dry?1:(Math.random()<Math.min(0.98,0.62+pr/260+tacStepBonus(tm)+(coTac-60)/400)); if(!ok){ res.steps.push({ok:0,txt:`${nm} ${mpL("실패","failed")}`}); return; }
+    res.v+=v; res.steps.push({ok:1,txt:`${nm} ${sk.n}`}); });
+  if(side==="atk"){ if(types.has("info")) res.v+=0.2; else res.notes.push(mpL("정보 스킬이 없습니다","No info utility")); if(types.has("smoke")||types.has("wall")) res.v+=0.25; else res.notes.push(mpL("연막/벽이 없어 진입로가 열려 있습니다","No smoke/wall to cover the entry")); }
+  else { if(types.has("info")||types.has("trap")) res.v+=0.2; else res.notes.push(mpL("정보/함정이 없습니다","No info or traps")); }
+  if(bad) res.notes.push(mpL(`순서가 꼬인 단계 ${bad}개`,`${bad} step(s) out of order`)); if(combo.length>6) res.v-=0.3*(combo.length-6);
+  if(res.v>0) res.v*=tacMul(tm)*(0.75+coTac/200); res.v=Math.max(-1,Math.min(1.8+1.2*tm/100,res.v)); return res; }
+function mpComboSuggestLite(side,ids,ags,z){ const out=[], want=side==="atk"?[["info"],["smoke"],["wall","smoke"],["stun","flash"],["flash"],["move"]]:[["info","trap"],["stun","zone"],["flash"],["smoke","wall"],["heal"]];
+  const pick=t=>{ const ord=ids.slice().sort((a,b)=>out.filter(o=>o.id===a).length-out.filter(o=>o.id===b).length); for(const id of ord){ const ag=ags[id]; if(ag==null) continue; for(const k of ["E","Q","C"]){ const sk=skOf(ag,k); if(sk&&t.includes(sk.t)&&!out.some(o=>o.id===id&&o.k===k)) return {id,k,z}; } } return null; };
+  want.forEach(t=>{ if(out.length>=5) return; const x=pick(t); if(x) out.push(x); }); return out; }
+function mpHostMapBegin(){ const M=MP.match; M.score=[0,0]; M.rn=0; M.cash={h:800,g:800}; M.loss={h:0,g:0}; M.streak={h:0,g:0}; ["h","g"].forEach(s=>M[s].pl.forEach(p=>{ p.k=p.d=p.a=p.fk=0; }));
+  M.plan={h:null,g:null}; M.igl={h:{cur:{},keep:{atk:0,def:0}},g:{cur:{},keep:{atk:0,def:0}}}; M.to={h:2,g:2}; M.wantTO={h:false,g:false}; M.buff={h:[],g:[]}; M.rlog=[];
+  if(MP.net) MP.net.out({t:"mapend",begin:true,mi:M.mi,series:M.series}); mpMapEnd({begin:true,mi:M.mi,series:M.series}); mpAsk("pre",["h","g"]); }
+/* ---------- tactics: the same plan system as manager mode (speed, angle checks, target/start, numbers per lane, pattern, per-field IGL) ---------- */
+function mpSP(){ const M=MP.match; return buildGrid(M.maps[M.mi]).sp; }
+function mpAsk(mode,who){ const M=MP.match; const k=`${M.mi}-${M.rn}-${mode}-${who.join("")}-${Math.random().toString(36).slice(2,6)}`;
+  MP.ask={k,mode,who,got:{}}; const msg={t:"ask",k,mode,who,rn:M.rn,score:M.score.slice(),to:{...M.to},rlog:M.rlog.slice(-8)};
+  if(MP.net) MP.net.out(msg);
+  if(MP.role==="ai"||MP.aiOpp){ if(who.includes("g")){ const ags={}, ids=M.g.pl.map(x=>x.id); M.g.pl.forEach(x=>ags[x.id]=x.ag); M.plan.g=M.plan.g||{atk:null,def:null,combo:{atk:mpComboSuggestLite("atk",ids,ags,"A"),def:mpComboSuggestLite("def",ids,ags,"A")},tm:{atk:40,def:40}}; } if(who.includes("g")) MP.ask.got.g={plan:M.plan.g,talk:Math.random()<0.4?["calm","aggr","reset"][Math.floor(Math.random()*3)]:"none"}; }
+  mpAskShow(msg); clearTimeout(MP.stratT); MP.stratT=setTimeout(()=>{ if(MP.ask&&MP.ask.k===k){ who.forEach(w=>{ if(!MP.ask.got[w]) MP.ask.got[w]={plan:M.plan[w],talk:"none"}; }); mpTFClose(); mpAskDone(); } },(mode==="to"?15000:30000)+1500); mpAskDone(); }
+function mpAskShow(msg){ mpSfx(msg.mode==="to"?"horn":"notify",0.6); const me=mpMe(); if(msg.who.includes(me)) mpTFOpen(msg); else mpBanner(mpL("상대가 작전 회의 중입니다","Opponent is setting the plan"),4000); }
+function mpPlanSubmit(team,k,plan,talk){ if(!MP.ask||MP.ask.k!==k||!MP.ask.who.includes(team)) return; MP.ask.got[team]={plan,talk}; mpAskDone(); }
+function mpAskDone(){ const A=MP.ask, M=MP.match; if(!A||!M) return; if(!A.who.every(w=>A.got[w])) return; MP.ask=null; clearTimeout(MP.stratT);
+  A.who.forEach(w=>{ const g=A.got[w]; M.plan[w]=g.plan||null; mpTalk(w,g.talk); });
+  MP.timer=setTimeout(mpHostRound,700); }
+function mpTalk(team,k){ const M=MP.match, pl=M[team].pl, av=f=>pl.reduce((s,p)=>s+p[f],0)/5; let b=null, msg="";
+  if(k==="calm"){ const v=1+av("cons")/40; b={v,n:4}; msg=mpL(`선수들이 차분해졌습니다. +${v.toFixed(1)} (4R)`,`Calmer. +${v.toFixed(1)} (4R)`); }
+  else if(k==="aggr"){ const e=av("entry"); if(Math.random()<0.5+e/250){ b={v:3+e/50,n:3}; msg=mpL(`과감한 콜이 먹혔습니다. +${(3+e/50).toFixed(1)} (3R)`,`Aggressive call worked. +${(3+e/50).toFixed(1)} (3R)`); } else { b={v:-2,n:2}; msg=mpL("무리한 진입으로 손해. -2 (2R)","Over-aggression backfired. -2 (2R)"); } }
+  else if(k==="reset"){ M.streak.h=0; M.streak.g=0; b={v:1,n:2}; msg=mpL("흐름 초기화. +1 (2R)","Momentum reset. +1 (2R)"); }
+  if(b){ M.buff[team].push(b); const t=`${mpName(team)}: ${msg}`; if(MP.net) MP.net.out({t:"note",msg:t}); mpBanner(esc(t),3500); } }
+function mpIGL(M,team,side,sp){ const I=M.igl[team], cur=I.cur[side], key=side==="atk"?"ap":"dp";
+  const mine=M.rlog.filter(r=>(side==="atk"?r.atk:r.def)===team).slice(-2), lostTwice=mine.length===2&&mine.every(r=>r.win!==team&&r[key]===(cur&&cur.pat));
+  if(cur&&I.keep[side]>0&&!lostTwice){ I.keep[side]--; return refresh(cur,side,sp); }
+  const other=team==="h"?"g":"h", oh=M.rlog.filter(r=>(side==="atk"?r.def:r.atk)===other).slice(-4).map(r=>side==="atk"?r.dp:r.ap);
+  const cnt={}; oh.forEach(x=>cnt[x]=(cnt[x]||0)+1); const oppMain=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  const co=M[team].co, read=oppMain&&Math.random()<Math.max(0.15,Math.min(0.7,0.3+((co?co.read:55)-60)/80)), style=k=>1+(hash(M[team].team+k)%5)/4; let pat;
+  if(side==="atk"){ pat=wpickF(Object.keys(APAT).map(k=>{ let v=style(k); if(read) v*=Math.exp((CMAT[k][oppMain[0]]||0)/1.2); if(cur&&k===cur.pat&&lostTwice) v*=0.2; return [k,v]; })); const p=makeAtk(pat,sp); if(Math.random()<0.15&&sp.lanes.Mid&&pat!=="rush"&&pat!=="fake") p.target="Mid"; I.cur.atk=p; }
+  else { pat=wpickF(Object.keys(DPAT).map(k=>{ let v=style("d"+k)*(k==="hold"?1.6:1); if(read) v*=Math.exp(-(CMAT[oppMain[0]][k]||0)/1.2); if(cur&&k===cur.pat&&lostTwice) v*=0.2; return [k,v]; })); I.cur.def=makeDef(pat,sp); }
+  I.keep[side]=rint(1,3); return I.cur[side]; }
+function mpPlanFor(M,team,side,sp){ const base=mpIGL(M,team,side,sp), man=M.plan[team]&&M.plan[team][side];
+  if(!man||!man._auto||AFIELDS[side].every(k=>man._auto[k])) return {...base,dist:{...base.dist},igl:AFIELDS[side]};
+  const A=man._auto, p={...base,dist:{...base.dist}}; AFIELDS[side].forEach(k=>{ if(!A[k]) p[k]=k==="dist"?{...man.dist}:man[k]; });
+  p.who=!A.dist&&man.who?{...man.who}:null; if(!A.pat&&man.pat==="fake") p.fake=man.fake;
+  if(side==="atk"){ const tk=sp.sites.concat(sp.lanes.Mid?["Mid"]:[]); if(!tk.includes(p.target)) p.target=zFix(p.target,sp,tk);
+    if(p.pat==="fake"){ if(p.target==="Mid") p.target=rpick(sp.sites); if(!p.fake||p.fake===p.target||!sp.sites.includes(p.fake)) p.fake=rpick(sp.sites.filter(s=>s!==p.target)); }
+    p.dist=A.dist?defaultDist(laneKeys(sp),p.pat,p.pat==="fake"?laneForSite(sp,p.target):(p.target==="Mid"?"Mid":laneForSite(sp,p.target))):distFix(p.dist,laneKeys(sp),sp); }
+  else { const dk=defKeys(sp); if(!dk.includes(p.start)) p.start=zFix(p.start,sp,dk); p.dist=A.dist?defaultDist(dk,p.pat==="stack"?"stack":"default",p.start):distFix(p.dist,dk,sp); }
+  p.igl=AFIELDS[side].filter(k=>A[k]); return p; }
+function mpWho(M,team,side,p){ const zones=Object.keys(p.dist), pl=M[team].pl; if(p.who&&pl.every(x=>zones.includes(p.who[x.id]))) return pl.map(x=>p.who[x.id]);
+  const slots=[]; Object.entries(p.dist).forEach(([k,n])=>{ for(let i=0;i<n;i++) slots.push(k); }); const ord={duelist:0,initiator:1,flex:1,controller:2,sentinel:3};
+  const idx=pl.map((x,i)=>i).sort((a,b)=>side==="atk"?(ord[pl[a].role]||2)-(ord[pl[b].role]||2):(pl[b].role==="sentinel")-(pl[a].role==="sentinel"));
+  const out=[]; idx.forEach((i,j)=>out[i]=slots[j]||zones[0]); return out; }
+function mpPow(p){ return 0.45*p.ovr+0.2*p.aim+0.12*p.fire+0.08*p.entry+0.07*p.util+0.08*p.cons; }
+function mpCoachMod(side,pl,trailing){ const c=side.co; if(!c) return -2; let v=(c.ovr-70)*0.12; const man=(pl.igl||[]).length<=2;
+  if(c.st==="set"&&(man||pl.pat==="default"||pl.pat==="hold")) v+=1.2; if(c.st==="loose"&&["rush","contact","push","split"].includes(pl.pat)) v+=1.2; if(c.st==="anti") v+=0.6; if(c.st==="dev"&&trailing>=3) v+=1.8; return v; }
+function mpHostRound(){ const M=MP.match; if(!M||MP.phase!=="match") return;
+  /* timeouts requested during the last round */
+  const tw=["h","g"].filter(s=>M.wantTO[s]&&M.to[s]>0); if(tw.length&&M.rn>0&&M.rn!==12&&M.rn!==24){ tw.forEach(s=>{ M.to[s]--; M.wantTO[s]=false; }); return mpAsk("to",tw); } ["h","g"].forEach(s=>M.wantTO[s]=false);
+  const sp=mpSP(), atk=mpAtkTeam(M), def=atk==="h"?"g":"h", si={h:0,g:1};
+  const buy={}; ["h","g"].forEach(t=>{ const c=M.cash[t]; buy[t]=(M.rn===0||M.rn===12)?"pistol":M.rn>=24?"full":c>=3400?"full":c>=2000?"half":"eco"; M.cash[t]=Math.max(0,c-(buy[t]==="pistol"?800:buy[t]==="full"?Math.min(c,3900):buy[t]==="half"?Math.round(c*0.8):Math.min(c,400))); });
+  const bm=t=>buy[t]==="eco"?-10:buy[t]==="half"?-3.5:0;
+  const ap=mpPlanFor(M,atk,"atk",sp), dp=mpPlanFor(M,def,"def",sp);
+  let target=ap.target; if(target==="Mid"||!sp.sites.includes(target)){ target=sp.sites.slice().sort((x,y)=>(dp.dist[x]||0)-(dp.dist[y]||0))[0]; }
+  let mu=tacBonus(ap,dp,{target}); if(M[def].co&&M[def].co.st==="anti"&&mu>0) mu*=0.6; if(M[atk].co&&M[atk].co.st==="anti"&&mu<0) mu*=0.6;
+  const trail=t=>Math.max(0,M.score[1-si[t]]-M.score[si[t]]), bs=t=>M.buff[t].reduce((x,b)=>x+b.v,0);
+  const mod={}; mod[atk]=bm(atk)+mu+mpCoachMod(M[atk],ap,trail(atk))+Math.min(1,M.streak[atk]*0.25)+bs(atk); mod[def]=bm(def)+1.5+mpCoachMod(M[def],dp,trail(def))+Math.min(1,M.streak[def]*0.25)+bs(def);
+  const ctxt={}; ["h","g"].forEach(team=>{ const role=team===atk?"atk":"def", pl=team===atk?ap:dp, pp=M.plan[team], c=pp&&pp.combo&&pp.combo[role];
+    let v=0.6; if(c&&c.length){ const ags={}; M[team].pl.forEach(x=>ags[x.id]=x.ag); const tm=(pp.tm&&pp.tm[role])||TAC_ADHOC, ev=mpComboEvalLite(role,c.map(st=>({...st,z:zFix(st.z,sp)})),ags,pl,false,tm,(M[team].co||{}).tac||50,M.ult,sp); v=ev.v;
+      const sig=comboSig(c), hb=M.mi+"|"+(M.rn<12?0:M.rn<24?1:2), u=M.cuse[team+role]=M.cuse[team+role]||{}; if(u.hb!==hb){ u.hb=hb; u.sig=""; u.n=0; } if(u.sig===sig) u.n++; else { u.sig=sig; u.n=1; }
+      const read=u.n>=5+Math.floor(tm/34); if(read) v*=0.55; c.forEach(st=>{ if(st.k==="X"&&(M.ult[st.id]||0)>=ULT_NEED) M.ult[st.id]=0; });
+      ctxt[team]={v:Math.round(v*10)/10,read,sig,txt:ev.steps.map(x=>(x.ok?"":"x ")+x.txt).join(" > ")}; }
+    mod[team]+=v; });
+  ["h","g"].forEach(t=>M[t].pl.forEach(x=>{ M.ult[x.id]=Math.min(ULT_NEED,(M.ult[x.id]||0)+1); }));
+  ["h","g"].forEach(t=>{ M.buff[t].forEach(b=>b.n--); M.buff[t]=M.buff[t].filter(b=>b.n>0); });
+  const alive={h:[0,1,2,3,4],g:[0,1,2,3,4]}, ev=[]; let t=2+Math.random()*4, plant=null; const plantAt=[72,60,46,34,22][(ap.speed||3)-1]+Math.random()*10;
+  const pickW=(team,first)=>{ const a=alive[team]; let w=a.map(i=>{ const p=M[team].pl[i]; return first?(p.entry+(p.role==="duelist"?25:0)):60+p.aim*0.4; }); let s=w.reduce((x,y)=>x+y,0), r=Math.random()*s; for(let j=0;j<a.length;j++){ r-=w[j]; if(r<=0) return a[j]; } return a[a.length-1]; };
+  let winner=null, how="elim"; const clutch={};
+  while(!winner){
+    if(!plant&&t>=plantAt&&alive[atk].length>=Math.max(1,alive[def].length-1)){ plant={t:Math.round(t),site:target}; }
+    if(!plant&&t>100){ winner=def; how="time"; break; }
+    if(plant&&t>plant.t+45){ winner=atk; how="det"; break; }
+    const first=ev.length===0, ia=pickW(atk,first), id=pickW(def,first), A=M[atk].pl[ia], D=M[def].pl[id];
+    const num=(alive[atk].length-alive[def].length)*1.8, post=plant?2.5:0, early=first&&dp.pat==="push"?-1:0;
+    const x=(mpPow(A)-mpPow(D)+mod[atk]-mod[def]+num+post+early+(Math.random()-0.5)*6)/12, pA=1/(1+Math.exp(-x));
+    const aWin=Math.random()<pA, kt=aWin?atk:def, vt=aWin?def:atk, ki=aWin?ia:id, vi=aWin?id:ia;
+    alive[vt]=alive[vt].filter(i=>i!==vi); M[kt].pl[ki].k++; M[vt].pl[vi].d++; if(first) M[kt].pl[ki].fk++;
+    let as=null; const mates=alive[kt].filter(i=>i!==ki); if(mates.length&&Math.random()<0.45){ as=mates[Math.floor(Math.random()*mates.length)]; M[kt].pl[as].a++; }
+    ev.push({t:Math.round(t*10)/10,kt,ki,vi,as});
+    ["h","g"].forEach(tm=>{ const o=tm==="h"?"g":"h"; if(!clutch[tm]&&alive[tm].length===1&&alive[o].length>=2) clutch[tm]={i:alive[tm][0],n:alive[o].length}; });
+    if(!alive[atk].length){ winner=def; how=plant?"defuse":"elim"; if(plant) t+=4+Math.random()*3; break; }
+    if(!alive[def].length){ winner=atk; how="elim"; break; }
+    t+=2.5+Math.random()*(plant?6:10)*(ap.speed>=4&&!plant?0.7:1);
+  }
+  const lose=winner==="h"?"g":"h"; M.score[si[winner]]++; M.cash[winner]=Math.min(9000,M.cash[winner]+3000+(how==="det"?300:0)); M.loss[winner]=0; M.loss[lose]++; M.cash[lose]=Math.min(9000,M.cash[lose]+1900+500*Math.min(2,M.loss[lose]-1));
+  ev.forEach(e=>M.cash[e.kt]=Math.min(9000,M.cash[e.kt]+200)); M.streak[winner]=Math.max(1,M.streak[winner]+1); M.streak[lose]=0;
+  M.rlog.push({rn:M.rn+1,atk,def,ap:ap.pat,dp:dp.pat,target,win:winner}); if(M.rlog.length>30) M.rlog.shift();
+  const kills={}; ev.forEach(e=>{ const kk=e.kt+e.ki; kills[kk]=(kills[kk]||0)+1; }); const ace=Object.keys(kills).find(x=>kills[x]>=5)||null;
+  let hl=null; if(ace) hl={type:"ace",team:ace[0],i:+ace.slice(1)}; else if(clutch[winner]&&clutch[winner].n>=2) hl={type:"clutch",team:winner,i:clutch[winner].i,n:clutch[winner].n}; else if((buy[winner]==="eco"||buy[winner]==="half")&&buy[lose]==="full") hl={type:"thrifty",team:winner};
+  const sm=q=>({pat:q.pat,speed:q.speed,check:q.check,target:q.target,start:q.start,fake:q.fake,dist:q.dist,igl:(q.igl||[]).length});
+  const R={t:"round",mi:M.mi,rn:M.rn,atk,target,plant,winner,how,ev,end:Math.max(t,plant?plant.t+2:t),score:M.score.slice(),buy,ap:sm(ap),dp:sm(dp),zA:mpWho(M,atk,"atk",ap),zD:mpWho(M,def,"def",dp),ctxt,ace,hl,to:{...M.to},stats:mpStatsSnap(M)};
+  M.rn++; if(MP.net) MP.net.out(R); mpApplyRound(R);
+  const [a,b]=M.score, done=(a>=13||b>=13)&&Math.abs(a-b)>=2;
+  const wait=mpRoundMs(R)+1500+mpHLMs(R);
+  if(done){ MP.timer=setTimeout(mpHostMapOver,wait+800); return; }
+  if(M.rn===12||M.rn===24){ MP.timer=setTimeout(()=>mpAsk("half",["h","g"]),wait); return; }
+  MP.timer=setTimeout(mpHostRound,wait); }
+/* ---------- tactic form (client side) ---------- */
+let MPT=null;
+function mpTFOpen(ask){ const M=MP.match; if(!M) return; const sp=mpSP(), me=mpMe(), prev=MP.myPlan&&MP.myPlan.map===M.maps[M.mi]?MP.myPlan:null;
+  const mk=(side,def)=>{ const m=prev&&prev.plan&&prev.plan[side]; const base=m?JSON.parse(JSON.stringify(m)):def; delete base._auto; const auto={}; AFIELDS[side].forEach(f=>auto[f]=m&&m._auto?!!m._auto[f]:true); return [base,auto]; };
+  const [a,aa]=mk("atk",makeAtk("default",sp)), [d,da]=mk("def",makeDef("hold",sp));
+  const half=ask.rn<12?0:ask.rn<24?1:2, first=M.sides[M.mi], meAtk=half===1?first!==me:half===0?first===me:true;
+  const pc=prev&&prev.plan&&prev.plan.combo, ids=M[me].pl.map(x=>x.id), okC=c=>(c||[]).filter(st=>ids.includes(st.id));
+  MPT={k:ask.k,mode:ask.mode,sp,tab:meAtk?"atk":"def",atk:a,def:d,auto:{atk:aa,def:da},talk:"none",ask,t0:Date.now(),combo:{atk:okC(pc&&pc.atk),def:okC(pc&&pc.def)}};
+  mpTFClose(); const w=$("#mpScreen"); if(!w) return; w.insertAdjacentHTML("beforeend",`<div id="mpStrat"><div class="bx mptf" id="mpTFBox"></div></div>`); mpTFRender();
+  clearInterval(MP.tfTick); MP.tfTick=setInterval(()=>{ const e=$("#mpTFt"); if(!e||!MPT){ clearInterval(MP.tfTick); return; } const lim=MPT.mode==="to"?15:30, left=Math.max(0,lim-Math.floor((Date.now()-MPT.t0)/1000)); e.textContent=left+mpL("초","s"); if(left<=0){ mpHideStrat(); mpBanner(mpL("시간이 끝나 기존 작전으로 이어갑니다","Time is up, continuing with the current plan"),2500); } },1000); }
+function mpTFClose(){ const s=$("#mpStrat"); if(s) s.remove(); clearInterval(MP.tfTick); }
+function mpHideStrat(){ mpTFClose(); MPT=null; }
+function mpTFSet(f,v){ const T_=MPT; if(!T_) return; const side=T_.tab, P_=T_[side], A=T_.auto[side], sp=T_.sp; const mark=k=>{ A[k]=false; };
+  if(f==="tab"){ T_.tab=v; return mpTFRender(); } if(f==="talk"){ T_.talk=v; return mpTFRender(); }
+  if(f==="allauto"){ AFIELDS[side].forEach(k=>A[k]=v==="1"); return mpTFRender(); }
+  if(f.startsWith("ig:")){ const k=f.slice(3); A[k]=!A[k]; return mpTFRender(); }
+  if(f==="speed"){ P_.speed=+v; mark("speed"); }
+  else if(f==="check"){ P_.check=v; mark("check"); }
+  else if(f==="target"){ P_.target=v; mark("target"); P_.who=null; if(P_.pat==="fake"&&P_.fake===v) P_.fake=sp.sites.find(s=>s!==v); if(A.dist) P_.dist=defaultDist(laneKeys(sp),P_.pat,v==="Mid"?"Mid":laneForSite(sp,v)); }
+  else if(f==="start"){ P_.start=v; mark("start"); P_.who=null; if(A.dist) P_.dist=defaultDist(defKeys(sp),P_.pat==="stack"?"stack":"default",v); }
+  else if(f==="fake"){ P_.fake=v; mark("pat"); }
+  else if(f==="pat"){ P_.pat=v; mark("pat");
+    if(side==="atk"){ const t=P_.target==="Mid"?sp.sites[0]:P_.target; if(v==="fake"){ P_.fake=P_.fake&&P_.fake!==t?P_.fake:sp.sites.find(s=>s!==t); if(P_.target==="Mid") P_.target=t; } if(A.dist) P_.dist=defaultDist(laneKeys(sp),v,v==="fake"?laneForSite(sp,t):(P_.target==="Mid"?"Mid":laneForSite(sp,t))); }
+    else if(A.dist) P_.dist=defaultDist(defKeys(sp),v==="stack"?"stack":"default",P_.start); }
+  else if(f.startsWith("w:")){ const id=f.slice(2); const w={...mpTFWho(side)}; w[id]=v; P_.who=w; const d={}; Object.keys(P_.dist).forEach(k=>d[k]=0); Object.values(w).forEach(z=>{ if(d[z]!=null) d[z]++; }); P_.dist=d; mark("dist"); }
+  else if(f.startsWith("d+")||f.startsWith("d-")){ P_.who=null; const k=f.slice(2), sum=Object.values(P_.dist).reduce((a,b)=>a+b,0); if(f[1]==="+"&&sum<5) P_.dist[k]++; else if(f[1]==="-"&&P_.dist[k]>0) P_.dist[k]--; mark("dist"); }
+  mpTFRender(); }
+function mpTFWho(side){ const P_=MPT[side], zones=Object.keys(P_.dist), pl=MP.match[mpMe()].pl; if(P_.who&&pl.every(p=>zones.includes(P_.who[p.id]))) return P_.who;
+  const arr=mpWho(MP.match,mpMe(),side,{...P_,who:null}), w={}; pl.forEach((p,i)=>w[p.id]=arr[i]); return w; }
+function mpZ(z){ return z==="Mid"?mpL("미드","Mid"):z; }
+function mpTFSeg(field,opts,cur){ return `<div class="seg">${opts.map(([v,l])=>`<button class="${String(cur)===String(v)?"on":""}" onclick="mpTFSet('${field}','${v}')">${esc(trText(l))}</button>`).join("")}</div>`; }
+function mpTFRow(side,key,label,inner){ const a=MPT.auto[side][key]; return `<div class="tfr ${a?"auto":""}"><label><span>${label}</span><button class="igt ${a?"on":""}" onclick="mpTFSet('ig:${key}')">${a?mpL("IGL 판단","IGL call"):mpL("직접 지시","Manual")}</button></label>${inner}</div>`; }
+function mpTFTips(){ const lg=(MPT.ask.rlog||[]), me=mpMe(), op=me==="h"?"g":"h", out=[], act={};
+  const oa=lg.filter(r=>r.atk===op).slice(-6), od=lg.filter(r=>r.def===op).slice(-6), cnt=(a,f)=>{ const m={}; a.forEach(x=>{ const k=f(x); m[k]=(m[k]||0)+1; }); return Object.entries(m).sort((x,y)=>y[1]-x[1])[0]; };
+  if(oa.length>=2){ const tp=cnt(oa,r=>r.target), pp=cnt(oa,r=>r.ap);
+    if(tp&&tp[1]>=Math.ceil(oa.length*0.6)){ out.push(mpL(`상대가 최근 공격 ${oa.length}번 중 ${tp[1]}번 ${tp[0]}로 왔습니다. 수비 스타팅을 ${tp[0]}로 두세요.`,`They hit ${tp[0]} in ${tp[1]} of ${oa.length} attacks. Start our defense on ${tp[0]}.`)); act.start=tp[0]; }
+    if(pp&&pp[1]>=2){ const d=Object.keys(DPAT).sort((a,b)=>(CMAT[pp[0]][a]||0)-(CMAT[pp[0]][b]||0))[0]; out.push(mpL(`상대 공격은 '${APAT[pp[0]]}' 위주(${pp[1]}번). 수비 패턴 추천: '${DPAT[d]}'.`,`Their attack leans on ${trText(APAT[pp[0]])} (${pp[1]}x). ${trText(DPAT[d])} counters it.`)); act.dpat=d; } }
+  if(od.length>=2){ const dp=cnt(od,r=>r.dp); if(dp&&dp[1]>=2){ const a=Object.keys(APAT).sort((x,y)=>(CMAT[y][dp[0]]||0)-(CMAT[x][dp[0]]||0))[0]; out.push(mpL(`상대 수비는 '${DPAT[dp[0]]}' 위주(${dp[1]}번). 공격 패턴 추천: '${APAT[a]}'.`,`They defend with ${trText(DPAT[dp[0]])} (${dp[1]}x). Try ${trText(APAT[a])}.`)); act.apat=a; } }
+  const last=lg.slice(-3); if(last.length===3&&last.every(r=>r.win===op)){ out.push(mpL("3라운드 연속 졌습니다. '멘탈 리셋'으로 흐름을 끊으세요.","Three rounds lost in a row. Use 'mental reset'.")); act.talk="reset"; }
+  if(!out.length) out.push(mpL("아직 상대 패턴이 뚜렷하지 않습니다. 첫 라운드들은 IGL 판단에 맡기고 상대 경향을 확인하세요.","No clear opponent pattern yet. Let the IGL call early rounds and watch their tendencies."));
+  return {out:out.slice(0,3),act}; }
+function mpTFApplyTips(){ const a=mpTFTips().act; if(a.start){ MPT.def.start=a.start; MPT.auto.def.start=false; MPT.def.who=null; if(MPT.auto.def.dist) MPT.def.dist=defaultDist(defKeys(MPT.sp),MPT.def.pat==="stack"?"stack":"default",a.start); }
+  if(a.dpat){ MPT.def.pat=a.dpat; MPT.auto.def.pat=false; } if(a.apat){ MPT.atk.pat=a.apat; MPT.auto.atk.pat=false; if(a.apat==="fake") MPT.atk.fake=MPT.sp.sites.find(s=>s!==MPT.atk.target); } if(a.talk) MPT.talk=a.talk; mpTFRender(); toast(mpL("코치 제안을 작전에 넣었습니다.","Coach's suggestions applied.")); }
+const MP_TALK=[{k:"none",t:["전술만 바꾸기","Tactics only"]},{k:"calm",t:["침착하게. 트레이드부터 맞추자","Stay calm, trade first"]},{k:"aggr",t:["먼저 쳐. 엔트리 공격적으로","Hit first, aggressive entries"]},{k:"reset",t:["멘탈 리셋. 한 라운드만 생각하자","Mental reset, one round at a time"]}];
+function mpTFRender(){ const T_=MPT, box=$("#mpTFBox"); if(!T_||!box) return; const sp=T_.sp, side=T_.tab, P_=T_[side], A=T_.auto[side], M=MP.match, me=mpMe();
+  const sum=Object.values(P_.dist).reduce((a,b)=>a+b,0), allAuto=AFIELDS[side].every(k=>A[k]), anyAuto=AFIELDS[side].some(k=>A[k]);
+  const distRow=Object.keys(P_.dist).map(k=>`<div class="dctl"><span>${mpZ(k)}</span><button onclick="mpTFSet('d-${k}')">-</button><b>${P_.dist[k]}</b><button onclick="mpTFSet('d+${k}')">+</button></div>`).join("");
+  const zones=Object.keys(P_.dist), w=mpTFWho(side);
+  const who=`<div class="whog">${M[me].pl.map(p=>`<div class="whoc">${ricon(p.role,13)}<b>${esc(p.name)}</b><select onchange="mpTFSet('w:${esc(p.id)}',this.value)">${zones.map(z=>`<option value="${z}" ${w[p.id]===z?"selected":""}>${mpZ(z)}</option>`).join("")}</select></div>`).join("")}</div>`;
+  const spd=SPEEDK.map((l,i)=>[i+1,l]);
+  const body=side==="atk"?
+    mpTFRow("atk","speed",mpL("공격 속도","Attack speed"),mpTFSeg("speed",spd,P_.speed))+
+    mpTFRow("atk","check",mpL("각 체크","Angle checks"),mpTFSeg("check",Object.entries(CHECKK),P_.check))+
+    mpTFRow("atk","target",mpL("최종 목표 지점","Final target"),mpTFSeg("target",sp.sites.concat(sp.lanes.Mid?["Mid"]:[]).map(s=>[s,mpZ(s)]),P_.target))+
+    mpTFRow("atk","dist",mpL(`공격로별 인원 (${sum}/5)`,`Players per lane (${sum}/5)`),`<div class="dist">${distRow}</div>${who}`)+
+    mpTFRow("atk","pat",mpL("대표 공격 패턴","Attack pattern"),mpTFSeg("pat",Object.entries(APAT),P_.pat)+(P_.pat==="fake"?`<div style="margin-top:4px">${mpTFSeg("fake",sp.sites.filter(s=>s!==P_.target).map(s=>[s,s+" "+mpL("페이크","fake")]),P_.fake)}</div>`:""))
+   :mpTFRow("def","speed",mpL("백업 속도","Rotation speed"),mpTFSeg("speed",spd,P_.speed))+
+    mpTFRow("def","check",mpL("각 체크","Angle checks"),mpTFSeg("check",Object.entries(CHECKK),P_.check))+
+    mpTFRow("def","start",mpL("수비 스타팅 지점","Defense start"),mpTFSeg("start",defKeys(sp).map(s=>[s,mpZ(s)]),P_.start))+
+    mpTFRow("def","dist",mpL(`사이트별 수비 인원 (${sum}/5)`,`Defenders per site (${sum}/5)`),`<div class="dist">${distRow}</div>${who}`)+
+    mpTFRow("def","pat",mpL("대표 수비 패턴","Defense pattern"),mpTFSeg("pat",Object.entries(DPAT),P_.pat));
+  const tips=mpTFTips(), can=Object.keys(tips.act).length, lg=(T_.ask.rlog||[]).slice(-6), op=me==="h"?"g":"h";
+  const hist=lg.map(r=>`<span class="${r.win===me?"pos":"neg"}">R${r.rn} ${r.atk===op?mpL("상대 공격","Opp ATK")+" "+trText(APAT[r.ap])+" "+r.target:mpL("상대 수비","Opp DEF")+" "+trText(DPAT[r.dp])}</span>`).join("");
+  const ttl=T_.mode==="pre"?mpL("경기 전 작전 회의","Pre-match plan"):T_.mode==="half"?mpL("공수교대 작전 지시","Side switch plan"):mpL("전술 타임아웃","Tactical timeout");
+  box.innerHTML=`<div class="tk">${ttl} | ${M.maps[M.mi]} ${T_.ask.score[0]} : ${T_.ask.score[1]} <span class="mute" style="font-size:12px">(${mpL("남은 시간","time left")} <b id="mpTFt">${T_.mode==="to"?15:30}${mpL("초","s")}</b>)</span></div>
+    ${hist?`<div class="opph">${mpL("최근 라운드","Recent rounds")}: ${hist}</div>`:""}
+    <div class="cotip"><div class="cohd"><b>${mpL("코치 한마디","Coach's note")}</b> <span class="mute">${esc((M[me].co||{}).n||"")}</span>${can?`<button class="sbtn" style="margin-left:auto" onclick="mpTFApplyTips()">${mpL("제안 적용","Apply")}</button>`:""}</div>${tips.out.map(t=>`<div class="coln">- ${esc(t)}</div>`).join("")}</div>
+    <div class="tabs2">${mpTFSeg("tab",[["atk",mpL("공격 시","On attack")],["def",mpL("수비 시","On defense")]],side)}
+      <div class="seg"><button class="${allAuto?"on":""}" onclick="mpTFSet('allauto','1')">${mpL("전부 IGL","All IGL")}</button><button class="${!anyAuto?"on":""}" onclick="mpTFSet('allauto','0')">${mpL("전부 직접","All manual")}</button></div></div>
+    <p class="mute" style="font-size:11px;margin-top:6px">${mpL('항목마다 "IGL 판단 / 직접 지시"를 바꿀 수 있습니다. IGL 판단 항목은 경기 흐름과 상대 전술에 맞춰 라운드마다 정해집니다.','Each field can be left to the IGL or set manually. IGL fields are decided every round from the flow and the opponent.')}</p>
+    <div class="tfb">${body}${mpTFComboHTML(side)}</div>
+    ${T_.mode!=="pre"?`<div class="tfr"><label><span>${mpL("선수들에게 한마디","Talk to the players")}</span></label>${mpTFSeg("talk",MP_TALK.map(t=>[t.k,mpL(...t.t)]),T_.talk)}</div>`:""}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap"><button class="mpbtn g" onclick="mpTFGo(true)">${mpL("그대로 진행","Keep current plan")}</button><button class="mpbtn" onclick="mpTFGo()">${mpL("지시 전달","Send orders")}</button></div>`; }
+function mpTFComboHTML(side){ const T_=MPT, M=MP.match, me=mpMe(), c=T_.combo[side], plan=T_[side], ids=M[me].pl.map(x=>x.id), ags={}; M[me].pl.forEach(x=>ags[x.id]=x.ag);
+  const zones=[...new Set(T_.sp.sites.concat(Object.keys(plan.dist)))], tm=mpTacMast(side,c), ev=mpComboEvalLite(side,c,ags,plan,true,tm,(M[me].co||{}).tac||50,null,T_.sp);
+  const t=mpTacs(), own=TAC_SLOTS.filter(k=>t[k]&&t[k].side===side), cur=mpTacFind(side,c);
+  const sr=c.length?Math.round(c.reduce((p,st)=>{ const ag=ags[st.id], pr=ag!=null&&mpP(st.id)&&mpP(st.id).prof?(mpP(st.id).prof[ag]||40):30; return p*Math.min(0.98,0.62+pr/260+tacStepBonus(tm)); },1)*100):0;
+  const grade=ev.v>=1.8?mpL("훌륭함","Great"):ev.v>=1?mpL("좋음","Good"):ev.v>0.3?mpL("보통","OK"):mpL("나쁨","Poor");
+  return `<div class="tfr"><label><span>${mpL("택틱 연계 (스킬 사용 순서)","Tactic chain (utility order)")}</span><span class="mute" style="font-size:11px">${c.length?`${mpL("예상 효과","Expected")} +${Math.max(0,ev.v).toFixed(1)} | ${grade}`:mpL("비워 두면 IGL 기본 연계 (+0.6)","Empty = IGL default (+0.6)")}</span></label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 6px"><select onchange="mpTC('load',this.value)"><option value="">${mpL("저장된 택틱 불러오기","Load saved tactic")}</option>${own.map(k=>`<option value="${k}" ${k===cur?"selected":""}>${k}${t[k].name?" "+esc(t[k].name):""} | ${mpL(tacLv(t[k].m)[1],tacLv(t[k].m)[2])}</option>`).join("")}</select>
+      <select onchange="mpTC('save',this.value);this.value=''"><option value="">${mpL("이 연계를 택틱으로 저장","Save this chain as")}</option>${TAC_SLOTS.map(k=>`<option value="${k}">${k}${t[k]?" ("+mpL("덮어쓰기","overwrite")+")":""}</option>`).join("")}</select>
+      ${c.length?`<span class="mute" style="font-size:11.5px">${cur?mpL(`택틱 ${cur}`,`Tactic ${cur}`):mpL("저장 안 된 연계","Unsaved chain")} | ${mpL("숙련","Mastery")} ${tacLvTxt(tm)} | ${mpL("택틱 성공률","Success rate")} ${sr}%</span>`:""}</div>
+    <div class="cmb">${mpChainRows(c,ids,ags,zones,"mpTC")||`<p class="mute" style="font-size:11.5px">${mpL("단계를 추가해 누가 어떤 스킬을 어디에 몇 번째로 쓸지 정하세요.","Add steps: who uses which skill, where, in what order.")}</p>`}</div>
+    ${c.length&&T_.auto[side][side==="atk"?"target":"start"]?`<p class="mute" style="font-size:11.5px;margin-top:4px">${mpL(`${side==="atk"?"목표 지점":"스타팅 지점"}이 IGL 판단이면 라운드마다 바뀌어 연계 위치가 어긋날 수 있습니다.`,"If the target is left to the IGL it may change each round and the chain location may not match.")}</p>`:""}
+    ${ev.notes.length?`<p class="mute" style="font-size:11.5px;margin-top:4px;color:#F59E0B">${ev.notes.map(esc).join(" / ")}</p>`:""}
+    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sbtn" onclick="mpTC('add')" ${c.length>=8?"disabled":""}>+ ${mpL("단계 추가","Add step")}</button><button class="sbtn" onclick="mpTC('auto')">${mpL("추천 연계","Suggest")}</button><button class="sbtn" onclick="mpTC('clear')">${mpL("비우기","Clear")}</button></div></div>`; }
+function mpTC(op,i,a,b){ const T_=MPT; if(!T_) return; const side=T_.tab, c=T_.combo[side], M=MP.match, me=mpMe(), ids=M[me].pl.map(x=>x.id), ags={}; M[me].pl.forEach(x=>ags[x.id]=x.ag);
+  const z0=side==="atk"?(T_.atk.target&&T_.atk.target!=="Mid"?T_.atk.target:T_.sp.sites[0]):T_.def.start;
+  if(op==="load"){ const t=mpTacs()[i]; if(t){ T_.combo[side]=JSON.parse(JSON.stringify(t.combo)).filter(st=>ids.includes(st.id)).map(st=>({...st,z:zFix(st.z,T_.sp)})); } }
+  else if(op==="save"){ if(!i) return; if(!c.length) return toast(mpL("저장할 연계가 없습니다.","No chain to save.")); const t=mpTacs(), old=t[i]; t[i]={side,combo:JSON.parse(JSON.stringify(c)),name:(old&&old.name)||"",m:old&&old.side===side&&comboSig(old.combo)===comboSig(c)?old.m:20}; mpTacsSave(t); toast(mpL(`택틱 ${i}에 저장했습니다.`,`Saved as tactic ${i}.`)); }
+  else if(op==="auto") T_.combo[side]=mpComboSuggestLite(side,ids,ags,z0);
+  else if(op==="clear") T_.combo[side]=[];
+  else mpChainOp(c,op,i,a,b,ids,z0);
+  mpTFRender(); }
+function mpTFGo(keep){ const T_=MPT; if(!T_) return; const M=MP.match; let plan=null;
+  if(keep){ plan=MP.myPlan&&MP.myPlan.map===M.maps[M.mi]?MP.myPlan.plan:null; }
+  else { plan={}; const cmb={atk:T_.combo.atk.slice(),def:T_.combo.def.slice()}; ["atk","def"].forEach(side=>{ const A=T_.auto[side]; if(AFIELDS[side].every(k=>A[k])) plan[side]=null; else { const m=JSON.parse(JSON.stringify(T_[side])); m._auto={...A}; const sum=Object.values(m.dist).reduce((a,b)=>a+b,0); if(sum<5){ const k=Object.keys(m.dist)[0]; m.dist[k]+=5-sum; } plan[side]=m; } }); if(cmb.atk.length||cmb.def.length){ plan.combo=cmb; plan.tm={atk:mpTacMast("atk",cmb.atk),def:mpTacMast("def",cmb.def)}; } if(!plan.atk&&!plan.def&&!plan.combo) plan=null; MP.myPlan={map:M.maps[M.mi],plan}; }
+  const talk=keep?"none":T_.talk, k=T_.k; mpHideStrat();
+  if(MP.role==="guest") MP.net.out({t:"plan",k,plan,talk}); else mpPlanSubmit("h",k,plan,talk);
+  mpBanner(mpL("작전을 전달했습니다","Orders sent"),1800); }
+function mpCallTO(){ const M=MP.match; if(!M||MP.phase!=="match") return; const me=mpMe(); const left=MP.role==="guest"?(MP.toLeft!=null?MP.toLeft:2):M.to[me];
+  if(left<=0) return toast(mpL("남은 타임아웃이 없습니다.","No timeouts left.")); if(MP.role==="guest") MP.net.out({t:"callto"}); else M.wantTO.h=true; toast(mpL("다음 라운드 시작 전에 타임아웃이 걸립니다. 작전 시간은 15초입니다.","Timeout before the next round. You get 15 seconds.")); }
+function mpSpeed(){ return 1; }
+const MP_RT=7000, MP_HLP=1800, MP_REP=0.6;
+function mpRoundMs(R){ return Math.min(9000,(R.end/100)*MP_RT*mpSpeed()); }
+function mpHLMs(R){ return R.hl?MP_HLP+mpRoundMs(R)*MP_REP+600:0; }
+function mpStatsSnap(M){ const f=s=>M[s].pl.map(p=>[p.k,p.d,p.a,p.fk]); return {h:f("h"),g:f("g")}; }
+function mpHostMapOver(){ const M=MP.match; M.mapDone=true; const w=M.score[0]>M.score[1]?"h":"g"; M.series[w==="h"?0:1]++; M.mapRes.push({map:M.maps[M.mi],score:M.score.slice(),w});
+  ["h","g"].forEach(s=>M[s].pl.forEach(p=>{ p.K+=p.k; p.D+=p.d; p.As+=p.a; }));
+  const need=Math.ceil(MP.cfg.bo/2), over=M.series[0]>=need||M.series[1]>=need;
+  const msg={t:"mapend",mi:M.mi,res:M.mapRes,series:M.series.slice(),over,tot:{h:M.h.pl.map(p=>[p.K,p.D,p.As]),g:M.g.pl.map(p=>[p.K,p.D,p.As])}};
+  if(MP.net) MP.net.out(msg); mpMapEnd(msg);
+  if(over){ MP.phase="done"; if(MP.net) MP.net.out({t:"done",series:M.series}); mpRender(); return; }
+  MP.timer=setTimeout(()=>{ M.mi++; mpGLStop(); mpHostMapBegin(); },5500); }
+
+/* ---------------- match: shared presentation ---------------- */
+function mpMe(){ return MP.role==="guest"?"g":"h"; }
+function mpName(s){ const M=MP.match; return mpTeam(M[s].team).name; }
+function mpMatchUI(){ const W=$("#mpMatchWrap"); if(!W||!MP.match) return; const M=MP.match, ph=MP.phase;
+  const tn=s=>`<div style="text-align:${s==="h"?"right":"left"}">${mpTeamHTML(M[s].team,s===mpMe()?MP.me.name:(MP.op||{}).name,MP_COL[s])}</div>`;
+  if(!$("#mpMatch")){ W.innerHTML=`<div class="mpsb">${tn("h")}<div style="text-align:center"><div class="sc"><span id="mpS0" style="color:${MP_COL.h}">0</span> : <span id="mpS1" style="color:${MP_COL.g}">0</span></div><div class="mute" style="font-size:12px" id="mpSer"></div></div>${tn("g")}</div>
+    <div id="mpMatch"><canvas id="mpCv"></canvas><div id="mpLbs"></div><div class="feed" id="mpFeed"></div><div class="ban" id="mpBan"></div></div>
+    <div class="mpinfo"><span class="mute" id="mpInfo"></span><div style="display:flex;gap:6px"><button class="mpbtn g" id="mpTOb" onclick="mpCallTO()">${mpL("타임아웃","Timeout")} (2)</button></div></div>
+    <div class="mpgrid" id="mpTabs"></div><div id="mpEnd"></div>`; mpGLStart(); }
+  mpScoreUI(); mpStatsUI(); if(ph==="done") mpEndUI(); }
+function mpScoreUI(){ const M=MP.match; if(!M) return; const s0=$("#mpS0"), s1=$("#mpS1"); if(s0){ [[s0,M.score[0]],[s1,M.score[1]]].forEach(([e,v])=>{ if(e.textContent!==String(v)){ e.textContent=v; e.classList.remove("bump"); void e.offsetWidth; if(v>0) e.classList.add("bump"); } }); }
+  const se=$("#mpSer"); if(se) se.textContent=`${M.maps[M.mi]||""} | ${mpL("맵","Map")} ${M.mi+1}/${M.maps.length} | ${mpL("시리즈","Series")} ${M.series[0]}-${M.series[1]} (Bo${MP.cfg.bo})`; }
+function mpStatsUI(){ const M=MP.match, box=$("#mpTabs"); if(!box||!M) return;
+  const tb=s=>`<div class="mpcard" style="padding:10px"><div style="color:${MP_COL[s]};font-weight:800;margin-bottom:4px">${esc(mpName(s))} ${M[s].co?`<span class="mute" style="font-size:11px">${mpL("감독","Coach")} ${esc(M[s].co.n)}</span>`:""}</div><table class="mpst"><tr><th>${mpL("선수","Player")}</th><th>K</th><th>D</th><th>A</th><th class="fk">FK</th><th>${mpL("누적","Series")} K/D</th></tr>${M[s].pl.map(p=>`<tr><td class="mprl">${ricon(p.role,14)}<b>${esc(p.name)}</b> <span class="mute">${p.ovr}</span></td><td>${p.k}</td><td>${p.d}</td><td>${p.a}</td><td class="fk">${p.fk}</td><td>${p.K+(M.mapDone?0:p.k)}/${p.D+(M.mapDone?0:p.d)}</td></tr>`).join("")}</table></div>`;
+  box.innerHTML=tb("h")+tb("g"); }
+function mpApplyRound(R){ const M=MP.match; if(!M) return; mpHideStrat(); if(MP.role==="guest"){ M.mi=R.mi; M.rn=R.rn+1; M.score=R.score; ["h","g"].forEach(s=>R.stats[s].forEach((a,i)=>{ const p=M[s].pl[i]; p.k=a[0]; p.d=a[1]; p.a=a[2]; p.fk=a[3]; })); }
+  mpGLRound(R); mpRoundStartFx(R); setTimeout(()=>{ mpScoreUI(); mpStatsUI(); mpRoundEndFx(R); },mpRoundMs(R)); if(R.hl) setTimeout(()=>mpHighlight(R),mpRoundMs(R)+250);
+  if(R.to){ MP.toLeft=R.to[mpMe()]; const tb=$("#mpTOb"); if(tb) tb.textContent=mpL("타임아웃","Timeout")+" ("+MP.toLeft+")"; }
+  try{ const me=mpMe(), c=R.ctxt&&R.ctxt[me]; if(c){ mpBanner(`${mpL("연계","Chain")} ${c.v>=0?"+":""}${c.v}${c.read?" ("+mpL("상대가 읽음","read by opponent")+")":""}: ${esc(c.txt)}`,4200);
+      const role=R.atk===me?"atk":"def", t=mpTacs(), k=TAC_SLOTS.find(q=>t[q]&&t[q].side===role&&comboSig(t[q].combo)===c.sig); if(k){ t[k].m=Math.min(100,t[k].m+1.5*(1-t[k].m/115)); mpTacsSave(t); } } }catch(e){}
+  const inf=$("#mpInfo"); if(inf){ const at=R.atk, df=at==="h"?"g":"h", ap=R.ap, dp=R.dp;
+    inf.innerHTML=`R${R.rn+1} | <b style="color:${MP_COL[at]}">${esc(mpName(at))} ${mpL("공격","ATK")}</b> ${esc(trText(APAT[ap.pat]))}${ap.pat==="fake"?` (${ap.fake} ${mpL("페이크","fake")})`:""} &gt; ${R.target} | ${esc(trText(SPEEDK[ap.speed-1]))} | ${R.buy[at]}${ap.igl<5?" | "+mpL("직접 지시","manual"):""}<br><b style="color:${MP_COL[df]}">${esc(mpName(df))} ${mpL("수비","DEF")}</b> ${esc(trText(DPAT[dp.pat]))} | ${mpL("스타팅","start")} ${dp.start} | ${Object.entries(dp.dist).filter(x=>x[1]).map(([k,n])=>`${mpZ(k)} ${n}`).join("-")} | ${R.buy[df]}${dp.igl<5?" | "+mpL("직접 지시","manual"):""}`; } }
+function mpMapEnd(m){ const M=MP.match; if(!M) return;
+  if(m.begin){ M.mapDone=false; M.mi=m.mi; M.series=m.series.slice(); M.score=[0,0]; ["h","g"].forEach(s=>M[s].pl.forEach(p=>{ p.k=p.d=p.a=p.fk=0; })); mpGLStop(); mpGLStart(); mpScoreUI(); mpStatsUI(); mpBanner(`${mpL("맵","Map")} ${m.mi+1}: ${M.maps[m.mi]}`,3000); return; }
+  M.series=m.series.slice(); M.mapRes=m.res; M.mapDone=true; if(MP.role==="guest"&&m.tot){ ["h","g"].forEach(s=>m.tot[s].forEach((a,i)=>{ const p=M[s].pl[i]; p.K=a[0]; p.D=a[1]; p.As=a[2]; })); }
+  const r=m.res[m.res.length-1]; mpSfx(r.w===mpMe()?"win":"lose",0.8); mpRB(`<small>${esc(M.maps[m.mi]||r.map)}</small><b>${esc(mpName(r.w))}</b><em>${mpL("맵 승리","MAP WIN")} ${r.score[0]}-${r.score[1]}</em>`,MP_COL[r.w],3200,"map"); mpBanner(`${esc(mpName(r.w))} ${mpL("맵 승리","wins the map")} ${r.score[0]}-${r.score[1]}`,5000); mpScoreUI(); mpStatsUI(); }
+function mpBanner(t,ms){ const b=$("#mpBan"); if(!b) return; b.innerHTML=t; b.style.display="block"; clearTimeout(b._t); b._t=setTimeout(()=>b.style.display="none",ms||2500); }
+function mpEndUI(){ const M=MP.match, box=$("#mpEnd"); if(!box) return; const w=MP.forfeit?(MP.forfeit==="g"?"h":"g"):(M.series[0]>M.series[1]?"h":"g"), won=w===mpMe();
+  const cum=p=>M.mapDone?[p.K,p.D,p.As]:[p.K+p.k,p.D+p.d,p.As+p.a]; const all=["h","g"].flatMap(s=>M[s].pl.map(p=>{ const c=cum(p); return {s,p,c,v:c[0]+c[2]*0.4-c[1]*0.6}; })).sort((a,b)=>b.v-a.v)[0];
+  box.innerHTML=`<div class="mpcard" style="text-align:center;padding:24px"><div style="font:700 40px Anton,sans-serif;color:${won?"#3ddba4":"#ff4655"}">${won?mpL("승리","VICTORY"):mpL("패배","DEFEAT")}</div>
+    <div style="margin:6px 0 10px">${esc(mpName("h"))} ${M.series[0]} : ${M.series[1]} ${esc(mpName("g"))}${MP.forfeit?" ("+mpL("상대 기권","forfeit")+")":""}</div>
+    <div class="mute" style="font-size:13px">${(M.mapRes||[]).map(r=>`${r.map} ${r.score[0]}-${r.score[1]}`).join(" | ")}</div>
+    ${all?`<p style="margin:10px 0">MVP: <b style="color:${MP_COL[all.s]}">${esc(all.p.name)}</b> (${all.c.join("/")})</p>`:""}
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">${MP.net||MP.role==="ai"?`<button class="mpbtn" onclick="mpAgain()">${mpL("다시 하기 (선수 구성으로)","Rematch (back to roster)")}</button>`:""}<button class="mpbtn g" onclick="mpExit()">${mpL("나가기","Leave")}</button></div></div>`; }
+function mpAgain(){ mpGLStop(); if(MP.net) mpBuildDeadline(true); MP.match=null; MP.veto=null; MP.forfeit=null; MP.me.ready=false; if(MP.op&&MP.role!=="ai") MP.op.ready=false; MP.phase="build"; if(MP.net) MP.net.out({t:"again"}); mpRender(); mpSendLineup(); if(MP.role==="ai") mpAIReady(); }
+
+/* ---------------- practice vs AI ---------------- */
+function mpVsAI(){ mpLeave(); MP.role="ai"; MP.code=null; MP.aiOpp=true; MP.phase="build"; MP.me.ready=false;
+  const ts=DB.teams.filter(t=>t.key!==MP.me.team); const t=ts[Math.floor(Math.random()*ts.length)];
+  MP.op={name:"AI",team:t.key,players:[],coach:null,ready:false}; mpAIReady(); mpRender(); }
+function mpAIReady(){ const op=MP.op; const r=a=>a[Math.floor(Math.random()*a.length)];
+  if(MP.cfg.mode==="draft") op.players=MP_TIERS.map(t=>r(mpPlayers().filter(p=>p.ovr>=t.lo&&p.ovr<=t.hi)).id);
+  else { const ids=(mpTeam(op.team).roster||[]).filter(id=>mpP(id)).sort((a,b)=>mpP(b).ovr-mpP(a).ovr).slice(0,5); op.players=ids.length===5?ids:mpPlayers().slice().sort((a,b)=>b.ovr-a.ovr).slice(20,60).sort(()=>Math.random()-0.5).slice(0,5).map(p=>p.id); }
+  const c=COACH_DB.find(x=>x.team===op.team)||r(COACH_DB); op.coach=c.id; op.ready=true; }
+
+/* ---------------- WebGL view ---------------- */
+let MPG=null;
+function mpM4(){ return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]); }
+function mpMul(a,b){ const o=new Float32Array(16); for(let i=0;i<4;i++) for(let j=0;j<4;j++){ let s=0; for(let k=0;k<4;k++) s+=a[k*4+j]*b[i*4+k]; o[i*4+j]=s; } return o; }
+function mpPersp(f,asp,n,fr){ const t=1/Math.tan(f/2), o=new Float32Array(16); o[0]=t/asp; o[5]=t; o[10]=(fr+n)/(n-fr); o[11]=-1; o[14]=2*fr*n/(n-fr); return o; }
+function mpLook(e,c,u){ const z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]], zl=Math.hypot(...z); z.forEach((v,i)=>z[i]=v/zl);
+  const x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]], xl=Math.hypot(...x); x.forEach((v,i)=>x[i]=v/xl);
+  const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+  return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1]); }
+function mpBox(arr,x0,y0,z0,x1,y1,z1,c){ const F=[[[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[0,1,0]],[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1]],[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1]],[[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0]],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0]]];
+  F.forEach(f=>{ const n=f[4]; [0,1,2,0,2,3].forEach(i=>{ const v=f[i]; arr.push(v[0],v[1],v[2],n[0],n[1],n[2],c[0],c[1],c[2]); }); }); }
+function mpHex(h){ return [parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255]; }
+function mpGLStart(){ const cv=$("#mpCv"); if(!cv||!MP||!MP.match) return; mpGLStop(); const M=MP.match, map=M.maps[M.mi], G0=buildGrid(map);
+  const gl=cv.getContext("webgl",{antialias:true}); const S={gl,cv,map,M:G0,ang:-0.5,tilt:0.95,pl:{},R:null,t0:0,lbs:{}};
+  if(!gl){ S.nogl=true; MPG=S; $("#mpFeed").innerHTML=`<div>${mpL("이 기기는 WebGL을 지원하지 않아 결과만 표시합니다.","WebGL unavailable: showing results only.")}</div>`; return; }
+  const vs=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 vp;uniform mat4 m;uniform vec3 tint;uniform float ut;varying vec3 vc;void main(){vec3 nn=normalize(mat3(m)*n);float l=.42+.58*max(dot(nn,normalize(vec3(.35,1.,.45))),0.);vc=(ut>.5?tint:c)*l;gl_Position=vp*m*vec4(p,1.);}`;
+  const fs=`precision mediump float;varying vec3 vc;uniform float al;void main(){gl_FragColor=vec4(vc,al);}`;
+  const sh=(t,s)=>{ const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); return o; }; const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(pr); gl.useProgram(pr);
+  S.pr=pr; S.loc={p:gl.getAttribLocation(pr,"p"),n:gl.getAttribLocation(pr,"n"),c:gl.getAttribLocation(pr,"c"),vp:gl.getUniformLocation(pr,"vp"),m:gl.getUniformLocation(pr,"m"),tint:gl.getUniformLocation(pr,"tint"),ut:gl.getUniformLocation(pr,"ut"),al:gl.getUniformLocation(pr,"al")};
+  const g=G0.g, H=g.length, W=g[0].length, zc={A:"#4a2a30",B:"#2a3550",C:"#3a3a24",AS:"#3b2326",DS:"#1f2d3d",Mid:"#2a2a2f"}, arr=[], half=W/2;
+  for(let j=0;j<H;j++) for(let i=0;i<W;i++){ const x=i-half, z=j-half;
+    if(g[j][i]){ const zn=G0.zone[j][i]; const c=mpHex(zc[zn]||((i+j)%2?"#1b1e24":"#1e2128")); mpBox(arr,x,-0.1,z,x+1,0,z+1,c); }
+    else { let near=false; for(let dy=-1;dy<=1&&!near;dy++) for(let dx=-1;dx<=1;dx++){ const r=g[j+dy]; if(r&&r[i+dx]){ near=true; break; } } if(near) mpBox(arr,x,-0.1,z,x+1,1.3,z+1,mpHex("#3a3f4a")); } }
+  const mk=a=>{ const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW); return {b,n:a.length/9}; };
+  S.mapB=mk(arr); const cube=[]; mpBox(cube,-0.5,0,-0.5,0.5,1,0.5,[1,1,1]); S.cube=mk(cube); const sph=[]; mpSphere(sph,[1,1,1]); S.sph=mk(sph); const dk=[]; mpDisk(dk,[1,1,1]); S.disk=mk(dk); S.fx=[];
+  S.siteC={}; (G0.sp.sites||[]).forEach(s=>{ const cs=G0.cells(s); if(cs.length){ const c=cs[Math.floor(cs.length/2)]; S.siteC[s]=c; } });
+  S.spawn={AS:G0.cells("AS"),DS:G0.cells("DS")};
+  /* drag to rotate */
+  let drag=null; cv.onpointerdown=e=>{ drag=[e.clientX,e.clientY,S.ang,S.tilt]; cv.setPointerCapture(e.pointerId); }; cv.onpointermove=e=>{ if(!drag) return; S.ang=drag[2]+(e.clientX-drag[0])*0.008; S.tilt=Math.max(0.45,Math.min(1.35,drag[3]+(e.clientY-drag[1])*0.006)); }; cv.onpointerup=()=>drag=null;
+  S.idle=true; MPG=S; mpGLIdle(); const loop=ts=>{ if(MPG!==S) return; mpGLDraw(ts); S.raf=requestAnimationFrame(loop); }; S.raf=requestAnimationFrame(loop); }
+function mpGLStop(){ if(MPG&&MPG.raf) cancelAnimationFrame(MPG.raf); MPG=null; const l=$("#mpLbs"); if(l) l.innerHTML=""; }
+function mpRndCell(a,seed){ return a.length?a[Math.abs(seed)%a.length]:[24,24]; }
+function mpGLIdle(){ const S=MPG; if(!S||S.nogl) return; const M=MP.match; ["h","g"].forEach(s=>M[s].pl.forEach((p,i)=>{ const c=mpRndCell(s===M.sides[M.mi]?S.spawn.AS:S.spawn.DS,i*37+3); S.pl[s+i]={home:c,segs:[],dead:-1}; })); }
+function mpHighlight(R){ const M=MP.match, w=$("#mpMatch"); if(!M||!w) return; const h=R.hl, tm=h.team, p=h.i!=null?M[tm].pl[h.i]:null;
+  const big=h.type==="ace"?"ACE":h.type==="clutch"?`CLUTCH 1v${h.n}`:mpL("절약왕","THRIFTY");
+  const sub=h.type==="thrifty"?`${esc(mpName(tm))} ${mpL("장비 열세를 뒤집었습니다","won on a weaker buy")}`:`${p?esc(p.name):""} | ${esc(mpName(tm))}`;
+  mpSfx("horn",0.7); mpSfx("cheer",0.5); const old=$("#mpHL"); if(old) old.remove(); w.insertAdjacentHTML("beforeend",`<div id="mpHL" style="--c:${MP_COL[tm]}"><b>${big}</b><span>${sub}</span></div>`);
+  setTimeout(()=>{ const e=$("#mpHL"); if(e) e.classList.add("rep"); const S=MPG; if(S&&S.R===R&&!S.nogl){ S.t0=performance.now(); S.spd=MP_REP; S.shown=0; S.rep=true; const f=$("#mpFeed"); if(f) f.innerHTML=""; } },MP_HLP);
+  setTimeout(()=>{ const e=$("#mpHL"); if(e) e.remove(); if(MPG&&MPG.R===R) MPG.rep=false; },MP_HLP+mpRoundMs(R)*MP_REP+400); }
+/* movement timeline: every player follows timed path segments so that each kill happens where the two players meet, at the kill-feed time */
+function mpPosAt(st,t){ const sg=st.segs; if(!sg||!sg.length) return st.home; let cur=null;
+  for(const g of sg){ if(t<g.t0){ break; } cur=g; } if(!cur) return sg[0].path[0];
+  const n=cur.path.length-1; if(n<=0||t>=cur.t1) return cur.path[n]; const f=Math.max(0,Math.min(1,(t-cur.t0)/Math.max(0.01,cur.t1-cur.t0)))*n, a=Math.floor(f), b=Math.min(n,a+1), r=f-a;
+  return [cur.path[a][0]+(cur.path[b][0]-cur.path[a][0])*r,cur.path[a][1]+(cur.path[b][1]-cur.path[a][1])*r]; }
+function mpMoveTo(S,st,t0,t1,to){ const p0=mpPosAt(st,t0), c0=[Math.round(p0[0]),Math.round(p0[1])];
+  st.segs=st.segs.filter(g=>g.t0<t0); const last=st.segs[st.segs.length-1]; if(last&&last.t1>t0){ const n=last.path.length-1, k=Math.floor(Math.max(0,Math.min(1,(t0-last.t0)/Math.max(0.01,last.t1-last.t0)))*n); last.path=last.path.slice(0,k+1).concat([p0]); last.t1=t0; }
+  let path=S.M.g[to[1]]&&S.M.g[to[1]][to[0]]?bfs(S.M,c0,to):[]; if(!path.length&&(to[0]!==c0[0]||to[1]!==c0[1])) path=[to];
+  st.segs.push({t0,t1:Math.max(t0+0.2,t1),path:[p0].concat(path)}); }
+function mpNear(S,c,seed){ const g=S.M.g; const D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[2,0],[-2,0],[0,2],[0,-2]]; for(let k=0;k<D.length;k++){ const d=D[(k+seed)%D.length], x=Math.round(c[0])+d[0], y=Math.round(c[1])+d[1]; if(g[y]&&g[y][x]) return [x,y]; } return [Math.round(c[0]),Math.round(c[1])]; }
+/* ---------- multiplayer effects: utility visuals, tracers, spike, banners and sounds (cosmetic, same seed on both screens) ---------- */
+function mpSndToggle(){ SFX.on=!SFX.on; try{ sfxCfgSave(); }catch(e){} const b=$("#mpSnd"); if(b) b.textContent=SFX.on?mpL("소리 켜짐","Sound on"):mpL("소리 꺼짐","Sound off"); if(SFX.on) mpSfx("click"); }
+function mpSfx(k,v){ try{ sfx(k,v?{v}:undefined); }catch(e){} }
+function mpRng(seed){ let x=(seed>>>0)||1; return ()=>{ x^=x<<13; x>>>=0; x^=x>>17; x^=x<<5; x>>>=0; return (x%100000)/100000; }; }
+function mpSphere(arr,c){ const la=8, lo=14; const P=(i,j)=>{ const th=i/la*Math.PI/2, ph=j/lo*Math.PI*2; return [Math.cos(th)*Math.cos(ph),Math.sin(th),Math.cos(th)*Math.sin(ph)]; };
+  for(let i=0;i<la;i++) for(let j=0;j<lo;j++){ const a=P(i,j),b=P(i+1,j),d=P(i,j+1),e=P(i+1,j+1); [a,b,e,a,e,d].forEach(v=>arr.push(v[0],v[1],v[2],v[0],v[1],v[2],c[0],c[1],c[2])); } }
+function mpDisk(arr,c){ const n=20; for(let j=0;j<n;j++){ const a=j/n*Math.PI*2, b=(j+1)/n*Math.PI*2; [[0,0],[Math.cos(a),Math.sin(a)],[Math.cos(b),Math.sin(b)]].forEach(v=>arr.push(v[0],0,v[1],0,1,0,c[0],c[1],c[2])); } }
+function mpAgOf(p){ const a=p&&p.ag!=null&&DB.agents[p.ag]; return a?a[0]:null; }
+function mpKit(p){ const a=mpAgOf(p); return (a&&KIT[a])||KIT_ROLE[p.role]||["flash"]; }
+function mpSmkCol(p){ const a=mpAgOf(p), c=a&&SMK_COL[a]; return c?c.split(",").map(x=>+x/255):[0.62,0.64,0.7]; }
+function mpRoundFx(S,R){ const M=MP.match, atk=R.atk, def=atk==="h"?"g":"h", rnd=mpRng(R.mi*7919+R.rn*131+17), fx=[], first=R.ev.length?R.ev[0].t:R.end;
+  const pos=(s,i,t)=>mpPosAt(S.pl[s+i],t), tc=S.siteC[R.target];
+  /* attackers: recon, smokes and walls just before first contact */
+  M[atk].pl.forEach((p,i)=>{ const kit=mpKit(p), st=S.pl[atk+i]; if(st.dead>=0&&st.dead<first-2) return;
+    if(kit.includes("recon")&&rnd()<0.8&&tc) fx.push({k:"recon",x:tc[0]+rnd()*4-2,z:tc[1]+rnd()*4-2,t0:Math.max(1,first-5),t1:Math.max(1,first-5)+2.4});
+    kit.filter(k=>k==="smoke"||k==="smoke1").slice(0,2).forEach((k,j)=>{ if(rnd()<0.85){ const d=(R.zD||[])[Math.floor(rnd()*5)]||R.target, cs=S.M.cells(d), c=cs.length?cs[Math.floor(rnd()*cs.length)]:tc; if(c) fx.push({k:"smoke",x:c[0],z:c[1],r:2.4,t0:Math.max(0.5,first-3.5+j),t1:first+16,col:mpSmkCol(p)}); } });
+    if(kit.includes("wall")&&rnd()<0.6&&tc){ const a=pos(atk,i,first-1); fx.push({k:"wall",x:(a[0]+tc[0])/2,z:(a[1]+tc[1])/2,t0:Math.max(0.5,first-2.5),t1:first+12,col:mpSmkCol(p)}); }
+    if(kit.includes("molly")&&rnd()<0.35){ const d=Math.floor(rnd()*5), dp=pos(def,d,first); fx.push({k:"molly",x:dp[0],z:dp[1],r:1.6,t0:Math.max(0.5,first-1.5),t1:first+5}); } });
+  /* defenders: a smoke on the lane and info early */
+  M[def].pl.forEach((p,i)=>{ const kit=mpKit(p); if(kit.includes("smoke")&&rnd()<0.5){ const a=pos(def,i,6), c=[a[0]+(rnd()*6-3),a[1]+(rnd()*6-3)]; fx.push({k:"smoke",x:c[0],z:c[1],r:2.2,t0:5,t1:22,col:mpSmkCol(p)}); }
+    if(kit.includes("trap")&&rnd()<0.6){ const a=pos(def,i,4); fx.push({k:"trap",x:a[0]+rnd()*2-1,z:a[1]+rnd()*2-1,t0:3,t1:R.end}); } });
+  /* flashes right before kills */
+  R.ev.forEach(e=>{ const K=M[e.kt].pl[e.ki]; if(mpKit(K).includes("flash")&&rnd()<0.45){ const vt=e.kt==="h"?"g":"h", v=pos(vt,e.vi,e.t-0.8); fx.push({k:"flash",x:v[0],z:v[1],t0:Math.max(0,e.t-1.2),t1:Math.max(0,e.t-1.2)+0.9}); }
+    fx.push({k:"tracer",kt:e.kt,ki:e.ki,vt:e.kt==="h"?"g":"h",vi:e.vi,t0:e.t-0.25,t1:e.t+0.45}); });
+  /* post-plant mollies on the spike */
+  if(R.plant&&tc){ const late=R.ev.filter(e=>e.t>R.plant.t); [def,atk].forEach((tm,ix)=>{ const who=M[tm].pl.findIndex((p,i)=>mpKit(p).includes("molly")&&!(S.pl[tm+i].dead>=0&&S.pl[tm+i].dead<R.plant.t)); if(who>=0&&rnd()<0.7) fx.push({k:"molly",x:tc[0]+rnd()*2-1,z:tc[1]+rnd()*2-1,r:1.8,t0:R.plant.t+(ix?14:6),t1:R.plant.t+(ix?20:12)}); }); }
+  if(R.how==="det"&&tc) fx.push({k:"boom",x:tc[0],z:tc[1],t0:R.plant.t+45,t1:R.plant.t+47.5});
+  if(R.how==="defuse"&&tc) fx.push({k:"defuse",x:tc[0],z:tc[1],t0:R.end-0.5,t1:R.end+1.5});
+  fx.forEach(f=>f.snd=false); S.fx=fx; S.beep=R.plant?R.plant.t:null; S.ended=false; }
+function mpRB(html,col,ms,cls){ const w=$("#mpMatch"); if(!w) return; const o=$("#mpRB"); if(o) o.remove(); w.insertAdjacentHTML("beforeend",`<div id="mpRB" class="${cls||""}" style="--c:${col}">${html}</div>`); const e=$("#mpRB"); setTimeout(()=>{ if(e.parentNode) e.classList.add("out"); },ms||1400); setTimeout(()=>{ if(e.parentNode) e.remove(); },(ms||1400)+400); }
+function mpRoundStartFx(R){ const M=MP.match, me=mpMe(), at=R.atk; const [a,b]=R.score, w=R.winner, pa=a-(w==="h"?1:0), pb=b-(w==="g"?1:0);
+  const lead=pa>pb?0:1, mp13=(pa>=12||pb>=12)&&pa!==pb?((M.series[lead]+1)>=Math.ceil(MP.cfg.bo/2)?mpL("매치 포인트","MATCH POINT"):mpL("맵 포인트","MAP POINT")):"";
+  mpRB(`<small>${mpL("라운드","ROUND")} ${R.rn+1}${R.rn===12?" | "+mpL("공수 교대","SIDES SWITCHED"):R.rn>=24?" | "+mpL("연장","OVERTIME"):""}${mp13?" | "+mp13:""}</small><b>${at===me?mpL("공격","ATTACK"):mpL("수비","DEFENSE")}</b><em>${esc(R.buy[me])}</em>`,MP_COL[me],1300,"st"); mpSfx("next",0.7); }
+function mpRoundEndFx(R){ const me=mpMe(), won=R.winner===me, how={elim:mpL("전멸","Elimination"),det:mpL("스파이크 폭발","Spike detonated"),defuse:mpL("해체 성공","Spike defused"),time:mpL("시간 종료","Time expired")}[R.how]||"";
+  mpRB(`<b>${esc(mpName(R.winner))}</b><em>${mpL("라운드 승리","ROUND WIN")} | ${how}</em>`,MP_COL[R.winner],1500,won?"win":"lose"); mpSfx(won?"cheer":"groan",won?0.55:0.6); }
+function mpGLRound(R){ const S=MPG; const feed=$("#mpFeed"); if(feed) feed.innerHTML=""; if(!S){ return; }
+  S.R=R; S.t0=performance.now(); S.spd=mpSpeed(); S.shown=0; S.rep=false; const M=MP.match, atk=R.atk, sp=S.M.sp;
+  if(S.nogl) { R.ev.forEach((e,j)=>setTimeout(()=>mpFeedAdd(e),(e.t/100)*MP_RT*S.spd)); return; }
+  const cellOf=(z,seed)=>{ const room=sp.lanes&&sp.lanes[z]&&!sp.sites.includes(z)?sp.lanes[z]:z; const cs=S.M.cells(room); return cs.length?cs[Math.abs(seed)%cs.length]:null; };
+  const first=R.ev.length?R.ev[0].t:R.end, arrA=Math.max(4,first-0.5), arrD=Math.max(3,Math.min(first-1,arrA*0.7)), sDel=[6,4,2,1,0][(R.ap.speed||3)-1];
+  ["h","g"].forEach(s=>M[s].pl.forEach((p,i)=>{ const isA=s===atk, from=mpRndCell(isA?S.spawn.AS:S.spawn.DS,i*53+R.rn*7), st={home:from,segs:[],dead:-1}; S.pl[s+i]=st;
+    if(isA){ const lane=(R.zA||[])[i], via=lane?cellOf(lane,i*29+R.rn):null, tgt=cellOf(R.target,i*17+R.rn)||S.siteC[R.target]||from;
+      const stop=via||tgt, d0=Math.min(sDel,arrA*0.5); st.segs.push({t0:d0,t1:arrA,path:[from].concat(bfs(S.M,from,stop))}); if(via) st.next=tgt; }
+    else { const z=(R.zD||[])[i]||R.target, tgt=cellOf(z,i*31+R.rn)||from; st.segs.push({t0:0,t1:arrD,path:[from].concat(bfs(S.M,from,tgt))}); } }));
+  const alive={h:new Set([0,1,2,3,4]),g:new Set([0,1,2,3,4])}; let last=first;
+  R.ev.forEach((e,j)=>{ const vt=e.kt==="h"?"g":"h", K=S.pl[e.kt+e.ki], V=S.pl[vt+e.vi];
+    /* attackers who have not reached the site yet push on from their lane after first contact */
+    if(j===0) ["h","g"].forEach(s=>M[s].pl.forEach((p,i)=>{ const st=S.pl[s+i]; if(st.next){ mpMoveTo(S,st,e.t,e.t+8,st.next); st.next=null; } }));
+    const vp=mpPosAt(V,e.t), kc=mpNear(S,vp,e.ki+e.vi), kp=mpPosAt(K,Math.max(last,e.t-6));
+    const dist=Math.hypot(kp[0]-kc[0],kp[1]-kc[1]); const t0=Math.max(last-0.5,e.t-Math.max(1,dist*0.35));
+    mpMoveTo(S,K,Math.max(0,t0),e.t,kc); V.dead=e.t; mpMoveTo(S,V,e.t,e.t+0.01,[Math.round(vp[0]),Math.round(vp[1])]); alive[vt].delete(e.vi); last=e.t;
+    if(R.plant&&e.t<R.plant.t&&j===R.ev.length-1){} });
+  if(R.plant){ const pc=S.siteC[R.plant.site]||S.siteC[R.target]; if(pc){ ["h","g"].forEach(s=>alive[s].forEach(i=>{ const st=S.pl[s+i]; if(st.dead>=0&&st.dead<R.plant.t) return; const goT=s===atk?R.plant.t-4:R.plant.t+2; const later=R.ev.find(e=>((e.kt===s&&e.ki===i)||(e.kt!==s&&e.vi===i))&&e.t>goT-1); if(later) return; mpMoveTo(S,st,Math.max(0,goT),goT+(s===atk?3.5:7),mpNear(S,pc,i*3)); })); } }
+  try{ mpRoundFx(S,R); }catch(e){ console.error(e); } }
+function mpFeedAdd(e){ const feed=$("#mpFeed"); if(!feed) return; const M=MP.match, vt=e.kt==="h"?"g":"h", K=M[e.kt].pl[e.ki], V=M[vt].pl[e.vi];
+  const d=document.createElement("div"); d.innerHTML=`<b style="color:${MP_COL[e.kt]}">${esc(K.name)}</b> <span class="mute">&gt;</span> <b style="color:${MP_COL[vt]}">${esc(V.name)}</b>`; feed.appendChild(d); while(feed.children.length>6) feed.firstChild.remove(); }
+function mpGLDraw(ts){ const S=MPG; if(!S||S.nogl) return; const gl=S.gl, cv=S.cv, dpr=Math.min(2,window.devicePixelRatio||1), w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) return;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
+  gl.viewport(0,0,cv.width,cv.height); gl.clearColor(0.02,0.027,0.04,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  if(!S.drag) S.ang+=0.0006; const dist=44*Math.max(1,1.05/(w/h)), e=[Math.sin(S.ang)*Math.cos(S.tilt)*dist,Math.sin(S.tilt)*dist,Math.cos(S.ang)*Math.cos(S.tilt)*dist];
+  const vp=mpMul(mpPersp(0.85,w/h,1,200),mpLook(e,[0,0,0],[0,1,0])); const L0=S.loc;
+  gl.uniformMatrix4fv(L0.vp,false,vp);
+  const bind=B=>{ gl.bindBuffer(gl.ARRAY_BUFFER,B.b); gl.enableVertexAttribArray(L0.p); gl.vertexAttribPointer(L0.p,3,gl.FLOAT,false,36,0); gl.enableVertexAttribArray(L0.n); gl.vertexAttribPointer(L0.n,3,gl.FLOAT,false,36,12); gl.enableVertexAttribArray(L0.c); gl.vertexAttribPointer(L0.c,3,gl.FLOAT,false,36,24); };
+  bind(S.mapB); gl.uniformMatrix4fv(L0.m,false,mpM4()); gl.uniform1f(L0.ut,0); gl.uniform1f(L0.al,1); gl.drawArrays(gl.TRIANGLES,0,S.mapB.n);
+  bind(S.cube); gl.uniform1f(L0.ut,1);
+  const R=S.R, half=S.M.g[0].length/2, el=R?(ts-S.t0)/(7000*S.spd)*100:0;
+  let curB=S.cube; const drawB=(B,x,y,z,sx,sy,sz,col,al)=>{ if(curB!==B){ bind(B); curB=B; } const m=mpM4(); m[0]=sx; m[5]=sy; m[10]=sz; m[12]=x; m[13]=y; m[14]=z; gl.uniformMatrix4fv(L0.m,false,m); gl.uniform3fv(L0.tint,col); gl.uniform1f(L0.al,al==null?1:al); gl.drawArrays(gl.TRIANGLES,0,B.n); };
+  const draw=(x,y,z,sx,sy,sz,col,al)=>drawB(S.cube,x,y,z,sx,sy,sz,col,al);
+  const seg=(a,b,y,wd,col,al)=>{ const dx=b[0]-a[0], dz=b[1]-a[1], Ln=Math.hypot(dx,dz)||0.01, ux=dx/Ln, uz=dz/Ln; const m=mpM4(); m[0]=ux*Ln; m[2]=uz*Ln; m[5]=wd; m[8]=-uz*wd; m[10]=ux*wd; m[12]=(a[0]+b[0])/2-half+0.5; m[13]=y; m[14]=(a[1]+b[1])/2-half+0.5; if(curB!==S.cube){ bind(S.cube); curB=S.cube; } gl.uniformMatrix4fv(L0.m,false,m); gl.uniform3fv(L0.tint,col); gl.uniform1f(L0.al,al); gl.drawArrays(gl.TRIANGLES,0,S.cube.n); };
+  if(R){ while(S.shown<R.ev.length&&R.ev[S.shown].t<=el){ mpFeedAdd(R.ev[S.shown]); if(!S.rep) mpSfx("shot",0.8); S.shown++; }
+    const live=!S.rep;
+    if(R.plant&&el>=R.plant.t){ const c=S.siteC[R.plant.site]||S.siteC[R.target]; if(c){ const blink=0.5+0.5*Math.sin(ts/120), x=c[0]-half+0.5, z=c[1]-half+0.5; draw(x,0,z,0.5,0.3,0.5,[1,0.25+0.3*blink,0.2],1);
+        gl.depthMask(false); drawB(S.sph,x,0,z,1.2+blink*0.4,0.8+blink*0.3,1.2+blink*0.4,[1,0.2,0.2],0.18+0.12*blink); gl.depthMask(true);
+        if(live&&S.beep!=null){ if(S.beep===R.plant.t){ mpSfx("plant"); S.beep+=0.01; } const iv=el-R.plant.t>35?2.5:el-R.plant.t>25?4:6; if(el>=S.beep+iv&&el<R.end){ S.beep=el; mpSfx("beep",0.6); } } } }
+    gl.depthMask(false);
+    (S.fx||[]).forEach(f=>{ if(el<f.t0||el>f.t1) return; const u=(el-f.t0)/Math.max(0.01,f.t1-f.t0), x=f.x-half+0.5, z=f.z-half+0.5;
+      if(live&&!f.snd&&["smoke","flash","molly","boom","defuse"].includes(f.k)){ f.snd=true; mpSfx(f.k,f.k==="boom"?1:0.5); }
+      if(f.k==="smoke"){ const g=Math.min(1,(el-f.t0)/1.2), fade=u>0.9?(1-u)/0.1:1; drawB(S.sph,x,0,z,f.r*g,f.r*0.95*g,f.r*g,f.col,0.55*fade); }
+      else if(f.k==="wall"){ const g=Math.min(1,(el-f.t0)/1); draw(x,0,z,0.4,2.2*g,4.5,f.col,0.45*(u>0.9?(1-u)/0.1:1)); }
+      else if(f.k==="molly"){ const fl=0.75+0.25*Math.sin(ts/60+f.x); drawB(S.disk,x,0.06,z,f.r,1,f.r,[1,0.45*fl,0.1],0.6*(u>0.85?(1-u)/0.15:1)); drawB(S.sph,x,0,z,f.r*0.8,0.5*fl,f.r*0.8,[1,0.55,0.15],0.18); }
+      else if(f.k==="flash"){ const r=0.5+u*3.5; drawB(S.sph,x,0.8,z,r,r,r,[1,1,0.95],0.85*(1-u)); }
+      else if(f.k==="recon"){ const r=0.5+u*9; drawB(S.disk,x,0.08,z,r,1,r,[0.35,0.85,1],0.35*(1-u)); }
+      else if(f.k==="trap"){ const b=0.5+0.5*Math.sin(ts/200+f.x); draw(x,0,z,0.35,0.15,0.35,[0.2,0.9,1],0.6+0.3*b); }
+      else if(f.k==="boom"){ const r=1+u*11; drawB(S.sph,x,0,z,r,r*0.8,r,[1,0.55,0.15],0.75*(1-u)); drawB(S.sph,x,0,z,r*0.5,r*0.5,r*0.5,[1,0.95,0.7],0.8*(1-u)); }
+      else if(f.k==="defuse"){ const r=0.5+u*5; drawB(S.disk,x,0.1,z,r,1,r,[0.3,0.75,1],0.6*(1-u)); }
+      else if(f.k==="tracer"){ const a=mpPosAt(S.pl[f.kt+f.ki],Math.min(el,S.pl[f.kt+f.ki].dead>=0?S.pl[f.kt+f.ki].dead:el)), b=mpPosAt(S.pl[f.vt+f.vi],Math.min(el,S.pl[f.vt+f.vi].dead>=0?S.pl[f.vt+f.vi].dead:el)); seg(a,b,1.2,0.08,[1,0.92,0.45],0.9*(1-u)); } });
+    gl.depthMask(true); }
+  const lbs=$("#mpLbs"), M=MP.match; let html="";
+  ["h","g"].forEach(s=>M[s].pl.forEach((p,i)=>{ const st=S.pl[s+i]; if(!st) return; const dead=st.dead>=0&&el>=st.dead, tt=st.dead>=0?Math.min(el,st.dead):el, P0=mpPosAt(st,tt);
+    const x=P0[0]-half+0.5, z=P0[1]-half+0.5, col=mpHex(MP_COL[s]);
+    const star=S.rep&&R&&R.hl&&R.hl.i!=null&&R.hl.team===s&&R.hl.i===i; if(star&&!dead) draw(x,0.01,z,1.6,0.06,1.6,[1,0.82,0.2],1);
+    if(dead){ const k=Math.min(1,(el-st.dead)/0.6); if(k<1){ draw(x,0,z,0.75+0.15*k,1.5*(1-k)+0.18*k,0.75+0.15*k,[1-0.65*k,0.3+0.05*k,0.3+0.08*k],1); } else draw(x,0,z,0.9,0.18,0.9,[0.35,0.35,0.38],1); } else { draw(x,0,z,0.75,1.5,0.75,col,1); draw(x,1.5,z,0.5,0.4,0.5,[0.95,0.92,0.88],1); }
+    if(!dead){ const v=[x,2.3,z,1], c=[0,0,0,0]; for(let r=0;r<4;r++) c[r]=vp[r]*v[0]+vp[4+r]*v[1]+vp[8+r]*v[2]+vp[12+r]; if(c[3]>0){ const sx=(c[0]/c[3]*0.5+0.5)*w, sy=(1-(c[1]/c[3]*0.5+0.5))*h; html+=`<div class="lb" style="left:${sx.toFixed(0)}px;top:${sy.toFixed(0)}px;background:${MP_COL[s]}cc">${esc(p.name)}</div>`; } } }));
+  if(lbs&&(S._lf=(S._lf||0)+1)%2===0) lbs.innerHTML=html; }
+/* ==== MP MODULE END ==== */
 /* ==== 3D MODULES (appended from office3d.js and arena3d.js) ==== */
 /* ===== 3D club building: walk-around office with clickable, upgradable rooms (pure CSS 3D, no libraries) ===== */
 const O3={yaw:-28,pitch:58,dist:0,cx:0,cy:40,tgt:null,room:null,raf:0,ptr:new Map(),drag:null,moved:0,bbs:[]};
@@ -10538,6 +11468,15 @@ function sfxSynth(k,c,out){ const t=c.currentTime, O=(type,f0,f1,d,v,st)=>{ cons
     case "groan": N(1.1,500,0.7,0.25,0,260); break;
     case "win": [523,659,784,1047,1319].forEach((f,i)=>O("sawtooth",f,0,i===4?0.8:0.2,0.1,i*0.11)); N(1.6,1400,0.6,0.25,0.3); break;
     case "lose": [392,349,311,262].forEach((f,i)=>O("triangle",f,0,0.35,0.16,i*0.2)); break;
+    case "shot": N(0.09,2400,0.7,0.55,0,600); O("square",140,60,0.08,0.18); N(0.25,900,0.5,0.12,0.05,300); break;
+    case "kill": O("triangle",880,0,0.07,0.16); O("triangle",1320,0,0.12,0.14,0.06); break;
+    case "plant": [0,0.12,0.24,0.36].forEach(st=>O("square",1100,0,0.06,0.07,st)); O("sine",660,0,0.4,0.14,0.5); break;
+    case "beep": O("square",1500,0,0.07,0.09); break;
+    case "defuse": O("sine",500,1200,0.5,0.16); O("sine",1200,0,0.3,0.12,0.5); break;
+    case "boom": N(1.4,180,0.4,0.9,0,60); O("sine",90,40,1.1,0.4); N(0.6,1200,0.5,0.25,0,300); break;
+    case "flash": N(0.35,3800,1.5,0.18,0,1800); O("sine",2600,1200,0.25,0.06); break;
+    case "smoke": N(0.9,700,0.6,0.22,0,250); break;
+    case "molly": N(0.5,1500,0.5,0.25,0,500); N(1.2,500,0.8,0.18,0.3); break;
     case "trophy": try{ champSound(); }catch(e){} return;
   } }
 function sfxOvFind(){ return null; }
