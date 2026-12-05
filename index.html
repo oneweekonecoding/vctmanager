@@ -10814,12 +10814,17 @@ function mpAIVeto(){ if(MP.role!=="ai"&&!MP.aiOpp) return; const V=MP.veto; if(!
 /* ---------------- match: host simulation ---------------- */
 function mpSide(team,ids,coachId,ags){ const co=mpCo(coachId); ags=mpAgsFor(ids,ags);
   return {team,co:co?{id:co.id,n:co.n,ovr:co.ovr,st:co.st,tac:co.tac,read:co.read,mind:co.mind}:null,
-    pl:ids.map(id=>{ const p=mpP(id), A=p.A||{}; return {id,ag:ags[id],name:p.name,role:p.role,ovr:p.ovr,aim:A.aim||50,fire:A.fire||50,entry:A.entry||50,util:A.util||50,cons:A.cons||50,k:0,d:0,a:0,fk:0,K:0,D:0,As:0}; })}; }
+    pl:ids.map(id=>{ const p=mpP(id), A=p.A||{}, st=p.s||{};
+      /* engine v2: combat power (0.75*OVR + weighted 11 attributes) and the agent penalty with the flex rule */
+      let pw=null, am=0, en=A.entry||50; try{ const E=enE(p); pw=enPow(p,E); am=ags[id]!=null?enAgMod(p,ags[id],E):-2.5; en=E.entry; }catch(e){}
+      return {id,ag:ags[id],name:p.name,role:p.role,ovr:p.ovr,aim:A.aim||50,fire:A.fire||50,entry:A.entry||50,util:A.util||50,cons:A.cons||50,pw,am,en,kpr:st.kpr||0.7,kd:st.kd||1,fkfd:st.fkfd||1,k:0,d:0,a:0,fk:0,K:0,D:0,As:0}; })}; }
 function mpNewMatch(maps,sides){ return {maps,sides,mi:0,series:[0,0],score:[0,0],rn:0,cash:{h:800,g:800},loss:{h:0,g:0},streak:{h:0,g:0},
   h:MP.role==="guest"?mpSide(MP.op.team,MP.op.players,MP.op.coach,MP.op.ags):mpSide(MP.me.team,MP.me.players,MP.me.coach,MP.me.ags),
   g:MP.role==="guest"?mpSide(MP.me.team,MP.me.players,MP.me.coach,MP.me.ags):mpSide(MP.op.team,MP.op.players,MP.op.coach,MP.op.ags),
   log:[],mapRes:[],feed:[],ult:{},cuse:{}}; }
 function mpHostStart(){ if(!MP||MP.role==="guest") return; const maps=MP.veto.picks.slice(0,MP.cfg.bo), sides=maps.map(()=>Math.random()<0.5?"h":"g");
+  /* AI opponent picks its comp with the engine (proficiency + meta of the first map + role balance) */
+  if((MP.role==="ai"||MP.aiOpp)&&MP.op&&MP.op.players){ try{ const c=enComp(MP.op.players.filter(Boolean),maps[0],MP.op.team); if(Object.keys(c).length===5) MP.op.ags=c; }catch(e){} }
   MP.match=mpNewMatch(maps,sides); MP.strat={}; MP.scout={def:{},atk:{}}; if(MP.net) MP.net.out({t:"start",maps,sides}); MP.phase="match"; mpRender(); mpHostMapBegin(); }
 function mpAtkTeam(M){ const r=M.rn, first=M.sides[M.mi]; const half=r<12?0:r<24?1:2; if(half===0) return first; if(half===1) return first==="h"?"g":"h"; return ((r-24)%2===0)===(first==="h")?"g":"h"; }
 function mpStratKey(M){ return M.mi+"-"+(M.rn<12?0:M.rn<24?1:2); }
@@ -10916,8 +10921,14 @@ function mpIGL(M,team,side,sp){ const I=M.igl[team], cur=I.cur[side], key=side==
   const other=team==="h"?"g":"h", oh=M.rlog.filter(r=>(side==="atk"?r.def:r.atk)===other).slice(-4).map(r=>side==="atk"?r.dp:r.ap);
   const cnt={}; oh.forEach(x=>cnt[x]=(cnt[x]||0)+1); const oppMain=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   const co=M[team].co, read=oppMain&&Math.random()<Math.max(0.15,Math.min(0.7,0.3+((co?co.read:55)-60)/80)), style=k=>1+(hash(M[team].team+k)%5)/4; let pat;
-  if(side==="atk"){ pat=wpickF(Object.keys(APAT).map(k=>{ let v=style(k); if(read) v*=Math.exp((CMAT[k][oppMain[0]]||0)/1.2); if(cur&&k===cur.pat&&lostTwice) v*=0.2; return [k,v]; })); const p=makeAtk(pat,sp); if(Math.random()<0.15&&sp.lanes.Mid&&pat!=="rush"&&pat!=="fake") p.target="Mid"; I.cur.atk=p; }
-  else { pat=wpickF(Object.keys(DPAT).map(k=>{ let v=style("d"+k)*(k==="hold"?1.6:1); if(read) v*=Math.exp(-(CMAT[oppMain[0]][k]||0)/1.2); if(cur&&k===cur.pat&&lostTwice) v*=0.2; return [k,v]; })); I.cur.def=makeDef(pat,sp); }
+  /* engine v2: frequencies the other side has shown (prior: default 2 / hold 2), expected matchup value, softmax; better coach read = sharper */
+  const fr={}; if(side==="atk") fr.hold=2; else fr.default=2; oh.forEach(x=>{ if(x) fr[x]=(fr[x]||0)+1; }); const fn=Object.values(fr).reduce((a,b)=>a+b,0); for(const k in fr) fr[k]/=fn;
+  const tau=0.8/(0.5+Math.max(0.2,Math.min(1,((co?co.read:55)-30)/50))), rk=read?1:0.5;
+  if(side==="atk"){ pat=wpickF(Object.keys(APAT).map(k=>{ let v=style(k); const ev=Object.keys(fr).reduce((t,j)=>t+fr[j]*((CMAT[k]||{})[j]||0),0); v*=Math.exp(ev/tau*rk); if(cur&&k===cur.pat&&lostTwice) v*=0.2; return [k,v]; })); const p=makeAtk(pat,sp); if(Math.random()<0.15&&sp.lanes.Mid&&pat!=="rush"&&pat!=="fake") p.target="Mid"; I.cur.atk=p; }
+  else { pat=wpickF(Object.keys(DPAT).map(k=>{ let v=style("d"+k)*(k==="hold"?1.6:1); const ev=Object.keys(fr).reduce((t,j)=>t-fr[j]*(((CMAT[j]||{})[k])||0),0); v*=Math.exp(ev/tau*rk); if(cur&&k===cur.pat&&lostTwice) v*=0.2; return [k,v]; })); I.cur.def=makeDef(pat,sp);
+    /* stack the site the other side keeps hitting */
+    if(pat==="stack"){ const c={}; M.rlog.filter(r=>r.atk===other&&r.target&&r.target!=="Mid").slice(-10).forEach(r=>{ c[r.target]=(c[r.target]||0)+1; }); const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+      if(e&&e[1]>=2&&sp.sites.includes(e[0])&&Math.random()<0.4+((co?co.read:55)-40)/100){ I.cur.def.start=e[0]; try{ I.cur.def.dist=defaultDist(defKeys(sp),"stack",e[0]); }catch(er){} } } }
   I.keep[side]=rint(1,3); return I.cur[side]; }
 function mpPlanFor(M,team,side,sp){ const base=mpIGL(M,team,side,sp), man=M.plan[team]&&M.plan[team][side];
   if(!man||!man._auto||AFIELDS[side].every(k=>man._auto[k])) return {...base,dist:{...base.dist},igl:AFIELDS[side]};
@@ -10933,6 +10944,12 @@ function mpWho(M,team,side,p){ const zones=Object.keys(p.dist), pl=M[team].pl; i
   const idx=pl.map((x,i)=>i).sort((a,b)=>side==="atk"?(ord[pl[a].role]||2)-(ord[pl[b].role]||2):(pl[b].role==="sentinel")-(pl[a].role==="sentinel"));
   const out=[]; idx.forEach((i,j)=>out[i]=slots[j]||zones[0]); return out; }
 function mpPow(p){ return 0.45*p.ovr+0.2*p.aim+0.12*p.fire+0.08*p.entry+0.07*p.util+0.08*p.cons; }
+/* engine v2 in 1v1: duel strength in engine power units (player power + agent proficiency); EN_MPC turns it into the duel logit.
+   Tuned so a team 5-6 power ahead wins a map about 80% and 8 ahead about 88% (1v1 is meant to be less swingy than the league sims). */
+const EN_MPC=0.4;
+function mpDuelPow(p){ return p.pw!=null ? p.pw+(p.am||0) : mpPow(p)*0.9; }
+/* comp quality on this map (smokes, info, anchors, map meta), in duel-logit units */
+function mpCQ(M,team){ const k=team+"|"+M.mi; M.cq=M.cq||{}; if(M.cq[k]==null){ try{ M.cq[k]=enCompQ(M[team].pl.map(x=>x.ag).filter(a=>a!=null),M.maps[M.mi])*EN_MPC*1.4; }catch(e){ M.cq[k]=0; } } return M.cq[k]; }
 function mpCoachMod(side,pl,trailing){ const c=side.co; if(!c) return -2; let v=(c.ovr-70)*0.12; const man=(pl.igl||[]).length<=2;
   if(c.st==="set"&&(man||pl.pat==="default"||pl.pat==="hold")) v+=1.2; if(c.st==="loose"&&["rush","contact","push","split"].includes(pl.pat)) v+=1.2; if(c.st==="anti") v+=0.6; if(c.st==="dev"&&trailing>=3) v+=1.8; return v; }
 function mpHostRound(){ const M=MP.match; if(!M||MP.phase!=="match") return;
@@ -10947,7 +10964,7 @@ function mpHostRound(){ const M=MP.match; if(!M||MP.phase!=="match") return;
   let target=ap.target; if(target==="Mid"||!sp.sites.includes(target)){ target=sp.sites.slice().sort((x,y)=>(dp.dist[x]||0)-(dp.dist[y]||0))[0]; }
   let mu=tacBonus(ap,dp,{target}); if(M[def].co&&M[def].co.st==="anti"&&mu>0) mu*=0.6; if(M[atk].co&&M[atk].co.st==="anti"&&mu<0) mu*=0.6;
   const trail=t=>Math.max(0,M.score[1-si[t]]-M.score[si[t]]), bs=t=>M.buff[t].reduce((x,b)=>x+b.v,0);
-  const mod={}; mod[atk]=bm(atk)+mu+mpCoachMod(M[atk],ap,trail(atk))+Math.min(1,M.streak[atk]*0.25)+bs(atk); mod[def]=bm(def)+1.5+mpCoachMod(M[def],dp,trail(def))+Math.min(1,M.streak[def]*0.25)+bs(def);
+  const mod={}; mod[atk]=mpCQ(M,atk)+bm(atk)+mu+mpCoachMod(M[atk],ap,trail(atk))+Math.min(1,M.streak[atk]*0.25)+bs(atk); mod[def]=mpCQ(M,def)+bm(def)+1.5+mpCoachMod(M[def],dp,trail(def))+Math.min(1,M.streak[def]*0.25)+bs(def);
   const ctxt={}; ["h","g"].forEach(team=>{ const role=team===atk?"atk":"def", pl=team===atk?ap:dp, pp=M.plan[team], c=pp&&pp.combo&&pp.combo[role];
     let v=0.6; if(c&&c.length){ const ags={}; M[team].pl.forEach(x=>ags[x.id]=x.ag); const tm=(pp.tm&&pp.tm[role])||TAC_ADHOC, ev=mpComboEvalLite(role,c.map(st=>({...st,z:zFix(st.z,sp)})),ags,pl,false,tm,(M[team].co||{}).tac||50,M.ult,sp); v=ev.v;
       const sig=comboSig(c), hb=M.mi+"|"+(M.rn<12?0:M.rn<24?1:2), u=M.cuse[team+role]=M.cuse[team+role]||{}; if(u.hb!==hb){ u.hb=hb; u.sig=""; u.n=0; } if(u.sig===sig) u.n++; else { u.sig=sig; u.n=1; }
@@ -10959,7 +10976,8 @@ function mpHostRound(){ const M=MP.match; if(!M||MP.phase!=="match") return;
   ["h","g"].forEach(t=>M[t].pl.forEach(x=>{ M.ult[x.id]=Math.min(ULT_NEED,(M.ult[x.id]||0)+1); }));
   ["h","g"].forEach(t=>{ M.buff[t].forEach(b=>b.n--); M.buff[t]=M.buff[t].filter(b=>b.n>0); });
   const alive={h:[0,1,2,3,4],g:[0,1,2,3,4]}, ev=[]; let t=2+Math.random()*4, plant=null; const plantAt=[72,60,46,34,22][(ap.speed||3)-1]+Math.random()*10;
-  const pickW=(team,first)=>{ const a=alive[team]; let w=a.map(i=>{ const p=M[team].pl[i]; return first?(p.entry+(p.role==="duelist"?25:0)):60+p.aim*0.4; }); let s=w.reduce((x,y)=>x+y,0), r=Math.random()*s; for(let j=0;j<a.length;j++){ r-=w[j]; if(r<=0) return a[j]; } return a[a.length-1]; };
+  const pickW=(team,first)=>{ const a=alive[team]; let w=a.map(i=>{ const p=M[team].pl[i]; /* engine v2 pick weights: opening duel by entry, duelist and FK/FD; later by kills per round and K/D */
+      return first?Math.max(5,(p.en!=null?p.en:p.entry)+(p.role==="duelist"||(p.ag!=null&&DB.agents[p.ag]&&DB.agents[p.ag][2]==="duelist")?25:0)+(p.fkfd||1)*20):Math.pow((p.kpr||0.7)*(1+1/Math.max(0.3,p.kd||1)),2)*40; }); let s=w.reduce((x,y)=>x+y,0), r=Math.random()*s; for(let j=0;j<a.length;j++){ r-=w[j]; if(r<=0) return a[j]; } return a[a.length-1]; };
   let winner=null, how="elim"; const clutch={};
   while(!winner){
     if(!plant&&t>=plantAt&&alive[atk].length>=Math.max(1,alive[def].length-1)){ plant={t:Math.round(t),site:target}; }
@@ -10967,7 +10985,7 @@ function mpHostRound(){ const M=MP.match; if(!M||MP.phase!=="match") return;
     if(plant&&t>plant.t+45){ winner=atk; how="det"; break; }
     const first=ev.length===0, ia=pickW(atk,first), id=pickW(def,first), A=M[atk].pl[ia], D=M[def].pl[id];
     const num=(alive[atk].length-alive[def].length)*1.8, post=plant?2.5:0, early=first&&dp.pat==="push"?-1:0;
-    const x=(mpPow(A)-mpPow(D)+mod[atk]-mod[def]+num+post+early+(Math.random()-0.5)*6)/12, pA=1/(1+Math.exp(-x));
+    const x=((mpDuelPow(A)-mpDuelPow(D))*EN_MPC+mod[atk]-mod[def]+num+post+early+(Math.random()-0.5)*4)/12, pA=1/(1+Math.exp(-x));
     const aWin=Math.random()<pA, kt=aWin?atk:def, vt=aWin?def:atk, ki=aWin?ia:id, vi=aWin?id:ia;
     alive[vt]=alive[vt].filter(i=>i!==vi); M[kt].pl[ki].k++; M[vt].pl[vi].d++; if(first) M[kt].pl[ki].fk++;
     let as=null; const mates=alive[kt].filter(i=>i!==ki); if(mates.length&&Math.random()<0.45){ as=mates[Math.floor(Math.random()*mates.length)]; M[kt].pl[as].a++; }
