@@ -2307,7 +2307,7 @@ function confirmBox(title, html, okLabel, onOk, onNo){
 /* ================= TROPHIES ================= */
 function troIdx(y){ const N=12, f=x=>{ let h=hash("stageset"+(G&&G.troSeed||""))^Math.imul(x,0x9E3779B1); h^=h>>>15; h=Math.imul(h,0x2C1B3C6D); h^=h>>>12; h=Math.imul(h,0x297A2D39); h^=h>>>15; return (h>>>0)%N; }; let i=f(y); if(i===f(y-1)) i=(i+1)%N; return i; }
 function troPal(y,kind){ const N=9; let h=hash("pal"+(G&&G.troSeed||""))^Math.imul(y,0x85EBCA6B); h^=h>>>13; h=Math.imul(h,0xC2B2AE35); h^=h>>>16; const a=(h>>>0)%N; if(kind==="S1") return a; return (a+1+((h>>>8)>>>0)%(N-1))%N; }
-function troVar(kind,yr){ if(kind==="S1"||kind==="S2"){ const y=yr||(G&&G.sea?G.sea.yr:2027); return kind+"#"+troIdx(y)+"."+troPal(y,kind); } return kind; }
+function troVar(kind,yr){ if(kind==="S1"||kind==="S2"){ const y=yr||(G&&G.sea?G.sea.yr:2027); return kind+"#"+troIdx(y)+"."+troPal(y,kind); } if(/^(ENC|AG)\d$/.test(kind)) return kind+"#"+(/^E/.test(kind)?(yr||0)%2:Math.floor((yr||2026)/4)%2); return kind; }
 function trophySVG(kind,big,yr){ const u=(typeof TRO3D!=="undefined")?TRO3D.img(troVar(kind,yr)):null; if(u) return `<img class="tsvg" src="${u}" alt="" draggable="false">`; return trophySVG0(kind,big); }
 function trophySVG0(kind,big){
   const id="g"+kind+(big?"b":"")+Math.floor(Math.random()*1e6);
@@ -2377,7 +2377,7 @@ function openTrophy(id){
    <div class="tdet"><div class="tbig" id="tbig3d">${trophySVG(t.kind,true,t.yr)}<div class="t3hint">${L("꾹 눌러 3D 보기","Hold for 3D","長押しで3D","长按查看3D")}</div></div>
     <div><div class="tk">${t.yr} ${esc(t.event)}</div><h3>${esc(t.name)}</h3>
      ${t.final?`<div class="tfin"><span>결승</span><b>${esc(T(G.team).name)} ${esc(t.final.s)} ${esc(t.final.opp)}</b><small>${t.final.maps.map(esc).join(" | ")}</small></div>`:""}
-     ${t.mvp?`<p class="mute" style="font-size:12px;margin-top:6px">대회 MVP ${esc(t.mvp.name)} (${t.mvp.k}킬)</p>`:""}</div></div>
+     ${t.mvp?`<p class="mute" style="font-size:12px;margin-top:6px">대회 MVP ${esc(t.mvp.name)} (${t.mvp.a!=null?`${t.mvp.k}/${t.mvp.d}/${t.mvp.a}`:t.mvp.k+"킬"})</p>`:""}</div></div>
    <div class="mgrid"><div class="mg"><h4>우승 로스터</h4>${t.roster.map(r=>`<div class="trow">${avatar(r.name,"#1E1E1E",r.nat)}${ricon(r.role,14)}<b>${esc(r.name)}</b><span class="mute">${esc(r.nat)}</span><span class="osw">${r.ovr}</span></div>`).join("")}</div>
    <div class="mg"><h4>우승까지의 여정</h4>${t.path.map(m=>`<div class="tpath ${m.win?"w":"l"}"><span>${esc(m.label)}</span><b>${esc(m.s)} vs ${esc(m.opp)}</b><small>${m.maps.map(esc).join(", ")}</small></div>`).join("")}</div></div>`;
   $("#pm").classList.add("on");
@@ -2456,11 +2456,16 @@ const TRO3D=(()=>{
     M1(b){ orbDesign(b,{metal:"silver",prong:"silver",ped:"steel",glow:"redGlow",n:3,orb:"silver",seg:10}); },
     M2(b){ orbDesign(b,{metal:"gold",prong:"steel",ped:"onyx",glow:"amber",n:4,orb:"gold",seg:12,ring2:1}); },
     /* Esports World Cup: four gold blades rising around a glowing core to a cut-gem crown (original design) */
-    EWC(b){ base(b,{trim:"gold",seg:8,top:0.6}); b.lathe([[0,0.6],[0.6,0.6],[0.5,0.72],[0.3,0.84],[0,0.86]],8,"champagne",{flat:1,a0:Math.PI/8});
-      const bl=[[0.24,0.8],[0.5,0.92],[0.74,1.7],[0.62,2.5],[0.3,3.02],[0.24,2.94],[0.48,2.42],[0.56,1.72],[0.36,1.1]];
-      for(let i=0;i<4;i++) b.extrude(bl,-0.06,0.06,i%2?"champagne":"gold",{m:R3.y(i*Math.PI/2+Math.PI/4)});
-      b.lathe([[0,1.0],[0.2,1.25],[0.27,1.7],[0.2,2.2],[0,2.5]],6,"mintGlow",{flat:1}); b.torus(0.6,0.03,0,Math.PI*2,56,8,"onyx",{m:R3.x(Math.PI/2),t:[0,1.72,0]});
-      b.lathe([[0.2,2.92],[0.36,2.96],[0.36,3.04],[0.2,3.08]],8,"gold",{flat:1,a0:Math.PI/8}); b.lathe([[0,3.02],[0.32,3.3],[0.2,3.48],[0,3.5]],8,"gold",{flat:1,a0:Math.PI/8}); b.lathe([[0.02,3.5],[0.12,3.5],[0,3.62]],8,"mintGlow",{flat:1}); },
+    /* a round gilded dish on a stand, with an original ring of small inlays */
+    EWC(b){ base(b,{trim:"gold",seg:8,top:0.5}); const C=[0,2.2,0], F={m:R3.x(Math.PI/2),t:C};
+      b.lathe([[0,0.5],[0.5,0.5],[0.46,0.6],[0.2,0.72],[0.13,0.95],[0.2,1.06],[0,1.08]],8,"champagne",{flat:1,a0:Math.PI/8});
+      [-1,1].forEach(s=>b.extrude([[0.1*s,0.9],[0.3*s,0.96],[0.86*s,1.32],[1.02*s,1.7],[0.93*s,1.72],[0.74*s,1.44],[0.24*s,1.12]],-0.13,-0.05,"goldD"));
+      b.lathe([[0,0.03],[0.3,0.035],[0.6,0.07],[0.8,0.15],[0.86,0.17],[1.1,0.17],[1.17,0.1],[1.17,0.0],[1.02,-0.08],[0.6,-0.14],[0,-0.16]],72,"gold",{T:F});
+      b.torus(0.845,0.022,0,Math.PI*2,72,8,"goldD",{t:[0,2.2,0.17]}); b.torus(0.56,0.014,0,Math.PI*2,60,6,"goldD",{t:[0,2.2,0.066]}); b.torus(1.115,0.02,0,Math.PI*2,72,8,"champagne",{t:[0,2.2,0.165]});
+      const col=["teal","onyx","amber","onyx","blueGlow","onyx","redGlow","onyx"];
+      for(let i=0;i<24;i++){ const a=i/24*Math.PI*2; b.extrude([[0,0.975-0.062],[0.05,0.975],[0,0.975+0.062],[-0.05,0.975]],0.165,0.195,col[i%8],{m:R3.z(a),t:C}); }
+      for(let i=0;i<12;i++) b.extrude([[-0.02,0.34],[0.02,0.34],[0.05,0.5],[-0.05,0.5]],0.04,0.075,"champagne",{m:R3.z(i/12*Math.PI*2),t:C});
+      for(let i=0;i<3;i++) b.extrude([[0,0.27],[0.085,0.1],[0,0.05],[-0.085,0.1]],0.03,0.1,i?"champagne":"goldD",{m:R3.z(i/3*Math.PI*2),t:C}); },
     KO(b){ base(b,{trim:"silver"}); cup(b,{m:"silver",bands:[["red",2.28,2.38]]}); },
     HG(b){ base(b,{trim:"silver"}); cup(b,{m:"silver",bands:[["red",2.22,2.3],["blue",2.32,2.38]],tall:1}); },
     S1(b){ shield(b,"blue",1); }, S2(b){ shield(b,"red",2); },
@@ -2538,9 +2543,34 @@ const TRO3D=(()=>{
   const PAL=[{met:"silver",acc:"blueGlow",trim:"silver"},{met:"matteBlack",acc:"mintGlow",trim:"silver"},{met:"glossBlack",acc:"crimsonGlow",trim:"red"},
     {met:"ivory",acc:"cobalt",trim:"champagne"},{met:"purpleM",acc:"violetGlow",trim:"white"},{met:"cobalt",acc:"blueGlow",trim:"silver"},
     {met:"bronze",acc:"gold",trim:"gold"},{met:"deepBlue",acc:"silver",trim:"gunmetal"},{met:"matteWhite",acc:"violetM",trim:"silver"}];
-  const GEO={}; function geo(kind){ if(GEO[kind]) return GEO[kind]; const b=Bld(); const m=/^S[12]#(\d+)\.(\d+)$/.exec(kind);
+  const NTMET={1:["gold","cobalt","blueGlow"],2:["silver","gunmetal","blueGlow"],3:["bronze","onyx","amber"]};
+  const NTDES={ENC:[
+    /* a globe carried by four hands */
+    (b,met,acc,gl)=>{ base(b,{trim:met,seg:8}); b.lathe([[0,0.56],[0.55,0.56],[0.5,0.7],[0.24,0.84],[0.2,1.1],[0.3,1.2],[0,1.24]],8,met,{flat:1,a0:Math.PI/8});
+      for(let i=0;i<4;i++) b.extrude([[0.16,1.1],[0.42,1.2],[0.84,1.7],[0.9,2.3],[0.76,2.62],[0.79,2.28],[0.72,1.8],[0.36,1.4]],-0.05,0.05,met,{m:R3.y(i*Math.PI/2+Math.PI/4)});
+      b.sphere(0,2.28,0.6,32,18,acc); for(let i=0;i<4;i++) b.torus(0.612,0.014,0,Math.PI*2,48,6,met,{m:R3.y(i*Math.PI/4),t:[0,2.28,0]});
+      [[0,0.615],[0.3,0.53],[-0.3,0.53]].forEach(([y,r],i)=>b.torus(r,i?0.012:0.022,0,Math.PI*2,48,6,i?met:gl,{m:R3.x(Math.PI/2),t:[0,2.28+y,0]}));
+      b.lathe([[0.05,2.86],[0.16,2.94],[0.05,3.02],[0,3.02]],8,met,{flat:1}); b.extrude(b.star(0,3.24,0.26,0.11,5),-0.05,0.05,met); },
+    /* flags twisting up into one ring */
+    (b,met,acc,gl)=>{ base(b,{trim:met,seg:6}); b.lathe([[0,0.56],[0.5,0.56],[0.42,0.74],[0.16,0.9],[0,0.92]],6,met,{flat:1});
+      for(let k=0;k<3;k++){ const N=44, at=i=>{ const f=i/N, a=k/3*Math.PI*2+f*2.5, r=0.17+0.37*Math.pow(f,1.7), y=0.86+f*1.9, h=0.5-0.14*f, c=(a,r)=>[r*Math.sin(a),y,r*Math.cos(a)]; return [c(a-h,r),c(a+h,r),c(a+h,r+.05),c(a-h,r+.05)]; };
+        for(let i=0;i<N;i++){ const A=at(i),B=at(i+1), mt=i%11>8?gl:k===0?acc:met; for(let q=0;q<4;q++){ const z=(q+1)%4; b.flatTri(mt,A[q],A[z],B[z]); b.flatTri(mt,A[q],B[z],B[q]); } } }
+      b.lathe([[0,0.9],[0.09,0.9],[0.06,2.6],[0,2.62]],12,"steel"); b.torus(0.56,0.07,0,Math.PI*2,56,10,met,{m:R3.x(Math.PI/2),t:[0,2.8,0]});
+      for(let i=0;i<16;i++){ const a=i/16*Math.PI*2; b.lathe([[0,2.86],[0.035,2.86],[0.035,i%4?3.02:3.2],[0,i%4?3.06:3.27]],6,i%4?met:gl,{T:{t:[0.56*Math.sin(a),0,0.56*Math.cos(a)]}}); }
+      b.sphere(0,2.86,0.2,20,12,acc); }],
+   AG:[
+    /* medal hanging from an arch: sunburst */
+    (b,met,acc,gl)=>{ medal(b,met,acc); b.extrude(b.star(0,2.1,0.58,0.34,16),0.08,0.15,met); b.lathe([[0,0.25],[0.18,0.24],[0.28,0.18],[0.28,0.14]],28,met,{T:{m:R3.x(Math.PI/2),t:[0,2.1,0]}}); b.torus(0.66,0.02,0,Math.PI*2,60,6,acc,{t:[0,2.1,0.08]}); },
+    /* medal hanging from an arch: lotus over waves */
+    (b,met,acc,gl)=>{ medal(b,met,acc); [[0,.5,.13],[.62,.44,.11],[-.62,.44,.11],[1.18,.36,.09],[-1.18,.36,.09]].forEach(([a,l,w],i)=>b.extrude([[0,0],[w,l*.5],[0,l],[-w,l*.5]],0.08,0.19-i*.016,met,{m:R3.z(a),t:[0,2.02,0]}));
+      [0,1].forEach(k=>{ const y=1.9-k*.13, w=.52-k*.12, p=[]; for(let i=0;i<=12;i++) p.push([-w+i/12*2*w,y+Math.sin(i*1.05+k)*.025]); for(let i=0;i<12;i++) b.extrude([[p[i][0],p[i][1]-.025],[p[i+1][0],p[i+1][1]-.025],[p[i+1][0],p[i+1][1]+.025],[p[i][0],p[i][1]+.025]],0.08,0.13,acc==="cobalt"?"blueGlow":met); }); b.torus(0.66,0.02,0,Math.PI*2,60,6,met,{t:[0,2.1,0.08]}); }]};
+  function medal(b,met,acc){ base(b,{trim:met,seg:8}); const rib=acc==="cobalt"?"red":acc==="gunmetal"?"blue":"purpleM";
+    [-1,1].forEach(s=>{ b.box(s*0.98-0.05,0.56,-0.07,s*0.98+0.05,3.0,0.07,"gunmetal"); b.extrude([[s*0.26,3.34],[s*0.5,3.34],[s*0.13,2.98],[s*-0.02,2.98]],s*.02-0.02,s*.02+0.02,rib); });
+    b.torus(0.98,0.055,0,Math.PI,40,8,"gunmetal",{m:[1,0,0,0,.42,0,0,0,1],t:[0,2.98,0]}); b.torus(0.085,0.022,0,Math.PI*2,24,8,met,{t:[0,2.93,0]});
+    b.lathe([[0,-0.07],[0.74,-0.07],[0.8,-0.03],[0.8,0.05],[0.74,0.09],[0.7,0.07],[0,0.07]],72,met,{T:{m:R3.x(Math.PI/2),t:[0,2.1,0]}}); b.lathe([[0,0.078],[0.64,0.078]],60,acc==="cobalt"?"goldD":acc==="gunmetal"?"steel":"onyx",{T:{m:R3.x(Math.PI/2),t:[0,2.1,0]}}); }
+  const GEO={}; function geo(kind){ if(GEO[kind]) return GEO[kind]; const b=Bld(); const q=/^(ENC|AG)([123])(?:#(\d))?$/.exec(kind); if(q){ NTDES[q[1]][(+q[3]||0)%2](b,...NTMET[q[2]]); return GEO[kind]=b.parts; } const m=/^S[12]#(\d+)\.(\d+)$/.exec(kind);
     if(m){ const P=PAL[+m[2]%PAL.length], f=STAGE_DES[+m[1]%STAGE_DES.length]; TRIM=P.trim; CURK=kind.slice(0,2); try{ f(b,P.acc,P.met); } finally{ TRIM=null; CURK=null; } } else (DES[kind]||DES.CH)(b); return GEO[kind]=b.parts; }
-  const LABEL0={AS:"ASCENSION",CS:"CHALLENGERS",CH:"CHAMPIONS",M1:"MASTERS I",M2:"MASTERS II",KO:"KICKOFF",S1:"STAGE I",S2:"STAGE II",EWC:"ESPORTS WORLD CUP",HG:"HOME GROUND"};
+  const LABEL0={AS:"ASCENSION",CS:"CHALLENGERS",CH:"CHAMPIONS",M1:"MASTERS I",M2:"MASTERS II",KO:"KICKOFF",S1:"STAGE I",S2:"STAGE II",EWC:"ESPORTS WORLD CUP",ENC1:"NATIONS CUP",ENC2:"RUNNERS-UP",AG1:"GOLD MEDAL",AG2:"SILVER MEDAL",AG3:"BRONZE MEDAL",HG:"HOME GROUND"};
   const LABEL=new Proxy(LABEL0,{get:(o,k)=>o[String(k).split("#")[0]]});
   /* ---------- WebGL ---------- */
   const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;uniform mat4 uM;uniform mat4 uVP;varying vec3 vN;varying vec3 vP;varying vec2 vU;
@@ -7656,7 +7686,7 @@ function useKit(pl,k){ const i=pl.kit?pl.kit.indexOf(k):-1; if(i<0) return false
 function hasKit(pl,k){ return !!(pl.kit&&pl.kit.includes(k)); }
 function addFx(R,o){ R.fx.push(o); if(o.k==="smoke"||o.k==="wall") R.smkDirty=true; }
 function abilInit(R){ const M=MX.M, sp=M.sp; R.fx=[]; R.smk=new Set(); R.traps=[]; R.sty={me:teamStyle("me"),op:teamStyle("op")};
-  R.pl.forEach(p=>{ p.kit=kitOf(p.ref); const st=R.sty[p.team]; if(st.main==="ctrl"&&p.kit.includes("smoke")&&Math.random()<0.5) p.kit.push("smoke"); if(st.main==="pp"&&p.kit.includes("molly")&&Math.random()<0.5) p.kit.push("molly"); });
+  R.pl.forEach(p=>{ p.kit=mhKit(p.ref); const st=R.sty[p.team]; if(st.main==="ctrl"&&p.kit.includes("smoke")&&Math.random()<0.5) p.kit.push("smoke"); if(st.main==="pp"&&p.kit.includes("molly")&&Math.random()<0.5) p.kit.push("molly"); });
   const dsC=ctrOf(M.cells("DS"));
   /* sentinels set traps on the entry of the site they hold */
   R.pl.filter(p=>p.side==="def").forEach(p=>{ const n=p.kit.filter(k=>k==="trap").length+(R.sty[p.team].main==="lock"?1:0); if(!n) return;
@@ -7705,9 +7735,9 @@ function throwWall(R,pl,pt,dirFrom){ const M=MX.M; if(!pt) return; let ux=pt[0]-
 function throwMolly(R,pl,pt,dur){ const M=MX.M; if(!pt) return; const st=R.sty[pl.team];
   addFx(R,{k:"molly",x:pt[0],y:pt[1],r:fxR(M,0.6),t0:R.tick,t1:R.tick+(dur||7)+(st.main==="pp"?2:0),team:pl.team,own:pl,ag:agEn(pl.ref)}); }
 function throwFlash(R,pl,pt){ const M=MX.M; if(!pt) return; const r=fxR(M,1.3); addFx(R,{k:"flash",x:pt[0],y:pt[1],r,t0:R.tick,t1:R.tick+2,team:pl.team});
-  R.pl.forEach(e=>{ if(!e.alive||e.team===pl.team) return; if(Math.hypot(e.x-pt[0],e.y-pt[1])<=r) e.blind=R.tick+3; }); pl.boost=R.tick+3; }
+  R.pl.forEach(e=>{ if(!e.alive||e.team===pl.team) return; if(Math.hypot(e.x-pt[0],e.y-pt[1])<=r){ e.blind=R.tick+3; e.blBy=pl; } }); pl.boost=R.tick+3; }
 function throwRecon(R,pl,pt){ const M=MX.M; if(!pt) return; const st=R.sty[pl.team], r=fxR(M,1.45+(st.main==="info"?0.3:0)); addFx(R,{k:"recon",x:pt[0],y:pt[1],r,t0:R.tick,t1:R.tick+4,team:pl.team});
-  R.pl.forEach(e=>{ if(!e.alive||e.team===pl.team) return; if(Math.hypot(e.x-pt[0],e.y-pt[1])<=r){ e.rev=R.tick+6; } }); }
+  R.pl.forEach(e=>{ if(!e.alive||e.team===pl.team) return; if(Math.hypot(e.x-pt[0],e.y-pt[1])<=r){ e.rev=R.tick+6; e.rvBy=pl; e.rvT=0; } }); }
 function nearestEnemy(R,pl,maxd){ let b=null,bd=maxd; R.pl.forEach(e=>{ if(!e.alive||e.team===pl.team) return; const d=cheb([pl.x,pl.y],[e.x,e.y]); if(d<bd){ bd=d; b=e; } }); return b; }
 function abilTick(R){ const M=MX.M, sp=M.sp, t=R.tick; if(!R.fx) return;
   const before=R.fx.length; R.fx=R.fx.filter(f=>f.t1>=t); if(R.fx.length!==before) R.smkDirty=true; if(R.smkDirty) smkRebuild(R);
@@ -7740,11 +7770,11 @@ function abilTick(R){ const M=MX.M, sp=M.sp, t=R.tick; if(!R.fx) return;
       D.forEach(d=>{ if(hasKit(d,"recon")&&useKit(d,"recon")) throwRecon(R,d,sp0); }); } }
   /* traps */
   R.traps=R.traps.filter(tr=>{ const e=R.pl.find(p=>p.alive&&p.team!==tr.team&&cheb([p.x,p.y],[tr.x,tr.y])<=Math.max(1,Math.round(fxR(M,1.4)))); if(!e) return true;
-    R.pl.forEach(p=>{ if(p.alive&&p.team!==tr.team&&cheb([p.x,p.y],[tr.x,tr.y])<=fxR(M,1.8)){ p.rev=t+6; p.wait=Math.max(p.wait||0,2); } });
+    R.pl.forEach(p=>{ if(p.alive&&p.team!==tr.team&&cheb([p.x,p.y],[tr.x,tr.y])<=fxR(M,1.8)){ p.rev=t+6; p.rvBy=tr.own; p.rvT=1; p.wait=Math.max(p.wait||0,2); } });
     addFx(R,{k:"trap",x:tr.x,y:tr.y,r:fxR(M,1.8),t0:t,t1:t+3,team:tr.team}); if(!MX.skip&&MX.feed) MX.feed.unshift({sys:`${tr.agi!=null&&DB.agents[tr.agi]?agNm(DB.agents[tr.agi]):""} 설치물 발동: ${e.ref.name}`}); MX.feed=MX.feed&&MX.feed.slice(0,6); return false; });
   /* molly: standing in fire hurts, so players step out; it can finish someone off */
-  R.fx.forEach(f=>{ if(f.k!=="molly"||f.t0===t) return; R.pl.forEach(p=>{ if(!p.alive||p.team===f.team) return; if(Math.hypot(p.x-f.x,p.y-f.y)>f.r) return; p.mol=t+1;
-      if(Math.random()<0.035&&f.own&&f.own.alive){ p.alive=false; f.own.ref.k++; f.own.ref.mk++; p.ref.d++; p.ref.md++; try{ onKill(R,f.own,p); msKill(R,f.own,p); }catch(e){} if(MX.feed){ MX.feed.unshift({w:f.own.ref.name,l:p.ref.name,team:f.own.team}); MX.feed=MX.feed.slice(0,6); } return; }
+  R.fx.forEach(f=>{ if(f.k!=="molly"||f.t0===t) return; R.pl.forEach(p=>{ if(!p.alive||p.team===f.team) return; if(Math.hypot(p.x-f.x,p.y-f.y)>f.r) return; p.mol=t+1; p.mlBy=f.own;
+      if(Math.random()<0.035&&f.own&&f.own.alive){ p.alive=false; f.own.ref.k++; f.own.ref.mk++; p.ref.d++; p.ref.md++; try{ onKill(R,f.own,p); msKill(R,f.own,p); }catch(e){} const as=asGive(R,f.own,p); if(MX.feed){ MX.feed.unshift({w:f.own.ref.name,l:p.ref.name,team:f.own.team,as}); MX.feed=MX.feed.slice(0,6); } return; }
       if(!p.path.length||Math.random()<0.5){ const out=cellsIn(M,[f.x,f.y],f.r+1.6).filter(c=>Math.hypot(c[0]-f.x,c[1]-f.y)>f.r).sort((a,b)=>Math.hypot(a[0]-p.x,a[1]-p.y)-Math.hypot(b[0]-p.x,b[1]-p.y))[0];
         if(out){ if(!p.ret) p.ret=p.goal; p.path=bfs(M,[p.x,p.y],out); p.wait=0; } } }); });
   R.pl.forEach(p=>{ if(!p.alive||!p.ret||p.path.length||p.mol>=t) return; const g=p.ret; if(R.fx.some(f=>f.k==="molly"&&f.team!==p.team&&Math.hypot(g[0]-f.x,g[1]-f.y)<=f.r)) return; p.ret=null; p.goal=g; p.path=bfs(M,[p.x,p.y],g); }); }
@@ -7753,7 +7783,7 @@ function smokeBlocks(a,b){ const R=MX&&MX.R; if(!R||!R.smk||!R.smk.size) return 
   let x0=a[0],y0=a[1]; const x1=b[0],y1=b[1], dx=Math.abs(x1-x0), dy=Math.abs(y1-y0), sx=x0<x1?1:-1, sy=y0<y1?1:-1; let e=dx-dy;
   while(!(x0===x1&&y0===y1)){ const e2=2*e; if(e2>-dy){ e-=dy; x0+=sx; } if(e2<dx){ e+=dx; y0+=sy; } if(R.smk.has(x0+","+y0)) return true; }
   return false; }
-function abilMod(pl,R){ const t=R.tick; let r=0; if(pl.blind>t) r-=30; if(pl.mol>=t) r-=12; if(pl.rev>t) r-=8; if(pl.boost>t) r+=7; if(pl.dashT>=t) r+=8;
+function abilMod(pl,R){ const t=R.tick; let r=0; if(pl.blind>t) r-=30; if(pl.mol>=t) r-=12; if(pl.chip) r-=3; if(pl.rev>t) r-=8; if(pl.boost>t) r+=7; if(pl.dashT>=t) r+=8;
   if(pl.kit0==null) pl.kit0=kitOf(pl.ref); if(pl.kit0.includes("duel")) r+=2.5;
   const st=R.sty&&R.sty[pl.team]; if(!st) return r; const w=k=>(st.main===k?1:0)+(st.sub===k?0.5:0);
   const buddy=()=>R.pl.some(o=>o!==pl&&o.alive&&o.team===pl.team&&Math.max(Math.abs(o.x-pl.x),Math.abs(o.y-pl.y))<=3);
@@ -7843,8 +7873,8 @@ function startRound(){
     R.pl.push(pl); });
   try{ pmBehAdj(R); }catch(e){ console.error(e); }
   R.tac=tacBonus(ap,dp,{target:R.target||sp.sites[0]});
-  try{ abilInit(R); }catch(e){ console.error(e); R.fx=null; }
-  econStart(R); msRoundStart(R);
+  econStart(R); try{ abilInit(R); }catch(e){ console.error(e); R.fx=null; }
+  msRoundStart(R);
   MX.R=R; nextGoal(R); drawHUD(); drawPlan();
 }
 function goalCell(R,item){ const M=MX.M; if(item.site){ if(!R.target) return rpick(M.cells(MX.M.sp.mid)); return rpick(M.cells(R.target)); } return rpick(M.cells(item.room)); }
@@ -7912,11 +7942,9 @@ function step(){
       const pa=1/(1+Math.exp(-(rating(a,R)-rating(best,R)+adv+(a.team==="me"?R.noise:-R.noise))/DUEL_K));
       const [w,l]=Math.random()<pa?[a,best]:[best,a];
       l.alive=false; w.ref.k++; w.ref.mk++; l.ref.d++; l.ref.md++; onKill(R,w,l); try{ msKill(R,w,l); }catch(e){}
-      let ac=0; R.pl.filter(t=>t.alive&&t.team===w.team&&t!==w&&Math.max(Math.abs(t.x-l.x),Math.abs(t.y-l.y))<=8).sort(()=>Math.random()-0.5).forEach(t=>{
-        if(ac>=2) return; const pr=(AST_ROLE[t.ref.ag!=null?DB.agents[t.ref.ag][2]:t.ref.role]||0.3)*(0.6+(t.ref.apr||0.25))*(0.8+(t.ref.util||40)/200);
-        if(Math.random()<pr){ t.ref.a++; t.ref.ma++; ac++; try{ msAssist(R,t); }catch(e){} } });
+      const as=asGive(R,w,l); asChip(w,l);
       R.shots.push({t:R.tick,a:[w.x,w.y],b:[l.x,l.y],team:w.team});
-      MX.feed.unshift({w:w.ref.name,l:l.ref.name,team:w.team}); MX.feed=MX.feed.slice(0,6);
+      MX.feed.unshift({w:w.ref.name,l:l.ref.name,team:w.team,as}); MX.feed=MX.feed.slice(0,6);
     }
   });
   try{ if(R.plant) postPlantAI(R); }catch(e){ console.error(e); }
@@ -7999,7 +8027,7 @@ const SKD={
  Jett:{C:["연막 폭발","Cloudburst","smoke"],Q:["상승기류","Updraft","move"],E:["순풍","Tailwind","move"],X:["칼날 폭풍","Blade Storm","buff"]},
  Reyna:{C:["눈총","Leer","flash"],Q:["포식","Devour","heal"],E:["무시","Dismiss","move"],X:["여제","Empress","buff"]},
  Raze:{C:["폭발 봇","Boom Bot","info"],Q:["폭발 팩","Blast Pack","move"],E:["페인트 탄","Paint Shells","zone"],X:["대미 장식","Showstopper","zone"]},
- Phoenix:{C:["불길","Blaze","wall"],Q:["커브볼","Curveball","flash"],E:["뜨거운 손","Hot Hands","zone"],X:["역습","Run It Back","buff"]},
+ Phoenix:{C:["불길","Blaze","wall"],Q:["뜨거운 손","Hot Hands","zone"],E:["커브볼","Curveball","flash"],X:["역습","Run It Back","buff"]},
  Yoru:{C:["기만","Fakeout","info"],Q:["기습","Blindside","flash"],E:["관문 통과","Gatecrash","move"],X:["차원 표류","Dimensional Drift","info"]},
  Neon:{C:["추월 차선","Fast Lane","wall"],Q:["릴레이 볼트","Relay Bolt","stun"],E:["고속 기어","High Gear","move"],X:["오버드라이브","Overdrive","buff"]},
  Iso:{C:["대비책","Contingency","wall"],Q:["약화","Undercut","stun"],E:["이중 장벽","Double Tap","buff"],X:["청부 계약","Kill Contract","buff"]},
@@ -8016,14 +8044,14 @@ const SKD={
  Viper:{C:["뱀 이빨","Snake Bite","zone"],Q:["독성 연기","Poison Cloud","smoke"],E:["독성 장막","Toxic Screen","wall"],X:["독사의 구덩이","Viper's Pit","smoke"]},
  Omen:{C:["어둠의 발자국","Shrouded Step","move"],Q:["피해망상","Paranoia","flash"],E:["어두운 장막","Dark Cover","smoke"],X:["그림자 습격","From the Shadows","info"]},
  Astra:{C:["중력의 샘","Gravity Well","stun"],Q:["신성 파동","Nova Pulse","stun"],E:["성운","Nebula","smoke"],X:["우주 장벽","Cosmic Divide","wall"]},
- Harbor:{C:["폭포","Cascade","wall"],Q:["만","Cove","smoke"],E:["해일","High Tide","wall"],X:["심판","Reckoning","stun"]},
+ Harbor:{C:["폭풍 쇄도","Storm Surge","stun"],Q:["해일","High Tide","wall"],E:["만","Cove","smoke"],X:["심판","Reckoning","stun"]},
  Clove:{C:["활기","Pick-me-up","buff"],Q:["간섭","Meddle","zone"],E:["장막","Ruse","smoke"],X:["아직 안 죽었어","Not Dead Yet","buff"]},
  Miks:{C:["M-Pulse","M-Pulse","stun"],Q:["Harmonize","Harmonize","buff"],E:["Waveform","Waveform","smoke"],X:["Bassquake","Bassquake","stun"]},
  Sage:{C:["장벽 구슬","Barrier Orb","wall"],Q:["둔화 구슬","Slow Orb","zone"],E:["회복 구슬","Healing Orb","heal"],X:["부활","Resurrection","heal"]},
  Cypher:{C:["함정","Trapwire","trap"],Q:["사이버 감옥","Cyber Cage","smoke"],E:["스파이캠","Spycam","info"],X:["신경 절도","Neural Theft","info"]},
- Killjoy:{C:["알람봇","Alarmbot","trap"],Q:["나노스웜","Nanoswarm","zone"],E:["포탑","Turret","info"],X:["봉쇄","Lockdown","zone"]},
+ Killjoy:{C:["나노스웜","Nanoswarm","zone"],Q:["알람봇","Alarmbot","trap"],E:["포탑","Turret","info"],X:["봉쇄","Lockdown","zone"]},
  Chamber:{C:["트레이드마크","Trademark","trap"],Q:["헤드헌터","Headhunter","buff"],E:["랑데부","Rendezvous","move"],X:["역작","Tour De Force","buff"]},
- Deadlock:{C:["중력그물","GravNet","stun"],Q:["음파 센서","Sonic Sensor","trap"],E:["차단벽","Barrier Mesh","wall"],X:["소멸","Annihilation","stun"]},
+ Deadlock:{C:["차단벽","Barrier Mesh","wall"],Q:["음파 센서","Sonic Sensor","trap"],E:["중력그물","GravNet","stun"],X:["소멸","Annihilation","stun"]},
  Vyse:{C:["면도날 덩굴","Razorvine","zone"],Q:["절단","Shear","wall"],E:["아크 장미","Arc Rose","flash"],X:["강철 정원","Steel Garden","buff"]},
  Veto:{C:["Crosscut","Crosscut","move"],Q:["Chokehold","Chokehold","trap"],E:["Interceptor","Interceptor","trap"],X:["Evolution","Evolution","buff"]}
 };
@@ -8685,9 +8713,9 @@ function finishSeries(){
   starters().forEach(r=>{ G.apps=G.apps||{}; G.apps[r.id]=(G.apps[r.id]||0)+1; r.fat=Math.min(100,r.fat+edFt((pm()&&r.id!==G.me?(r.fat>=70?-4:r.fat>=50?2:5):9))); r.cond=Math.min(100,Math.max(20,r.cond+(win?6:-8))); });
   const line=`${t.name} ${score} ${o.name} (${win?"승리":"패배"}) [${MX.maplog.map(m=>`${m.map} ${m.s[0]}-${m.s[1]}`).join(", ")}]`;
   G.log.push(line);
-  const mvp=MX.me.slice().sort((a,b)=>b.k-a.k)[0];
+  const mvp=MX.me.slice().sort((a,b)=>asPts(b)-asPts(a))[0];
   const skX=MX.skipped?L(" (경기 스킵으로 보상 50%)"," (skipped: 50% reward)"," (スキップのため報酬50%)"," (跳过比赛奖励50%)"):"";
-  G.brief=[L(`${MX.st.label} 결과: ${line}.`,`${trText(MX.st.label)} result: ${trForce(line)}.`,`${trText(MX.st.label)} 結果: ${trForce(line)}。`,`${trText(MX.st.label)} 结果: ${trForce(line)}。`), L(`팀 MVP ${mvp.name} (${mvp.k}킬). 예상 승률은 ${Math.round((MX.skipped?(MX.pAuto||MX.pWin):MX.pWin)*100)}%였습니다.`,`Team MVP ${mvp.name} (${mvp.k} kills). Predicted win chance was ${Math.round((MX.skipped?(MX.pAuto||MX.pWin):MX.pWin)*100)}%.`,`チームMVP ${mvp.name} (${mvp.k}キル)。予想勝率は${Math.round((MX.skipped?(MX.pAuto||MX.pWin):MX.pWin)*100)}%でした。`,`队伍MVP ${mvp.name} (${mvp.k}击杀)。预测胜率为${Math.round((MX.skipped?(MX.pAuto||MX.pWin):MX.pWin)*100)}%。`),
+  G.brief=[L(`${MX.st.label} 결과: ${line}.`,`${trText(MX.st.label)} result: ${trForce(line)}.`,`${trText(MX.st.label)} 結果: ${trForce(line)}。`,`${trText(MX.st.label)} 结果: ${trForce(line)}。`), L(`팀 MVP ${mvp.name} (${mvp.k}/${mvp.d}/${mvp.a}). 예상 승률은 ${Math.round((MX.skipped?(MX.pAuto||MX.pWin):MX.pWin)*100)}%였습니다.`,`Team MVP ${mvp.name} (${mvp.k}/${mvp.d}/${mvp.a}). Predicted win chance was ${Math.round((MX.skipped?(MX.pAuto||MX.pWin):MX.pWin)*100)}%.`,`チームMVP ${mvp.name} (${mvp.k}/${mvp.d}/${mvp.a})。予想勝率は${Math.round((MX.skipped?(MX.pAuto||MX.pWin):MX.pWin)*100)}%でした。`,`队伍MVP ${mvp.name} (${mvp.k}/${mvp.d}/${mvp.a})。预测胜率为${Math.round((MX.skipped?(MX.pAuto||MX.pWin):MX.pWin)*100)}%。`),
     win?L(`승리 수당 ${short(bonus)}이 지급됐습니다.`,`Win bonus of ${short(bonus)} paid.`,`勝利手当${short(bonus)}が支給されました。`,`发放胜利奖金${short(bonus)}。`)+skX:L("패배 후 선수단 컨디션이 떨어졌습니다.","Squad condition dropped after the loss.","敗戦後、選手団の調子が落ちました。","失利后队伍状态下滑。")+skX].concat(seaLines).concat(ups.length?[L(`경기 경험으로 성장: ${ups.join(", ")}.`,`Growth from match experience: ${trText(ups.join(", "))}.`,`試合経験で成長: ${trText(ups.join(", "))}。`,`比赛经验成长: ${trText(ups.join(", "))}。`)]:[]).concat(morRows.length?[L(`사기 변화: ${morRows.join(", ")}.`,`Morale changes: ${morRows.join(", ")}.`,`士気の変化: ${morRows.join(", ")}。`,`士气变化: ${morRows.join(", ")}。`)]:[]);
   G.bi=0; MX=null; $("#mt").classList.remove("on"); renderAll(); save();
   if(G.pendingTrophy&&!FAST){ const id=G.pendingTrophy; G.pendingTrophy=null; save(); setTimeout(()=>trophyFX(id),300); }
@@ -10210,7 +10238,7 @@ function moraleBonus(){ const st=starters(); if(!st.length) return 0; const avg=
   return (avg-60)*0.05+hi*0.5; }
 function moraleAfterMatch(win){ if(!MX) return; const rows=[];
   starters().forEach(r=>{ const p=MX.me.find(x=>x.id===r.id); const k=p?p.mk:0, d=p?p.md:0, n=MX.maplog.length||1;
-    const perf=Math.max(-5,Math.min(6,((k-d)/n)*0.7+(k/n-15)*0.15)); const dd=(win?3:-4)+perf; const v=setMor(r,dd); if(Math.abs(dd)>=4) rows.push(`${P(r.id).name} ${dd>0?"+":""}${Math.round(dd)}`); });
+    const as=p?p.ma||0:0, perf=Math.max(-5,Math.min(6,((k-d)/n)*0.7+(k/n-15)*0.15+(as/n-6)*0.15)); const dd=(win?3:-4)+perf; const v=setMor(r,dd); if(Math.abs(dd)>=4) rows.push(`${P(r.id).name} ${dd>0?"+":""}${Math.round(dd)}`); });
   return rows; }
 function moraleDay(ev,b){ G.roster.forEach((r,i)=>{ const m=morOf(r);
     if(ev==="rest"&&m>=35&&m<70) setMor(r,1);         // rest helps a bit, but never below 35
@@ -11157,7 +11185,7 @@ function mpHostRound(){ const M=MP.match; if(!M||MP.phase!=="match") return;
   if(M.handoff) ["h","g"].forEach(tm=>["atk","def"].forEach(sd=>{ const r=M.handoff[tm]&&M.handoff[tm][sd]; if(r!=null&&M.rn>=r){ delete M.handoff[tm][sd]; const pp=M.plan[tm]; if(pp){ pp[sd]=null; if(pp.combo) pp.combo[sd]=[]; if(pp.pred) delete pp.pred[sd]; }
       const msg={t:"handoff",team:tm,role:sd}; if(MP.net) MP.net.out(msg); mpHandoff(msg); } }));
   const sp=mpSP(), atk=mpAtkTeam(M), def=atk==="h"?"g":"h", si={h:0,g:1};
-  const buy={}; ["h","g"].forEach(t=>{ const c=M.cash[t]; buy[t]=(M.rn===0||M.rn===12)?"pistol":M.rn>=24?"full":c>=3400?"full":c>=2000?"half":"eco"; M.cash[t]=Math.max(0,c-(buy[t]==="pistol"?800:buy[t]==="full"?Math.min(c,3900):buy[t]==="half"?Math.round(c*0.8):Math.min(c,400))); });
+  const buy=mpEcBuy(M);
   const bm=t=>buy[t]==="eco"?-10:buy[t]==="half"?-3.5:0;
   const ap=mpPlanFor(M,atk,"atk",sp), dp=mpPlanFor(M,def,"def",sp);
   let target=ap.target; if(target==="Mid"||!sp.sites.includes(target)){ target=sp.sites.slice().sort((x,y)=>(dp.dist[x]||0)-(dp.dist[y]||0))[0]; }
@@ -11194,8 +11222,7 @@ function mpHostRound(){ const M=MP.match; if(!M||MP.phase!=="match") return;
     if(!alive[def].length){ winner=atk; how="elim"; break; }
     t+=2.5+Math.random()*(plant?6:10)*(ap.speed>=4&&!plant?0.7:1);
   }
-  const lose=winner==="h"?"g":"h"; M.score[si[winner]]++; M.cash[winner]=Math.min(9000,M.cash[winner]+3000+(how==="det"?300:0)); M.loss[winner]=0; M.loss[lose]++; M.cash[lose]=Math.min(9000,M.cash[lose]+1900+500*Math.min(2,M.loss[lose]-1));
-  ev.forEach(e=>M.cash[e.kt]=Math.min(9000,M.cash[e.kt]+200)); M.streak[winner]=Math.max(1,M.streak[winner]+1); M.streak[lose]=0;
+  const lose=winner==="h"?"g":"h"; M.score[si[winner]]++; mpEcEnd(M,{winner,lose,how,plant,atk,alive,ev}); M.streak[winner]=Math.max(1,M.streak[winner]+1); M.streak[lose]=0;
   M.rlog.push({rn:M.rn+1,atk,def,ap:ap.pat,dp:dp.pat,target,win:winner}); if(M.rlog.length>30) M.rlog.shift();
   const kills={}; ev.forEach(e=>{ const kk=e.kt+e.ki; kills[kk]=(kills[kk]||0)+1; }); const ace=Object.keys(kills).find(x=>kills[x]>=5)||null;
   let hl=null; if(ace) hl={type:"ace",team:ace[0],i:+ace.slice(1)}; else if(clutch[winner]&&clutch[winner].n>=2) hl={type:"clutch",team:winner,i:clutch[winner].i,n:clutch[winner].n}; else if((buy[winner]==="eco"||buy[winner]==="half")&&buy[lose]==="full") hl={type:"thrifty",team:winner};
@@ -13532,12 +13559,12 @@ function ntOpen(v){ if(!G||pm()||G.unemp&&!natUI()) return; ntS(); if(v) NT_V=v;
 function ntClose(f){ if(natUI()&&!f) return; try{ flushSave(); }catch(e){} const o=document.getElementById("ntOv"); if(o){ o.remove(); try{ if(window.R3) R3.pause(0); }catch(e){} } }
 function ntTab(v){ NT_V=v; NT_SEE=null; NT_F.n=14; ntDraw(); }
 function ntDraw(keep){ const o=document.getElementById("ntOv"); if(!o||!G) return; const N=ntS(), c=N.job, y=o.scrollTop, e=N.ev||ntNext(), cl=T(G.team), now=absNow(), D=e?e.abs-now:0; o.style.setProperty("--nc",c?NT_BY[c].col:"#c1392b");
-  const tabs=(c?[["sq",L("선수 선발","Squad","メンバー","选人")],["tac",L("전술과 조합","Tactics","戦術と構成","战术与阵容")],["co",L("코칭스태프","Staff","スタッフ","教练组")]]:[]).concat([["ev",L("대회","Events","大会","赛事")],["all",L("참가국","Nations","参加国","参赛国")]],natUI()?natTabs():[]);
+  const tabs=(c?[["sq",L("선수 선발","Squad","メンバー","选人")],["tac",L("전술과 조합","Tactics","戦術と構成","战术与阵容")],["co",L("코칭스태프","Staff","スタッフ","教练组")]]:[]).concat([["ev",L("대회","Events","大会","赛事")],["tro",L("트로피","Trophies","トロフィー","奖杯")],["all",L("참가국","Nations","参加国","参赛国")]],natUI()?natTabs():[]);
   const act=document.activeElement, fq=act&&act.id==="ntQ", sel=fq?act.selectionStart:0;
   o.innerHTML=`<div class="ntW"><header>${natUI()?natHead():`<div class="ntSeg"><button onclick="ntClose()"><img src="${cl.logo}" alt=""><span>${esc(cl.name)}</span></button><button class="on">${c?ntFlag(c):""}<span>${c?esc(ntName(c)):L("국가대표","National team","代表","国家队")}</span></button></div><time>${dateOfAbs(now).getUTCFullYear()}. ${mdOf(now)}</time>`}</header>
    <section class="ntHd">${c?ntFlag(c,"xl"):""}<div><h1>${c?L(`${ntName(c)} 국가대표`,`${ntName(c)}`,`${ntName(c)}代表`,`${ntName(c)}国家队`):L("국가대표팀을 맡아 보세요","Lead a national team","代表チームを率いる","执掌国家队")}</h1><p>${c?!ntT(c).sq.length?L("총감독으로 재임 중. 아직 선수를 뽑지 않았습니다.","You are head coach. No players picked yet.","総監督として在任中。まだ選手を選んでいません。","你是总教练，尚未选人。"):L(`총감독으로 재임 중. 팀 오버롤 ${ntPow(c)}, 팀 합 ${Math.round(ntT(c).syn)}.`,`You are head coach. Team OVR ${ntPow(c)}, synergy ${Math.round(ntT(c).syn)}.`,`総監督として在任中。チーム総合値 ${ntPow(c)}、連携 ${Math.round(ntT(c).syn)}。`,`你是总教练。队伍总评${ntPow(c)}，默契${Math.round(ntT(c).syn)}。`):L("소속팀 단장을 하면서 총감독을 함께 맡을 수 있습니다.","You can do this alongside your club job.","クラブのGMと兼任できます。","可与俱乐部经理职务兼任。")}</p></div>
     ${e?`<div class="ntDd"><b>${N.ev?L("진행 중","Under way","開催中","进行中"):`D-${D}`}</b><span>${esc(ntEvName(e))}<br>${ntRange(e)}</span></div>`:""}</section>
-   <nav>${tabs.map(t=>`<button class="${NT_V===t[0]?"on":""}" onclick="ntTab('${t[0]}')">${t[1]}</button>`).join("")}</nav><main>${NT_V==="sq"&&c?ntSqHTML(c):NT_V==="co"&&c?ntCoHTML(c):NT_V==="tac"&&c?ntTacHTML(c):NT_V==="ev"?ntEvHTML():natUI()&&NT_V==="of"?natOffHTML():natUI()&&NT_V==="nw"?natNewsHTML():natUI()&&NT_V==="lg"?natLgHTML():ntAllHTML()}</main></div>${natUI()?natFoot():""}`; if(natUI()&&NT_V==="lg") try{ lgBind(); }catch(x){}
+   <nav>${tabs.map(t=>`<button class="${NT_V===t[0]?"on":""}" onclick="ntTab('${t[0]}')">${t[1]}</button>`).join("")}</nav><main>${NT_V==="sq"&&c?ntSqHTML(c):NT_V==="co"&&c?ntCoHTML(c):NT_V==="tac"&&c?ntTacHTML(c):NT_V==="ev"?ntEvHTML():NT_V==="tro"?ntTroHTML():natUI()&&NT_V==="of"?natOffHTML():natUI()&&NT_V==="nw"?natNewsHTML():natUI()&&NT_V==="lg"?natLgHTML():ntAllHTML()}</main></div>${natUI()?natFoot():""}`; if(natUI()&&NT_V==="lg") try{ lgBind(); }catch(x){}
   { const n=o.querySelector('nav'), t=n&&n.querySelector('.on'); if(t&&n.scrollWidth>n.clientWidth) n.scrollLeft=Math.max(0,t.offsetLeft-n.offsetLeft-40); } if(keep) o.scrollTop=y; else o.scrollTop=0; if(fq){ const q=$("#ntQ"); if(q){ q.focus(); try{ q.setSelectionRange(sel,sel); }catch(x){} } } }
 function ntRow(id,ex,sub){ const p=P(id), k=teamOf(id), f=ntForm(id); return `<div class="ntR">${avatar(avKey(p),regColor(p),p.nat)}<div class="csM"><b>${plink(id)}${trMini(id,5)}</b><span>${ricon(p.role,13)} ${ROLE[p.role].k}, ${ageOf(id)}${L("세","y","歳","岁")}, ${k?esc(T(k).name):L("무소속","no club","無所属","无队")}</span></div><div class="csK"><b>${p.ovr}</b><span>OVR</span></div><div class="csK"><b style="color:${f>1?"#6fb58a":f<-1?"#ef7a68":"#f4f2ed"}">${f>0?"+":""}${f.toFixed(1)}</b><span>${L("최근 성적","form","直近成績","近期状态")}</span></div>${ex}</div>`; }
 function ntSqHTML(c){ const t=ntT(c), lk=ntLocked(), F=NT_F, idx=ntIndex(); const pool=(idx[NT_BY[c].nat]||[]).filter(p=>!t.sq.includes(p.id)&&(!F.role||p.role===F.role)&&(!F.q||p.name.toLowerCase().includes(F.q.toLowerCase()))).map(p=>[p,ntScore(p)]).sort((a,b)=>b[1]-a[1]);
@@ -13553,7 +13580,7 @@ function ntCoRow(c,ex){ const k=ntCoTeam(c.id); return `<div class="ntR">${avata
 function ntCoHTML(c){ const t=ntT(c), N=ntS(), lk=ntLocked(), nat=NT_BY[c].nat, q=NT_F.cq||""; const l=ntCoPool().filter(x=>!t.cs.includes(x.id)&&(!q||(x.n+" "+x.nat+" "+natName(x.nat)+" "+(ntCoTeam(x.id)?T(ntCoTeam(x.id)).name:"")).toLowerCase().includes(q.toLowerCase()))&&(NT_F.cg==="fa"?!ntCoTeam(x.id):NT_F.cg==="t"?ntCoTeam(x.id):true)).sort((a,b)=>(b.nat===nat)-(a.nat===nat)||b.ovr-a.ovr);
   return `<div class="ntG2"><section><div class="ntH"><h2>${L("대표팀 코치","National coaches","代表コーチ","国家队教练")} ${t.cs.length}/2</h2></div><p class="ntP">${L("총감독은 단장님이 직접 맡습니다. 각 리그 팀 감독과 FA 감독 가운데 코치를 2명까지 뽑을 수 있습니다. 드물게 차출을 거절하는 감독도 있습니다.","You are in charge yourself. Pick up to two coaches from club head coaches and free agents. A few may decline.","総監督はあなた自身です。各リーグの監督とFA監督からコーチを2人まで選べます。まれに辞退する監督もいます。","总教练由你亲自担任。可从各联赛主教练和自由教练中选最多2人，少数人可能拒绝。")}</p>${t.cs.map(i=>G.co[i]?ntCoRow(G.co[i],lk?"":`<div class="csX"><button class="sbtn" onclick="ntCoDel('${esc(i)}')">${L("빼기","Drop","外す","移除")}</button></div>`):"").join("")||`<div class="ntEm">${L("아직 코치가 없습니다.","No coaches yet.","まだコーチがいません。","尚无教练。")}</div>`}<p class="ntP">${L(`코치 효과: 경기력 +${csPow("nt|"+c).toFixed(2)}, 전략 성공률 +${Math.round(csTac("nt|"+c)*100)}%p`,`Effect: power +${csPow("nt|"+c).toFixed(2)}, tactics +${Math.round(csTac("nt|"+c)*100)}pp`,`コーチ効果: 戦力 +${csPow("nt|"+c).toFixed(2)}、戦術成功率 +${Math.round(csTac("nt|"+c)*100)}%p`,`教练效果: 实力 +${csPow("nt|"+c).toFixed(2)}，战术成功率 +${Math.round(csTac("nt|"+c)*100)}%p`)}</p></section>
   <section><div class="ntH"><h2>${L("감독 명단","Coaches","監督一覧","教练名单")}</h2></div><div class="csFb"><input id="ntQ" type="search" placeholder="${L("이름, 국적, 소속팀","Name, country, club","名前、国籍、所属","名字、国籍、队伍")}" value="${esc(q)}" oninput="NT_F.cq=this.value;ntDraw(1)"><select onchange="NT_F.cg=this.value;ntDraw(1)">${[["",L("전체","All","すべて","全部")],["t",L("리그 팀 감독","Club coaches","所属あり","在职教练")],["fa",L("FA 감독","Free agents","FA監督","自由教练")]].map(x=>`<option value="${x[0]}"${(NT_F.cg||"")===x[0]?" selected":""}>${x[1]}</option>`).join("")}</select></div>${l.slice(0,NT_F.n).map(x=>{ const no=(N.coNo||{})[x.id+c]; return ntCoRow(x,lk?"":`<div class="csX"><button class="sbtn ${no?"":"on"}" ${no?"disabled":""} onclick="ntCoAdd('${esc(x.id)}')">${no?L("거절함","Declined","辞退","已拒绝"):L("차출","Call up","招集","征召")}</button></div>`); }).join("")}${l.length>NT_F.n?`<button class="csE" onclick="NT_F.n+=20;ntDraw(1)">${L(`더 보기 (${l.length-NT_F.n}명)`,`Show more (${l.length-NT_F.n})`,`もっと見る (${l.length-NT_F.n}人)`,`查看更多 (${l.length-NT_F.n}人)`)}</button>`:""}</section></div>`; }
-function ntMR(x,me){ const t=(c,r)=>`<span class="${r?"r ":""}${x.w===c?"w":""}${c===me?" me":""}">${r?ntFlag(c)+esc(ntName(c)):esc(ntName(c))+ntFlag(c)}</span>`; const sc=x.w?(x.bo===1?x.rs[0]:x.s).join(" : "):"vs"; return `<div class="ntM">${t(x.a)}<b>${sc}</b>${t(x.b,1)}</div>`; }
+function ntMR(x,me){ const t=(c,r)=>`<span data-ntc="${c}" class="${r?"r ":""}${x.w===c?"w":""}${c===me?" me":""}">${r?ntFlag(c)+esc(ntName(c)):esc(ntName(c))+ntFlag(c)}</span>`; const sc=x.w?(x.bo===1?x.rs[0]:x.s).join(" : "):"vs"; return `<div class="ntM">${t(x.a)}<b>${sc}</b>${t(x.b,1)}</div>`; }
 function ntEvHTML(){ const N=ntS(), c=N.job, ev=N.ev, now=absNow(); let h="";
   if(ev&&ev.pend!=null){ const x=ev.m[ev.pend], op=x.a===c?x.b:x.a; let p=.5; try{ p=enMapP("nt|"+c,"nt|"+op,MAPS[0]); }catch(e){} h+=`<section class="ntNow"><div>${ntFlag(c,"lg")}<b>${esc(ntName(c))}</b><small>OVR ${ntPow(c)}</small></div><div class="v"><span>${ntLab(x,ev)}, Bo${x.bo}</span><strong>vs</strong></div><div>${ntFlag(op,"lg")}<b>${esc(ntName(op))}</b><small>OVR ${ntPow(op)}</small></div><footer><button class="go1" onclick="ntPlay()">${L("경기 지휘하기","Coach this match","試合を指揮する","指挥比赛")}</button><button onclick="ntSkip()">${L("결과만 보기","Just the result","結果だけ見る","只看结果")}</button></footer></section>`; }
   if(N.res&&(ev||N.fin)){ const r=N.res; h+=`<p class="ntLast">${L("지난 경기","Last match","前の試合","上一场")}: ${r.l} ${esc(ntName(c||"KR"))} ${r.s.join(" : ")} ${esc(ntName(r.o))} <em class="${r.win?"pos":"neg"}">${r.win?L("승리","won","勝利","胜"):L("패배","lost","敗北","负")}</em> <small>${r.rs.map(q=>q.join("-")).join(", ")}</small></p>`; }
@@ -13564,12 +13591,12 @@ function ntEvHTML(){ const N=ntS(), c=N.job, ev=N.ev, now=absNow(); let h="";
     h+=`<section><div class="ntH"><h2>${E.yr} ${ntKN(E.k)}${ev?"":" "+L("결과","results","結果","结果")}</h2></div>${ko.map(([s,n])=>{ const l=E.m.filter(x=>x.st===s); return l.length?`<h3>${n}</h3><div class="ntKo">${l.sort((a,b)=>a.i-b.i).map(x=>ntMR(x,me)).join("")}</div>`:""; }).join("")}<h3>${L("조별리그","Group stage","グループステージ","小组赛")}</h3><div class="csC">${E.gr.map((q,i)=>`<button class="${g===i?"on":""}" onclick="NT_F.g=${i};ntDraw(1)">${"ABCD"[i]}${L("조","","組","组")}</button>`).join("")}</div>
       <div class="ntG2 ev"><table><tr><th></th><th>${L("승","W","勝","胜")}</th><th>${L("패","L","敗","负")}</th><th>${L("라운드","Rounds","ラウンド","回合")}</th></tr>${ntTable(E,g).map((s,i)=>`<tr class="${i<(E.k==="ENC"?4:2)?"q":""}${s.c===me?" me":""}"><td>${i+1} ${ntFlag(s.c)} <span class="lk" onclick="ntSee('${s.c}')">${esc(ntName(s.c))}</span></td><td>${s.w}</td><td>${s.l}</td><td>${s.d>0?"+":""}${s.d}</td></tr>`).join("")}</table><div>${E.m.filter(x=>x.st==="g"&&x.g===g).map(x=>ntMR(x,me)).join("")}</div></div></section>`; }
   if(N.hist.length) h+=`<section><div class="ntH"><h2>${L("역대 기록","History","歴代記録","历届记录")}</h2></div>${N.hist.map(x=>`<div class="ntU"><b>${x.yr} ${ntKN(x.k)}</b><span>${ntFlag(x.ch)} ${esc(ntName(x.ch))} ${ntRankTx(1,x.k)} (${x.sc} ${esc(ntName(x.ru))})${x.br?`, ${ntFlag(x.br)} ${esc(ntName(x.br))} ${ntRankTx(3,x.k)}`:""}</span><p>MVP ${esc(x.mvp)}. ${x.sq.map(esc).join(", ")}${x.me?`<br>${L("내 성적","My result","自分の成績","我的成绩")}: ${esc(ntName(x.me[0]))} ${ntRankTx(x.me[1],x.k)}`:""}</p></div>`).join("")}</section>`; return h; }
-function ntSee(c){ NT_SEE=c; NT_V="all"; ntDraw(); }
+function ntSee(c){ ntPeek(c,1); }
 function ntAllHTML(){ const N=ntS(), job=N.job; if(NT_SEE){ const c=NT_SEE, t=ntT(c); if(!t.sq.length&&c!==job){ ntAuto(c); if(!t.hc){ const u=new Set(); Object.keys(N.tm).forEach(k=>{ if(k!==c&&N.tm[k].hc) u.add(N.tm[k].hc); N.tm[k].cs.forEach(i=>u.add(i)); }); ntStaff(c,u); } } const hc=c===job?null:G.co[t.hc];
     return `<button class="ntBk" onclick="NT_SEE=null;ntDraw()">${L("참가국 목록","All nations","参加国一覧","参赛国列表")}</button><section><div class="ntH"><h2>${ntFlag(c,"mm")} ${esc(ntName(c))}</h2><div>${c===job?`<button onclick="ntQuit()">${L("총감독 사임","Resign","辞任","辞职")}</button>`:`<button class="p" onclick="ntApply('${c}')">${N.offer.includes(c)?L("제의 수락","Accept offer","打診を受諾","接受邀请"):L("총감독 지원","Apply","総監督に応募","申请执教")}</button>`}</div></div><p class="ntP">${L("총감독","Head coach","総監督","总教练")}: ${c===job?L("나","You","自分","你"):hc?esc(hc.n):"-"}. ${L("코치","Coaches","コーチ","教练")}: ${t.cs.map(i=>G.co[i]?esc(G.co[i].n):"").filter(Boolean).join(", ")||"-"}. OVR ${ntPow(c)}.</p>${t.sq.map(id=>ntRow(id,"")).join("")}</section>`; }
-  const pw=c=>{ const t=N.tm[c]; return t&&t.sq.length?ntPow(c):null; }, card=c=>`<button class="ntC1 ${c===job?"me":""}" onclick="ntSee('${c}')">${ntFlag(c,"mm")}<span><b>${esc(ntName(c))}</b><small>${c===job?L("내가 총감독","You lead them","自分が総監督","你执教"):pw(c)?"OVR "+pw(c):L("명단 발표 전","Squad not named","メンバー未発表","名单未公布")}</small></span></button>`, ex=NT_AG.filter(c=>!NT_ENC.includes(c));
+  const pw=c=>{ const t=N.tm[c]; return t&&t.sq.length?ntPow(c):null; }, card=c=>`<button class="ntC1 ${c===job?"me":""}" data-ntc="${c}" onclick="ntSee('${c}')">${ntFlag(c,"mm")}<span><b>${esc(ntName(c))}</b><small>${c===job?L("내가 총감독","You lead them","自分が総監督","你执教"):pw(c)?"OVR "+pw(c):L("명단 발표 전","Squad not named","メンバー未発表","名单未公布")}</small></span></button>`, ex=NT_AG.filter(c=>!NT_ENC.includes(c));
   return `${N.offer.length&&!job?`<section class="ntOf"><div class="ntH"><h2>${L("총감독 제의","Offers","総監督の打診","执教邀请")}</h2></div><p class="ntP">${L("아래 협회가 총감독을 맡아 달라고 합니다. 다른 나라에도 직접 지원할 수 있습니다.","These federations want you. You can also apply elsewhere.","以下の協会から打診が届いています。他国に応募することもできます。","以下协会向你发出邀请，也可以申请其他国家。")}</p>${N.offer.map(c=>`<div class="ntR">${ntFlag(c,"mm")}<div class="csM"><b>${esc(ntName(c))}</b><span>${NT_ENC.includes(c)?"ENC":""}${NT_ENC.includes(c)&&NT_AG.includes(c)?", ":""}${NT_AG.includes(c)?ntKN("AG"):""}</span></div><div class="csX"><button class="sbtn" onclick="ntSee('${c}')">${L("살펴보기","Look","見る","查看")}</button><button class="sbtn on" onclick="ntApply('${c}')">${L("수락","Accept","受諾","接受")}</button></div></div>`).join("")}</section>`:""}
-  <section><div class="ntH"><h2>${ntKN("ENC")} ${L("32개국","32 nations","32か国","32国")}</h2></div><p class="ntP">${L("참가국은 2026년 대회 기준으로 고정입니다.","The field is fixed to the 2026 edition.","参加国は2026年大会の顔ぶれで固定です。","参赛国以2026年赛事为准，固定不变。")}</p><div class="ntGr">${NT_ENC.map(card).join("")}</div></section><section><div class="ntH"><h2>${L("아시안게임에만 나오는 나라","Asian Games only","アジア大会のみの国","仅参加亚运会")}</h2></div><div class="ntGr">${ex.map(card).join("")}</div></section>`; }
+  <section><div class="ntH"><h2>${ntKN("ENC")} ${L("32개국","32 nations","32か国","32国")}</h2></div><p class="ntP">${L("참가국은 2026년 대회 기준으로 고정입니다.","The field is fixed to the 2026 edition.","参加国は2026年大会の顔ぶれで固定です。","参赛国以2026年赛事为准，固定不变。")} ${L("나라를 꾹 누르고 있으면 명단과 코칭스태프가 바로 보입니다.","Press and hold a nation to see its squad and staff.","国を長押しするとメンバーとスタッフがすぐ見られます。","长按国家即可查看名单和教练组。")}</p><div class="ntGr">${NT_ENC.map(card).join("")}</div></section><section><div class="ntH"><h2>${L("아시안게임에만 나오는 나라","Asian Games only","アジア大会のみの国","仅参加亚运会")}</h2></div><div class="ntGr">${ex.map(card).join("")}</div></section>`; }
 /* league sheet and calendar */
 function ntLeagueHTML(){ if(pm()||!G.sea) return ""; const N=ntS(), e=N.ev||ntNext(); if(!e) return ""; const l=N.hist[0]; return `<div class="ntLg"><div><b>${esc(ntEvName(e))}</b><span>${N.ev?L("지금 열리고 있습니다.","Under way now.","現在開催中です。","正在进行。"):`${dateOfAbs(e.abs).getUTCFullYear()}. ${ntRange(e)} (D-${e.abs-absNow()})`}${N.job?`, ${L("내 대표팀","my team","自分の代表","我的国家队")} ${esc(ntName(N.job))}`:""}</span>${l?`<span>${l.yr} ${ntKN(l.k)} ${ntRankTx(1,l.k)}: ${esc(ntName(l.ch))}</span>`:""}</div><button class="ghost" onclick="closeSheet();ntOpen('ev')">${L("국가대표 일정","National events","代表の日程","国家队赛程")}</button></div>`; }
 function ntMarks(mk,now){ if(pm()) return; const e=ntS().ev||ntNext(); if(!e) return; for(let a=e.abs;a<=e.end;a++) if(a>=now){ const d=a-e.abs, E=e.k==="ENC", s=E?(d<4?L("조별리그","groups","グループ","小组赛"):[L("16강","R16","ベスト16","十六强"),L("8강","QF","準々決勝","八强"),L("4강","SF","準決勝","四强"),L("결승","Final","決勝","决赛")][d-4]):(d<3?L("조별리그","groups","グループ","小组赛"):[L("8강","QF","準々決勝","八强"),L("4강","SF","準決勝","四强"),L("결승","Final","決勝","决赛")][d-3]); mk(a,(E?"ENC":ntKN("AG"))+" "+s,"ci"); } }
@@ -13874,7 +13901,7 @@ function csSort(k){ const F=CS_F; if(F.sort===k) F.dir*=-1; else { F.sort=k; F.d
 
 /* ================= TOP-FLIGHT ROSTERS, ACADEMIES, PRODIGY HUNTERS ================= */
 function topK(k){ const t=T(k); return !!(t&&t.partner); }
-function capR(k){ return topK(k)?Math.min(edRv("maxr"),edRv("maxr1")):edRv("maxr"); }
+function capR(k){ return Math.min(edRv("maxr"),edRv("maxr1")); }
 function capSync(){ if(G&&G.team&&!NT_UP) MAXR=capR(G.team); }
 var ACA_P0=65.5, ACA_P1=1.5, acaCap=lv=>4+Math.ceil(lv/2), acaCost=lv=>70000*(lv+1)*(lv+1), ACA_MAX=10, ACA_V="me";
 function acaOn(){ return !!(G&&G.aca&&!pm()&&!G.unemp&&topK(G.team)); }
@@ -14660,7 +14687,7 @@ function bkDraw(){ const p=$("#blP"); if(!p||!G) return; const d=bkS(), q=typeof
 @media(max-width:760px){#blP{left:0;right:0;top:auto;bottom:0;width:auto;height:50%;border-radius:10px 10px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px}#blP.min{height:auto;top:auto;bottom:0}#blP .bkb.mn{display:inline-block}.bkM button{flex-direction:row;justify-content:center;padding:9px 2px}#blP .deH b{font-size:15px}#blP .deH .bkb{padding:0 8px}}`; document.head.appendChild(jm);
 })();
 
-/* ==== BACKGROUND MUSIC: loops from the moment a game is open until it is switched off in the settings ==== */
+/* ==== BACKGROUND MUSIC: plays from the map veto until the match is over, never in the lobby ==== */
 var BGM={on:true,vol:.4,el:null,want:false,hold:0,gain:null};
 (function(){
   try{ const c=JSON.parse(localStorage.getItem("vctmgr_bgm")||"null"); if(c){ BGM.on=c.on!==false; if(c.vol>=0&&c.vol<=1) BGM.vol=+c.vol; } }catch(e){}
@@ -14672,9 +14699,12 @@ var BGM={on:true,vol:.4,el:null,want:false,hold:0,gain:null};
   window.bgmSync=function(){ const go=BGM.on&&BGM.want&&!BGM.hold&&!document.hidden; if(!go){ if(BGM.el&&!BGM.el.paused) BGM.el.pause(); return; } const a=make(); if(!a) return; level(); if(BGM.gain){ const c=sfxCtx(); if(c&&c.state!=="running") c.resume().catch(()=>{}); } if(a.paused){ const p=a.play(); if(p&&p.catch) p.catch(()=>{ /* the browser wants a touch first */ if(!wait){ wait=1; addEventListener("pointerup",retry,true); addEventListener("keydown",retry,true); } }); } };
   window.bgmSet=function(on){ BGM.on=!!on; keep(); bgmSync(); bgmRow(); };
   window.bgmVol=function(v){ BGM.vol=+v; keep(); level(); if(BGM.vol>0&&!BGM.on) bgmSet(true); };
-  window.bgmRow=function(){ const e=$("#bgmPanel"); if(e) e.innerHTML=`<div class="sfxTop"><span><b>${L("배경 음악","Music","BGM","背景音乐")}</b></span><span style="display:flex;gap:6px;align-items:center"><button class="sbtn ${BGM.on?"on":""}" onclick="bgmSet(!BGM.on)">${BGM.on?"ON":"OFF"}</button><input type="range" min="0" max="1" step="0.05" value="${BGM.vol}" aria-label="${L("배경 음악 크기","Music volume","BGMの音量","背景音乐音量")}" oninput="bgmVol(this.value)" style="width:110px"></span></div>`; };
+  window.bgmRow=function(){ const e=$("#bgmPanel"); if(e) e.innerHTML=`<div class="sfxTop"><span><b>${L("경기 음악","Match music","試合中の音楽","比赛音乐")}</b></span><span style="display:flex;gap:6px;align-items:center"><button class="sbtn ${BGM.on?"on":""}" onclick="bgmSet(!BGM.on)">${BGM.on?"ON":"OFF"}</button><input type="range" min="0" max="1" step="0.05" value="${BGM.vol}" aria-label="${L("배경 음악 크기","Music volume","BGMの音量","背景音乐音量")}" oninput="bgmVol(this.value)" style="width:110px"></span></div>`; };
   document.addEventListener("visibilitychange",()=>bgmSync()); addEventListener("pagehide",()=>{ if(BGM.el) BGM.el.pause(); }); addEventListener("pageshow",()=>bgmSync());
-  const el=enterLobby; enterLobby=function(){ const r=el.apply(this,arguments); BGM.want=true; bgmSync(); return r; }; window.enterLobby=enterLobby;
+  /* a match is on while the veto or the match window is open; the lobby, the base and the briefing stay silent */
+  const inMatch=()=>{ try{ if(typeof MX!=="undefined"&&MX&&!MX.practice&&MX.veto&&$("#mt").classList.contains("on")) return true; if(typeof MP!=="undefined"&&MP&&(MP.phase==="veto"||MP.phase==="match"||MP.phase==="map")) return true; }catch(e){} return false; };
+  window.bgmScene=function(){ const w=inMatch(); if(w===BGM.want) return; BGM.want=w; if(w&&BGM.el) try{ BGM.el.currentTime=0; }catch(e){} bgmSync(); };
+  const sv=startVeto; startVeto=function(){ const r=sv.apply(this,arguments); bgmScene(); return r; }; window.startVeto=startVeto; setInterval(bgmScene,400);
   /* the promo video has its own sound */
   const vo=vAdOpen; vAdOpen=function(){ BGM.hold=1; bgmSync(); const r=vo.apply(this,arguments); const n=setInterval(()=>{ const o=$("#vAd"); if(!o||!o.classList.contains("on")){ clearInterval(n); BGM.hold=0; bgmSync(); } },400); return r; }; window.vAdOpen=vAdOpen;
   const os=openSettings; openSettings=function(){ const r=os.apply(this,arguments); try{ const s=$("#sfxPanel"); if(s&&!$("#bgmPanel")){ const d=document.createElement("div"); d.id="bgmPanel"; d.className="sfxBox"; s.before(d); bgmRow(); } }catch(e){ console.error(e); } return r; }; window.openSettings=openSettings;
@@ -14689,7 +14719,7 @@ var EDR=[ /* key, default, min, max, unit, group, label, note */
  ["askMax",0,0,10000,"won",0,["선수 1명 요구 연봉 최고액","Highest single demand","選手1人の要求年俸の最高額","单人要价上限"],["0이면 제한 없음","0 = no limit","0なら制限なし","0为不限"]],
  ["fee",100,0,1000,"%",0,["계약 중 선수 이적료","Buyout fee","契約中選手の移籍金","合同期转会费"]],
  ["maxr",10,5,20,"n",0,["로스터 최대 인원","Roster size","ロスター上限","阵容上限"]],
- ["maxr1",7,5,20,"n",0,["1부 리그 로스터 최대 인원","Top-flight roster size","1部リーグのロスター上限","一级联赛阵容上限"]],
+ ["maxr1",7,5,20,"n",0,["팀 로스터 최대 인원","Roster size limit","ロスター上限","阵容上限"]],
  ["imp",2,0,20,"n",0,["외국인 선수 한도","Import limit","外国籍選手の上限","外援名额"]],
  ["sp",100,0,1000,"%",1,["스폰서 수입","Sponsor income","スポンサー収入","赞助收入"]],
  ["sti",100,0,1000,"%",1,["리그 지원금","League funding","リーグ支援金","联盟资助"]],
@@ -14983,6 +15013,8 @@ Chamber:["@12,12,8M12 1v6M12 17v6M1 12h6M17 12h6","M3 7h18v4h-9l-3 9H4l2-9H3zM16
 Deadlock:["M4 4h16v16H4zM4 4l16 16M20 4L4 20","M8 21h8M12 21v-9@12,9,3M4 5q8-5 16 0","@12,12,3M10 10L3 3M14 10l7-7M10 14l-7 7M14 14l7 7","M12 1v4M8 8q4-5 8 0v9q-4 7-8 0zM8 11h8M8 15h8"],
 Vyse:["M2 17q5-10 10 0t10 0M7 11L6 6M17 11l2-5M12 17v5","M4 21V3l6 4v14M14 21V7l6-4v18M2 21h20","@12,8,6@12,8,2M12 14v8M12 19l6-4","M12 22V9M12 15L5 7M12 15l7-8M5 12V7h5M19 12V7h-5"],
 Veto:["@7,17,4@17,7,4M10 14l4-4M2 7h5V2","M3 5q9 7 18 0M3 19q9-7 18 0M12 9v6M9 12h6","M5 8h14l-2 7H7zM12 15v6M8 21h8M12 8V3M3 3l3 3M21 3l-3 3","M8 2q9 5 0 10t0 10M16 2q-9 5 0 10t0 10"]};
+/* keys follow the current game: some agents had C, Q and E in another order */
+(function(){ const w=(a,i,j)=>{ const g=SKG[a], t=g[i]; g[i]=g[j]; g[j]=t; }; w("Phoenix",1,2); w("Deadlock",0,2); w("Killjoy",0,1); w("Harbor",1,2); })();
 (function(){ for(const k in SKG) SKG[k]=SKG[k].map(s=>s.replace(/(\.\d)00/g,"$1").replace(/@([\d.]+),([\d.]+),([\d.]+)/g,(m,x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`)); })();
 function skIcon(ag,k,cls){ const a=DB.agents[ag], g=a&&SKG[a[0]], sk=a&&skOf(ag,k), i="CQEX".indexOf(k); const n=sk?`${k} ${sk.n}`:k; return `<svg class="${cls||""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${esc(n)}"><title>${esc(n)}</title><path d="${g?g[i]:"M12 4v16M4 12h16"}"/></svg>`; }
 /* guns of the 2026 arsenal: name, price, group, outline */
@@ -14998,29 +15030,48 @@ function mhGun(w,s){ const g=MH_G[w]||MH_G.classic; s=s||48; return `<svg class=
 var MH_U={duelist:7,initiator:7,controller:7,sentinel:8,flex:7};
 function mhRole(q){ return q.ag!=null&&DB.agents[q.ag]?DB.agents[q.ag][2]:q.role; }
 function mhUN(q){ if(q.un!=null) return q.un; const a=q.ag!=null&&DB.agents[q.ag]; return (MH_U[mhRole(q)]||7)+(a?hash(a[0])%2:0); }
-/* ---- money and gear: real round rules. 800 at the start of a half, 5,000 each in overtime, 9,000 cap, guns and shields of survivors carry over.
-   X={l:{me,op},rn,buy,lived:Set,rnd}; X.buy may be given (1v1) or is decided here from what each side can afford ---- */
-function mhVal(h){ return (MH_G[h.w]||MH_G.classic)[1]+(h.sh>25?1000:h.sh>0?400:0); }
-function mhGear(X){ const rs=X.rn===0||X.rn===12||X.rn>=24, rnd=X.rnd, buy=X.buy||{}, val={}; ["me","op"].forEach(t=>{ const l=X.l[t].slice(0,5); l.forEach(q=>{ if(!q._h||X.rn===0) q._h={cr:800,w:"classic",sh:0,ul:0}; const h=q._h; if(rs) h.cr=X.rn>=24?5000:800; if(rs||!X.lived.has(q)){ h.w="classic"; h.sh=0; } h.hp=100; h.hot=-99; h.w0=h.w; h.s0=h.sh; h.c0=h.cr; h.bt=.06+rnd()*.72; });
-  if(X.pre&&!rs){ const m=l.reduce((s,q)=>s+q._h.cr,0)/Math.max(1,l.length); l.forEach(q=>{ const h=q._h; h.c0=h.cr=Math.max(0,Math.min(9000,Math.round((h.cr+X.pre[t]-m)/50)*50)); }); }
-  if(!buy[t]){ const av=l.reduce((s,q)=>s+q._h.cr+mhVal(q._h),0)/Math.max(1,l.length), last=X.rn===11||X.rn===23; buy[t]=X.rn===0||X.rn===12?"pistol":X.rn>=24||av>=3850?"full":av>=(last?1500:2450)?"half":"eco"; }
-  const b=buy[t], price=w=>MH_G[w][1]; if(b==="full") l.forEach(q=>{ const h=q._h; if(price(h.w)>=2000||h.cr>=2900) return; const d=l.filter(x=>x!==q&&x._h.cr>=(price(x._h.w)>=2000?2900:6400)).sort((a,c)=>c._h.cr-a._h.cr)[0]; if(d){ d._h.cr-=2900; h.w=rnd()<.6?"vandal":"phantom"; } });
-  l.forEach(q=>{ const h=q._h, ro=mhRole(q), r=rnd(), r2=rnd(), take=w=>{ if(price(w)>price(h.w)&&h.cr>=price(w)){ h.cr-=price(w); h.w=w; return 1; } }, sh=(n,c)=>{ if(h.sh<n&&h.cr>=c){ h.sh=n; h.cr-=c; } }, pick=o=>{ let x=r; for(const [w,p] of o){ if(x<p) return take(w); x-=p; } };
-    if(b==="pistol") pick([["ghost",.34],["sheriff",.12],["bandit",.1],["frenzy",.08],["shorty",.03]])||sh(25,400);
-    else if(b==="eco") h.cr>1400&&pick([["sheriff",.26],["ghost",.14],["bandit",.1],["shorty",.06]]);
-    else if(b==="half"){ pick(ro==="sentinel"?[["marshal",.24],["spectre",.24],["bulldog",.2],["judge",.1],["sheriff",.2]]:[["spectre",.34],["bulldog",.24],["stinger",.1],["ares",.06],["bucky",.06],["marshal",.06],["sheriff",.14]]); if(h.cr>=1000&&r2<.3) sh(50,1000); else sh(25,400); }
-    else { if(h.cr>=5700&&r2<(ro==="duelist"?.2:ro==="sentinel"?.26:.05)) take("operator"); else pick([["vandal",.46],["phantom",.36],["warden",.1],["guardian",.03],["odin",.05]]); ["vandal","outlaw","bulldog","spectre"].forEach(w=>{ if(price(h.w)<1600) take(w); }); if(h.cr>=1000) sh(50,1000); else sh(25,400); }
-    const u=b==="eco"?0:Math.min(h.cr,(1+Math.floor(rnd()*(b==="pistol"?4:12)))*50); h.cr-=u; h.sp=h.c0-h.cr; h.ut={C:18+rnd()*60,Q:18+rnd()*60,E:12+rnd()*55}; val[t]=(val[t]||0)+mhVal(h)+u; }); }); return {buy,val}; }
+/* ---- money and gear ----
+   Round rules: 800 at the start of a half, 5,000 each in overtime, 9,000 cap, guns and what is left of a shield carry over for survivors.
+   Skills: [price per charge, most charges]; 0 = free. E gives one free charge every round, more have to be bought. Unused charges stay for the next round, also after a death.
+   X={l:{me,op},rn,buy,lived:Set,rnd,ls:{me,op},want:{id:[keys]}}; X.buy may be given (1v1) or is decided here ---- */
+var MH_P={Jett:[[200,2],[150,1],[0,1]],Reyna:[[250,2],[200,2],[-1,2]],Raze:[[300,1],[200,2],[0,1]],Phoenix:[[150,1],[200,1],[250,2]],Yoru:[[200,1],[250,1],[150,2]],Neon:[[300,1],[200,1],[0,1]],Iso:[[200,1],[300,1],[0,1]],Waylay:[[300,1],[300,1],[0,1]],Hush:[[200,1],[250,1],[0,1]],
+Sova:[[400,1],[150,2],[0,1]],Breach:[[200,1],[250,2],[0,1]],Skye:[[150,1],[300,1],[250,2]],Kayo:[[200,1],[250,2],[0,1]],Fade:[[250,2],[200,1],[0,1]],Gekko:[[250,1],[300,1],[0,1]],Tejo:[[400,1],[200,1],[150,2]],
+Brimstone:[[200,1],[250,1],[100,3]],Viper:[[300,1],[200,1],[0,1]],Omen:[[100,2],[250,1],[150,2]],Astra:[[0,1],[0,1],[150,5]],Harbor:[[200,1],[300,1],[0,1]],Clove:[[200,1],[250,1],[150,2]],Miks:[[250,2],[200,1],[100,2]],
+Sage:[[300,1],[200,2],[0,1]],Cypher:[[200,2],[100,2],[0,1]],Killjoy:[[200,2],[200,1],[0,1]],Chamber:[[200,1],[100,8],[0,1]],Deadlock:[[300,1],[200,2],[0,1]],Vyse:[[150,2],[200,1],[0,1]],Veto:[[200,2],[200,1],[0,1]]};
+function mhPr(q){ const a=q.ag!=null&&DB.agents[q.ag]; return (a&&(MH_P[a[0]]||MH_P[agEn(q)]))||[[200,1],[250,1],[0,1]]; }
+function mhShV(n){ return n>25?n*20:n*16; }
+function mhKitV(q){ const ab=(q._h||{}).ab, c=mhPr(q); return ab?["C","Q","E"].reduce((s,k,i)=>s+Math.max(0,c[i][0])*Math.max(0,ab[k]-(i===2?1:0)),0):0; }
+function mhVal(h){ return (MH_G[h.w]||MH_G.classic)[1]+mhShV(h.sh); }
+/* buys charges one at a time: wanted keys first, then extra smokes and the tools the round plan uses, then the rest */
+function mhBuyAb(q,bud,rnd,want){ const h=q._h, c=mhPr(q), m=mhKeys(q), K=["C","Q","E"]; want=want||[]; let sp=0; const ord=K.map((k,i)=>({k,i,v:(want.includes(k)?9:0)+(k==="E"&&/smoke/.test(m.E||"")?4:0)+(m[k]?2:0)+rnd()})).sort((a,b)=>b.v-a.v);
+  for(let g=0;g<8;g++) ord.forEach(o=>{ const [p,mx]=c[o.i]; if(p<=0||h.ab[o.k]>=mx) return; if(p===100&&mx===8&&h.ab[o.k]>=3&&h.cr<2500) return; if(h.cr>=p&&sp+p<=bud){ h.cr-=p; sp+=p; h.ab[o.k]++; } }); return sp; }
+function mhGear(X){ const rs=X.rn===0||X.rn===12||X.rn>=24, rnd=X.rnd, buy=X.buy||{}, val={}; ["me","op"].forEach(t=>{ const l=X.l[t].slice(0,5); l.forEach(q=>{ if(!q._h||X.rn===0) q._h={cr:800,w:"classic",sh:0,ul:0}; const h=q._h, c=mhPr(q); if(rs) h.cr=X.rn>=24?5000:800; if(rs||!X.lived.has(q)){ h.w="classic"; h.sh=0; } if(rs||!h.ab) h.ab={C:0,Q:0,E:0};
+    ["C","Q","E"].forEach((k,i)=>{ if(c[i][0]===0) h.ab[k]=c[i][1]; }); h.ab.E=Math.max(c[2][0]<0?0:1,h.ab.E); h.hp=100; h.hot=-99; h.dt=null; h.w0=h.w; h.s0=h.sh; h.c0=h.cr; h.a0={...h.ab}; h.bt=.06+rnd()*.72; });
+  const inc=1900+500*Math.min(2,(X.ls||{})[t]||0), last=X.rn===11||X.rn===23, price=w=>MH_G[w][1];
+  /* a full buy is a rifle, heavy shield and most of the kit. Otherwise save when that makes the next round a full buy, or force when it changes nothing */
+  if(!buy[t]){ const av=l.reduce((s,q)=>s+q._h.cr+mhVal(q._h),0)/Math.max(1,l.length); buy[t]=X.rn===0||X.rn===12?"pistol":X.rn>=24||av>=3900?"full":last?(av>=1500?"half":"eco"):av>=3000||av>=2300&&((X.ls||{})[t]||0)===0?"half":"eco"; }
+  const b=buy[t]; if(b==="full") l.forEach(q=>{ const h=q._h; if(price(h.w)>=2000||h.cr>=2900) return; const d=l.filter(x=>x!==q&&x._h.cr>=(price(x._h.w)>=2000?3000:6800)+(x._h.sh<50?1000:0)).sort((a,c)=>c._h.cr-a._h.cr)[0]; if(d){ d._h.cr-=2900; h.w=rnd()<.6?"vandal":"phantom"; } });
+  l.forEach(q=>{ const h=q._h, ro=mhRole(q), r=rnd(), r2=rnd(), w4=(X.want||{})[q.id], take=w=>{ if(price(w)>price(h.w)&&h.cr>=price(w)){ h.cr-=price(w); h.w=w; return 1; } }, sh=(n,c)=>{ if(h.sh<n&&h.cr>=c){ h.sh=n; h.cr-=c; return 1; } }, pick=o=>{ let x=r; for(const [w,p] of o){ if(x<p) return take(w); x-=p; } };
+    if(b==="pistol"){ if(w4) mhBuyAb(q,300,rnd,w4); pick([["ghost",.3],["sheriff",.1],["bandit",.1],["frenzy",.1],["shorty",.03]])||sh(25,400); mhBuyAb(q,h.cr,rnd); }
+    else if(b==="eco"){ const keep=4500-inc; if(w4) mhBuyAb(q,Math.min(400,h.cr),rnd,w4); if(h.cr-keep>=300||last) pick([["sheriff",h.cr-keep>=800||last?.3:0],["ghost",h.cr-keep>=500||last?.25:0],["shorty",.1]]); mhBuyAb(q,Math.max(0,Math.min(300,h.cr-keep)),rnd); }
+    else if(b==="half"&&h.cr<4300){ if(w4) mhBuyAb(q,400,rnd,w4); pick(ro==="sentinel"?[["marshal",.2],["spectre",.26],["bulldog",.24],["judge",.08],["sheriff",.2]]:[["spectre",.38],["bulldog",.26],["stinger",.1],["ares",.04],["bucky",.03],["marshal",.05],["sheriff",.12]]); if(h.cr>=1400&&r2<.45) sh(50,1000); else if(h.cr>=1150&&r2>.85) { if(h.sh<25){ h.sh=25; h.cr-=650; } } else sh(25,400); mhBuyAb(q,last?h.cr:600,rnd); }
+    else { if(w4) mhBuyAb(q,400,rnd,w4); if(h.cr>=6200&&h.w!=="operator"&&r2<(ro==="duelist"?.24:ro==="sentinel"?.3:.05)) take("operator"); else if(price(h.w)<2000) pick([["vandal",.48],["phantom",.38],["warden",.09],["guardian",.04],["odin",.01]]); ["vandal","outlaw","bulldog","spectre","stinger","sheriff"].forEach(w=>{ if(price(h.w)<1600) take(w); });
+      if(h.cr>=1000) sh(50,1000); else if(h.cr>=650&&r2>.8&&h.sh<25){ h.sh=25; h.cr-=650; } else sh(25,400); mhBuyAb(q,h.cr,rnd); }
+    if(mhPr(q)[2][0]<0) h.ab.E=h.ab.Q; h.sp=h.c0-h.cr; h.ut={}; ["C","Q","E"].forEach(k=>h.ut[k]=Array.from({length:8},()=>12+rnd()*88).sort((a,b)=>a-b)); val[t]=(val[t]||0)+mhVal(h)+mhKitV(q); }); }); return {buy,val}; }
+/* charges left when the round is over are kept */
+function mhSettle(q,pl,tick){ const h=q._h; if(!h||!h.ab) return; const c=mhPr(q); mhSkills(q,pl,tick).forEach(x=>{ h.ab[x.k]=x.n; }); if(c[2][0]<0) h.ab.E=h.ab.Q; }
+/* the sim only gets the tools that were paid for */
+function mhKit(q){ const k=kitOf(q), ab=(q._h||{}).ab; if(!ab) return k; const m=mhKeys(q); ["C","Q","E"].forEach(x=>{ const t=m[x]; if(!t) return; let n=k.filter(y=>y===t).length-ab[x]; while(n-->0) k.splice(k.lastIndexOf(t),1); }); return k; }
 function mhAdd(q,n){ const h=q._h; if(h) h.cr=Math.min(9000,h.cr+n); }
-function mhKill(w,l,tick,rnd,fx){ const a=w._h, d=l._h; if(d){ d.hp=0; if(l.un==null) d.ul=Math.min(mhUN(l),d.ul+1); } if(!a) return; a.hot=tick; mhAdd(w,200); if(w.un==null) a.ul=Math.min(mhUN(w),a.ul+1); if(fx&&rnd()>.28) mhHit(w,Math.floor(8+rnd()*71)); }
+function mhKill(w,l,tick,rnd,fx){ const a=w._h, d=l._h; if(d){ d.hp=0; d.dt=tick; if(l.un==null) d.ul=Math.min(mhUN(l),d.ul+1); } if(!a) return; a.hot=tick; mhAdd(w,200); if(w.un==null) a.ul=Math.min(mhUN(w),a.ul+1); if(fx&&rnd()>.28) mhHit(w,Math.floor(8+rnd()*71)); }
 function mhHit(q,n){ const h=q._h; if(!h) return; const s=Math.min(h.sh,Math.round(n*.66)); h.sh-=s; h.hp=Math.max(1,h.hp-(n-s)); }
 /* what a player holds right now; f = how far the buy phase has run (1 = over) */
-function mhNow(q,f){ const h=q._h||{hp:100,sh:0,cr:0,w:"classic",ul:0,sp:0}; return f<1&&h.bt>f?{...h,w:h.w0,sh:h.s0,cr:h.c0,sp:0}:h; }
+function mhNow(q,f){ const h=q._h||{hp:100,sh:0,cr:0,w:"classic",ul:0,sp:0}; return f<1&&h.bt>f?{...h,w:h.w0,sh:h.s0,cr:h.c0,ab:h.a0,sp:0}:h; }
 /* C, Q and E with charges. The sim works with tools (smoke, flash, ...), each skill is tied to the tool it provides */
 var MH_K={}, MH_T={smoke:["smoke","smoke1"],wall:["wall"],flash:["flash"],info:["recon"],zone:["molly"],trap:["trap"],move:["dash"],buff:["duel"],stun:["flash","recon"],heal:[]};
 function mhKeys(q){ const c=q.ag+"|"+mhRole(q); if(MH_K[c]) return MH_K[c]; const pool=new Set(kitOf(q)), m={}; [0,1].forEach(ps=>["E","Q","C"].forEach(k=>{ const s=q.ag!=null&&skOf(q.ag,k); if(!s||m[k]||(s.t==="stun"?1:0)!==ps) return; const t=(MH_T[s.t]||[]).find(x=>pool.has(x)); if(t){ m[k]=t; pool.delete(t); } })); return MH_K[c]=m; }
-function mhSkills(q,pl,tick){ const m=mhKeys(q), k0=(pl&&pl.k0)||kitOf(q), kt=(pl&&pl.kit)||k0, n=(a,t)=>a.filter(x=>x===t).length, h=q._h||{}; return ["C","Q","E"].map(k=>{ const t=m[k], mx=t?Math.max(1,n(k0,t)):1, lf=t?n(kt,t):(h.ut&&tick>h.ut[k]?0:1); return {k,n:Math.min(3,lf),mx}; }); }
-function mhSkHTML(q,pl,tick){ return mhSkills(q,pl,tick).map(s=>`<span class="${s.n?"":"no"}">${skIcon(q.ag,s.k)}<i>${s.k}</i><u>${"<s></s>".repeat(s.n)}</u></span>`).join(""); }
+function mhSkills(q,pl,tick){ const m=mhKeys(q), k0=(pl&&pl.k0)||mhKit(q), kt=(pl&&pl.kit)||k0, n=(a,t)=>a.filter(x=>x===t).length, h=q._h||{}, c=mhPr(q), T=h.dt!=null?Math.min(tick,h.dt):tick; const o=["C","Q","E"].map((k,i)=>{ const t=m[k], own=h.ab?h.ab[k]:c[i][1], a=t?n(k0,t):0, used=t?a-n(kt,t):0, ex=Math.max(0,own-a), u=h.ut&&h.ut[k]?h.ut[k].slice(0,ex).filter(x=>x<T).length:0; return {k,n:Math.max(0,Math.min(own,own-used-u)),mx:c[i][1]}; }); if(c[2][0]<0) o[2].n=o[1].n; return o; }
+function mhSkHTML(q,pl,tick,f){ const h=q._h||{}, l=f?["C","Q","E"].map(k=>({k,n:(h.a0||{})[k]||0})):mhSkills(q,pl,tick); return l.map(s=>`<span class="${s.n?"":"no"}">${skIcon(q.ag,s.k)}<i>${s.k}${s.n>4?s.n:""}</i><u>${"<s></s>".repeat(s.n>4?1:s.n)}</u></span>`).join(""); }
 /* ---- texts of the top bar ---- */
 function mhClass(s){ s=String(s||""); if(/오픈 예선|Open Qualifier|オープン予選|公开预选/i.test(s)) return "OPEN QUALIFIER"; if(/LCQ|최종 예선|Last Chance|最終予選|最终预选/i.test(s)) return "LCQ"; if(/플레이인|Play-?In|プレイイン|入围/i.test(s)) return "PLAY-IN"; if(/승강전|relegation|入れ替え|升降/i.test(s)) return "PROMOTION"; if(/플레이오프|Playoff|プレーオフ|季后赛/i.test(s)) return "PLAYOFFS"; if(/스위스|Swiss|スイス|瑞士/i.test(s)) return "SWISS STAGE"; if(/[A-D] ?조|Group|グループ|[A-D]組|小组|[A-D]组/i.test(s)) return "GROUP STAGE"; return ""; }
 function mhEvent(){ const lab=String((MX.st&&MX.st.label)||""); if(MX.practice) return L("연습 경기","PRACTICE MATCH","練習試合","练习赛"); if(MX.nt!=null) return lab; const p=curPhase()||{}, yr=G.sea.yr, hg=/홈 ?그라운드|Home ?Ground/i.test(lab), lg=bcLeague(), c=mhClass(lab), ms=lab.match(/Masters [A-Za-z0-9]+/);
@@ -15044,23 +15095,23 @@ function mhSkipBuy(){ if(MX&&MX.R&&MX.R.buyT>0){ MX.R.buyT=0; drawHUD(); } }
 function mhRing(q){ const n=mhUN(q), v=Math.min(n,q.un!=null?q.ulv||0:MX&&MX.ult&&MX.ult[q.id]!=null?MX.ult[q.id]:(q._h||{}).ul||0), m=q.un==null&&MX&&MX.ult&&MX.ult[q.id]!=null?ULT_NEED:n, g=10, a=360/m, pt=d=>{ const r=(d-90)*Math.PI/180; return (22+19*Math.cos(r)).toFixed(1)+" "+(22+19*Math.sin(r)).toFixed(1); }; let p=["",""]; for(let i=0;i<m;i++) p[i<v?1:0]+=`M${pt(i*a+g/2)}A19 19 0 0 1 ${pt((i+1)*a-g/2)}`; return `<div class="mhU ${v>=m?"full":""}" title="X ${v}/${m}"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="${p[0]}"/><path class="on" d="${p[1]}"/></svg>${q.ag!=null?skIcon(q.ag,"X","ux"):ricon(mhRole(q),18)}<i>X</i></div>`; }
 function mhAv(q){ const p=(typeof P==="function"&&typeof G!=="undefined"&&G&&P(q.id))||DB.players[q.id]||q; return MH_AV[q.id]||(MH_AV[q.id]=pixAvatar(String(avKey(p)),p.nat)); }
 function mhCard(q,pl,tick,f){ const h=mhNow(q,f==null?1:f), al=!pl||pl.alive, a=q.ag!=null&&DB.agents[q.ag];
-  return {c:`mhC ${al?"":"dead"} ${al&&tick-(h.hot==null?-99:h.hot)<=7?"hot":""}`, i:`<div class="mhL">${agImg(q)}${mhRing(q)}</div><div class="mhB"><div class="t"><b class="nm">${esc(q.name)}</b><small>${ricon(mhRole(q),12)}${a?esc(agNm(a)):""}</small>${al&&h.sh?`<span class="sh">${h.sh}</span>`:""}${al?`<span class="hp">${h.hp}</span>`:""}</div><div class="bar"><i style="width:${al?h.hp:0}%"></i></div><div class="u">${al?`<div class="ab">${mhSkHTML(q,pl,tick)}</div>${mhGun(h.w)}`:`<span class="kd">${q.mk}/${q.md}/${q.ma}</span>`}<span class="mhCr">${MH_CR}${h.cr}</span></div></div>`}; }
+  return {c:`mhC ${al?"":"dead"} ${al&&tick-(h.hot==null?-99:h.hot)<=7?"hot":""}`, i:`<div class="mhL">${agImg(q)}${mhRing(q)}</div><div class="mhB"><div class="t"><b class="nm">${esc(q.name)}</b><small>${ricon(mhRole(q),12)}${a?esc(agNm(a)):""}</small>${al&&h.sh?`<span class="sh">${h.sh}</span>`:""}${al?`<span class="hp">${h.hp}</span>`:""}</div><div class="bar"><i style="width:${al?h.hp:0}%"></i></div><div class="u">${al?`<div class="ab">${mhSkHTML(q,pl,tick,f!=null&&f<1&&h.w0===h.w&&(q._h||{}).bt>f)}</div>${mhGun(h.w)}`:`<span class="kd">${q.mk}/${q.md}/${q.ma}</span>`}<span class="mhCr">${MH_CR}${h.cr}</span></div></div>`}; }
 var MH_AV={}, MH_CR='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.6"/><path d="M2 2l3 3M14 2l-3 3M2 14l3-3M14 14l-3-3"/></svg>';
 function mhFr(R){ return R.buyT>0&&!R.tick&&!R.over?1-R.buyT/(R.buyM||30):1; }
 function mhSide(id,l,get,tick,f){ const box=$("#"+id); if(!box) return; while(box.children.length>l.length) box.lastChild.remove(); l.forEach((q,i)=>{ let e=box.children[i]; if(!e){ e=document.createElement("div"); box.appendChild(e); } const x=mhCard(q,get(q),tick,f); if(e.className!==x.c) e.className=x.c; if(e._i!==x.i){ e._i=x.i; e.innerHTML=x.i; } }); }
 function mhSet(id,h){ const e=$("#"+id); if(e&&e._h!==h){ e._h=h; e.innerHTML=h; } }
 function mhCash(){ const a=l=>Math.round(l.slice(0,5).reduce((s,q)=>s+((q._h||{}).cr||0),0)/5); return {me:a(MX.me),op:a(MX.op)}; }
 (function(){
-  econStart=function(R){ const old=MX.R; MX.lossN=MX.lossN||{me:0,op:0}; if(MX.rn===0||MX.rn===12||MX.rn>=24) MX.lossN={me:0,op:0}; const o=mhGear({l:{me:MX.me,op:MX.op},rn:MX.rn,rnd:Math.random,lived:new Set(MX.rn&&old?old.pl.filter(p=>p.alive).map(p=>p.ref):[])}); R.buy=o.buy; R.val=o.val; R.kills={}; R.clutch={}; MX.cash=mhCash(); };
-  const ok=onKill; onKill=function(R,w,l){ const r=ok.apply(this,arguments); if(!R.clF) R.clF=R.clutch.me?"me":R.clutch.op?"op":null; try{ mhKill(w.ref,l.ref,R.tick,Math.random,!MX.skip); }catch(e){} return r; };
+  econStart=function(R){ const old=MX.R; MX.lossN=MX.lossN||{me:0,op:0}; if(MX.rn===0||MX.rn===12||MX.rn>=24) MX.lossN={me:0,op:0}; const sd=R.atkTeam==="me"?"atk":"def", want={}; ((MX.combo&&MX.combo[sd])||[]).forEach(x=>{ if(x.k!=="X") (want[x.id]=want[x.id]||[]).push(x.k); }); const o=mhGear({ls:{...MX.lossN},want,l:{me:MX.me,op:MX.op},rn:MX.rn,rnd:Math.random,lived:new Set(MX.rn&&old?old.pl.filter(p=>p.alive).map(p=>p.ref):[])}); R.buy=o.buy; R.val=o.val; R.kills={}; R.clutch={}; MX.cash=mhCash(); };
+  const ok=onKill; onKill=function(R,w,l){ const r=ok.apply(this,arguments); if(!R.clF) R.clF=R.clutch.me?"me":R.clutch.op?"op":null; try{ mhKill(w.ref,l.ref,R.tick,Math.random,1); }catch(e){} return r; };
   /* win 3,000; loss 1,900 / 2,400 / 2,900 by streak; 1,000 for anyone who lost alive without a defuse; 300 to all attackers for a plant; 200 a kill (paid on the kill) */
-  econEnd=function(R,win){ const lose=win==="me"?"op":"me"; MX.lossN[win]=0; MX.lossN[lose]++; const al=new Set(R.pl.filter(p=>p.alive).map(p=>p.ref)), amt=1900+500*Math.min(2,MX.lossN[lose]-1); MX[win].slice(0,5).forEach(q=>mhAdd(q,3000)); MX[lose].slice(0,5).forEach(q=>mhAdd(q,!R.defused&&al.has(q)?1000:amt)); if(R.plant) MX[R.atkTeam].slice(0,5).forEach(q=>mhAdd(q,300)); MX.cash=mhCash(); };
+  econEnd=function(R,win){ const lose=win==="me"?"op":"me"; R.pl.forEach(p=>mhSettle(p.ref,p,R.tick)); MX.lossN[win]=0; MX.lossN[lose]++; const al=new Set(R.pl.filter(p=>p.alive).map(p=>p.ref)), amt=1900+500*Math.min(2,MX.lossN[lose]-1); MX[win].slice(0,5).forEach(q=>mhAdd(q,3000)); MX[lose].slice(0,5).forEach(q=>mhAdd(q,!R.defused&&al.has(q)?1000:amt)); if(R.plant) MX[R.atkTeam].slice(0,5).forEach(q=>mhAdd(q,300)); MX.cash=mhCash(); };
   /* one callout a round, in the order the game uses: ace, clutch, team ace, flawless, thrifty */
   HL_MOR.team={all:2,me:0}; HL_MOR.flawless={all:1,me:0};
   roundHighlights=function(R,win){ const lose=win==="me"?"op":"me", W=R.pl.filter(p=>p.team===win), LZ=R.pl.filter(p=>p.team===lose), nm=win==="me"?T(G.team).name:T(MX.o).name, ace=W.find(p=>(R.kills[p.ref.id]||0)>=5), c=R.clutch[win]; let e=null;
     if(ace) e={k:"ace",id:ace.ref.id,name:ace.ref.name,t:"ACE"}; else if(c&&c.n>=2&&R.clF===win) e={k:"clutch",id:c.id,name:c.name,t:`CLUTCH 1v${c.n}`}; else if(W.length>=5&&W.every(p=>(R.kills[p.ref.id]||0)>=1)) e={k:"team",name:nm,t:"TEAM ACE"}; else if(W.every(p=>p.alive)&&LZ.every(p=>!p.alive)) e={k:"flawless",name:nm,t:"FLAWLESS"}; else if(R.val&&R.val[lose]-R.val[win]>=12500) e={k:"thrifty",name:nm,t:"THRIFTY"};
     if(!e) return; e.team=win; MX.feed.unshift({sys:`${e.t}: ${e.name}`}); if(win==="me") hlMorale(e); if(!MX.skip) hlFX(e); MX.hl=(MX.hl||[]).concat([{k:e.k,team:win,name:e.name,rn:MX.rn+1}]); };
-  const ai=abilInit; abilInit=function(R){ const r=ai.apply(this,arguments); try{ R.pl.forEach(p=>{ p.k0=p.kit.concat(p.side==="def"?kitOf(p.ref).filter(x=>x==="trap"):[]); }); }catch(e){} return r; };
+  const ai=abilInit; abilInit=function(R){ const r=ai.apply(this,arguments); try{ R.pl.forEach(p=>{ p.k0=p.kit.concat(p.side==="def"?mhKit(p.ref).filter(x=>x==="trap"):[]); }); }catch(e){} return r; };
   const s0=step; step=function(){ const r=s0.apply(this,arguments); const R=MX&&MX.R; if(R&&!MX.skip) R.pl.forEach(p=>{ if(p.alive&&p.mol>R.tick) mhHit(p.ref,14); }); return r; };
   const d0=draw; draw=function(){ const r=d0.apply(this,arguments); try{ mhClock(); mhSpTick(); }catch(e){} return r; };
   renderMatchUI=function(){ const t=T(G.team), o=T(MX.o), pmOn=typeof pm==="function"&&pm(), tm=(x,k,c)=>`<div class="mhN ${c}">${x.logo?`<img src="${x.logo}" alt="" onload="lgDark(this)">`:""}<b title="${esc(x.name)}">${esc(bcTag(k))}</b></div>`; MX._sp=null;
@@ -15072,7 +15123,7 @@ function mhCash(){ const a=l=>Math.round(l.slice(0,5).reduce((s,q)=>s+((q._h||{}
   let lt=0; drawHUD=function(light){ if(!MX||!MX.R||!$("#mhMaps")) return; if(light){ const n=performance.now(); if(n-lt<110) return; lt=n; } const need=Math.ceil(((MX.maps||[]).length||1)/2), at=sideOf("me")==="atk", q=(w,i,a)=>`<b>${MX.score[i]}</b><span class="${a?"at":"df"}">${a?"ATK":"DEF"}</span><em>${Array.from({length:need},(_,k)=>`<i class="${k<MX.series[i]?"on":""}"></i>`).join("")}</em>`;
     mhSet("mhMaps",mhMaps()); $("#mhMaps").classList.toggle("n5",(MX.maps||[]).length>3); mhSet("mhA",q("me",0,at)); mhSet("mhB",q("op",1,!at)); mhClock(); mhSpTick(); const by=new Map(MX.R.pl.map(p=>[p.ref,p])), gt=x=>by.get(x), fr=mhFr(MX.R); mhSide("mtMe",MX.me.slice(0,5),gt,MX.R.tick,fr); mhSide("mtOp",MX.op.slice(0,5),gt,MX.R.tick,fr);
     const all=MX.me.concat(MX.op); MX.feed.forEach(f=>{ if(f.w&&!f.wp){ const k=all.find(x=>x.name===f.w&&x.team===f.team); f.wp=(k&&k._h&&k._h.w)||"classic"; } });
-    mhSet("mtFeed",MX.feed.map(f=>f.sys?`<div class="sys">${esc(f.sys)}</div>`:`<div class="kl"><span class="${f.team}">${esc(f.w)}</span>${mhGun(f.wp,30)}<span class="${f.team==="me"?"op":"me"}">${esc(f.l)}</span></div>`).join(""));
+    mhSet("mtFeed",MX.feed.map(f=>f.sys?`<div class="sys">${esc(f.sys)}</div>`:`<div class="kl"><span class="${f.team}">${esc(f.w)}</span>${mhGun(f.wp,30)}<span class="${f.team==="me"?"op":"me"}">${esc(f.l)}</span>${f.as&&f.as.length?`<small class="asL">+ ${f.as.map(q=>esc(q.n)+(AS_K[q.k]?" "+AS_K[q.k]():"")).join(", ")}</small>`:""}</div>`).join(""));
     const bm=buffSum("me"), bo=buffSum("op"); mhSet("mtBuff",`<span>타임아웃 ${MX.to[0]}</span>${bm?`<span class="pos">우리 버프 ${bm>0?"+":""}${bm.toFixed(1)}</span>`:""}${bo?`<span class="neg">상대 버프 +${bo.toFixed(1)}</span>`:""}`);
     if(!light){ document.querySelectorAll(".spd").forEach(b=>b.classList.toggle("on",+b.dataset.s===MX.speed)); drawPlan(); } };
   Object.assign(window,{econEnd,roundHighlights,econStart,onKill,abilInit,step,draw,renderMatchUI,drawHUD});
@@ -15105,7 +15156,7 @@ function mhAutoOn(){ try{ return localStorage.getItem("vctmgr_tab0")!=="1"; }cat
 function mhAutoSet(v){ try{ localStorage.setItem("vctmgr_tab0",v?"0":"1"); }catch(e){} }
 var MH_BT={pistol:["피스톨","PISTOL","ピストル","手枪局"],eco:["이코","ECO","エコ","经济局"],half:["하프바이","HALF BUY","ハーフバイ","半起"],full:["풀바이","FULL BUY","フルバイ","长枪局"]};
 function mhRow(q,pl,tick,fr){ const h=mhNow(q,fr==null?1:fr), al=!pl||pl.alive, f=n=>Math.round(n).toLocaleString("en-US");
-  return `<div class="mbR ${al?"":"dead"}"><span class="k">${q.mk}<i>/</i>${q.md}<i>/</i>${q.ma}</span><b class="n">${esc(q.name)}</b>${agImg(q)}${mhRing(q)}<span class="g">${al?mhGun(h.w,46):""}</span><span class="s">${al&&h.sh?`<em>${h.sh}</em>`:""}</span><span class="ab">${mhSkHTML(q,pl,tick)}</span><span class="mhCr">${MH_CR}${f(h.cr)}</span><span class="pay" title="${L("이번 라운드 지출","Spent this round","このラウンドの支出","本回合支出")}">${h.sp>0?"-"+f(h.sp):"0"}</span></div>`; }
+  return `<div class="mbR ${al?"":"dead"}"><span class="k">${q.mk}<i>/</i>${q.md}<i>/</i>${q.ma}</span><b class="n">${esc(q.name)}</b>${agImg(q)}${mhRing(q)}<span class="g">${al?mhGun(h.w,46):""}</span><span class="s">${al&&h.sh?`<em>${h.sh}</em>`:""}</span><span class="ab">${mhSkHTML(q,pl,tick,fr!=null&&fr<1&&(q._h||{}).bt>fr)}</span><span class="mhCr">${MH_CR}${f(h.cr)}</span><span class="pay" title="${L("이번 라운드 지출","Spent this round","このラウンドの支出","本回合支出")}">${h.sp>0?"-"+f(h.sp):"0"}</span></div>`; }
 /* best line on top: kills count most, deaths pull down, assists help a little; equal lines keep the lineup order */
 function mhRank(l){ const v=q=>q.mk-q.md*.6+q.ma*.4; return l.slice(0,5).sort((a,b)=>v(b)-v(a)||b.mk-a.mk); }
 function mhTeamT(l,t,c,buy,get,tick,fr,nm){ return `<section class="${c}"><header>${t.logo?`<img src="${t.logo}" alt="" onload="lgDark(this)">`:""}<b>${esc(nm||t.name||"")}</b><span>${buy?L(...MH_BT[buy]):""}</span></header>${mhRank(l).map(q=>mhRow(q,get(q),tick,fr)).join("")}</section>`; }
@@ -15138,17 +15189,35 @@ function mhPre(){ if(!MX||!MX.R||MX.R.tick>0||MX.R.buyM||MX.skip||MX.practice||M
 @media(max-width:700px){.mhBd{bottom:auto;top:0}.mbT{grid-template-columns:minmax(0,1fr);gap:2px}.mbH{font-size:12px;gap:8px;padding-left:8px}.mbH>span b{margin-left:5px;font-size:14px}.mbT .l header{flex-direction:row}.mbT .l header span{margin:0 0 0 auto}.mbT header{height:24px;font-size:12.5px;padding:0 8px}.mbR,.mbT .l .mbR{flex-direction:row;height:31px;gap:4px;padding:0 5px;font-size:11.5px;background:none}.mbR>img{order:-3;width:25px;height:25px}.mbR .n,.mbT .r .n{order:-2;text-align:left;flex-basis:40px;font-size:12px}.mbR .k{order:-1;width:45px}.mbR .k i{margin:0 1px}.mbR .mhU{width:23px;height:23px}.mbR .mhU>svg:last-child{width:10px;height:10px}.mbR .g,.mbR .g svg{width:31px;height:auto}.mbT .r .g svg{transform:none}.mbR .s{width:16px}.mbR .s em{width:16px;height:17px;font-size:0}.mbR .ab,.mbT .l .ab{width:45px;gap:3px;flex-direction:row}.mbR .ab span{width:13px}.mbR .ab svg{width:13px;height:13px}.mbR .mhCr{width:32px;font-size:11.5px;justify-content:flex-end}.mbR .pay,.mbT .l .pay{width:40px;letter-spacing:-.03em;text-align:right}}
 @media(prefers-reduced-motion:reduce){.mhBd{animation:none}}`; document.head.appendChild(st);
 })();
+/* ==== ONE-SCREEN LAYOUT: on tablets, laptops and sideways phones the whole match fits the window; the map takes whatever height is left ==== */
+(function(){ const st=document.createElement("style"); st.textContent=`
+@media(min-width:701px){#mt:has(.mhTop){overflow:hidden}#mtBox:has(.mhTop){height:100vh;height:100dvh;box-sizing:border-box;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;gap:8px 12px}#mtBox:has(.mhTop)>.mhTop,#mtBox:has(.mhTop)>.mhG{grid-column:1/-1;margin:0}
+#mtBox:has(.mhTop)>.mhG{align-items:stretch;min-height:0;grid-template-rows:minmax(0,1fr)}#mtBox .mhG>.mcan{min-height:0;height:100%}#mtBox .mhG>.mcan>canvas{width:100%!important;height:100%!important;max-height:none;object-fit:contain}
+#mtBox .mhK{height:100%;grid-template-rows:repeat(5,minmax(0,98px));gap:6px;align-content:start}#mtBox .mhO{min-height:0}#mtBox .mhC{height:auto;min-height:0}#mtBox .mhL{min-height:0;padding-top:1px}#mtBox .mhL img{flex:1 1 0;min-height:0;width:44px;height:auto;object-fit:contain}#mtBox .mhL img.agp{object-fit:cover}#mtBox .mhU{flex:none;width:36px;height:36px}#mtBox .mhB{min-height:0}#mtBox .mhB .t{flex:0 1 34px;min-height:22px;height:auto}#mtBox .mhB .u{min-height:0}
+#mtBox .mhO .feed{position:absolute;top:8px;right:calc(238px + 18px);margin:0;max-width:200px;justify-items:end;z-index:1;pointer-events:none}
+#mtBox:has(.mhTop)>#mtPlan{margin:0;align-self:center;display:flex!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px;min-width:0}#mtBox:has(.mhTop)>#mtPlan>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 0;background:none;border:0;font-size:12.5px;line-height:17px}#mtBox:has(.mhTop)>.mctl{margin:0;flex-wrap:nowrap}#mtBox .mctl>div{flex-wrap:nowrap!important}#mtBox .mctl .bf{flex-direction:column;gap:0;line-height:15px;font-size:12px;white-space:nowrap}
+#mtBox:has(#mtTO.on) .feed,#mtBox:has(#mtTO.on) .mhTb{display:none}#mtBox #mtTO.on{position:fixed;inset:0;z-index:260;padding:10px;box-sizing:border-box;background:rgba(8,8,8,.86)}#mtBox #mtTO .tob{max-height:calc(100dvh - 20px);overflow:auto;box-sizing:border-box}#mtBox #mtTO .tob.wide{width:min(900px,100%);max-width:none}}
+@media(max-width:1300px) and (min-width:701px){#mtBox .mhO .feed{right:calc(224px + 18px)}#mtBox .mctl .sbtn{padding-left:9px;padding-right:9px}}
+@media(max-width:1000px) and (min-width:701px){#mtBox .mhO .feed{right:calc(176px + 14px);max-width:150px}#mtBox .mhX{margin-bottom:4px}#mtBox .ab{gap:3px}#mtBox .ab span{width:15px}#mtBox .ab svg{width:15px;height:15px}#mtBox .mhC .mhW{flex-basis:28px;min-width:22px}#mtBox .mhCr svg{display:none}#mtBox .mhB .u{gap:5px}}
+@media(max-width:1120px) and (min-width:1001px){#mtBox .mhM{font-size:11px;gap:4px;padding:0 6px;letter-spacing:-.03em}#mtBox .mhM img{width:14px;height:14px}#mtBox .mhN{gap:4px;padding-left:9%}#mtBox .mhO .feed div:nth-child(n+5){display:none}.mbR{gap:5px;padding:0 7px}.mbR .k{width:58px}.mbR .k i{margin:0 2px}.mbR .ab{width:58px;gap:3px}.mbR .mhCr{width:50px}.mbR .pay{width:44px}.mbR .g{width:42px}.mbR .g svg{width:42px;height:auto}#mtBox .mhN.r{padding:0 9% 0 4px}#mtBox .mhN b{font-size:17px}#mtBox .mhN img{width:25px;height:25px}#mtBox .mhM span{gap:3px}#mtBox .mhTop{grid-template-columns:calc(50% - 165px) 330px minmax(0,1fr) 104px}}
+@media(max-width:1000px) and (min-width:701px) and (min-height:481px){#mtBox:has(.mhTop){grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr)}#mtBox:has(.mhTop)>.mctl{justify-content:space-between}}
+@media(min-width:701px) and (max-height:640px) and (min-height:481px){#mtBox .mhI{height:72px}#mtBox .mhN{height:54px}#mtBox .mhQ b{font-size:29px;line-height:34px}#mtBox .mhQ em{margin-top:7px}#mtBox .mhC0{padding-top:6px}#mtBox .mhC0 b{font-size:25px;line-height:30px}#mtBox .mhS{height:48px}#mtBox .mhU{width:31px;height:31px}#mtBox .ab i{display:none}}
+@media(max-height:480px) and (min-width:701px){#mtBox:has(.mhTop){padding:4px 8px;gap:4px 8px}#mtBox .mhL{flex-direction:column;width:32px}#mtBox .mhL img{width:30px}#mtBox .mhK{gap:3px}#mtBox .mhB .t{flex-basis:20px;min-height:16px}#mtBox .mctl .sbtn{min-height:34px;padding:0 8px;font-size:12px}#mtBox .mctl .bf{display:none}#mtBox .mhO .feed{right:190px}#mtBox .mhO .feed div:nth-child(n+4){display:none}#mtBox:has(.mhTop)>#mtPlan>div{font-size:11px;line-height:14px}}
+/* 1v1: same idea, the stat tables stay below the fold */
+@media(min-width:701px){#mpScreen .mpw:has(#mpMatch){padding-top:10px}#mpScreen .mpw:has(#mpMatch) .mph{margin-bottom:6px}#mpScreen .mpw:has(#mpMatch) .mpt{font-size:20px}#mpScreen .mpH .mhG{grid-template-rows:minmax(0,1fr);height:calc(100vh - 232px);height:calc(100dvh - 232px);min-height:330px}#mpScreen .mpH #mpMatch{min-height:0;height:100%}#mpScreen .mhK{height:100%;grid-template-rows:repeat(5,minmax(0,98px));gap:6px;align-content:start}#mpScreen .mhC{height:auto;min-height:0}#mpScreen .mhL{min-height:0}#mpScreen .mhL img{flex:1 1 0;min-height:0;width:44px;height:auto;object-fit:contain}#mpScreen .mhL img.agp{object-fit:cover}#mpScreen .mhO{min-height:0}#mpScreen .mhB .t{flex:0 1 34px;min-height:20px;height:auto}}
+/* set result on low windows */
+@media(min-width:861px) and (max-height:760px){#mtBox .srB header{height:84px}#mtBox .srP{font-size:46px}#mtBox .srT img{width:56px;height:56px}#mtBox .srT b{font-size:27px}#mtBox .srT span{font-size:15px}#mtBox .srC svg{width:46px;height:46px}#mtBox .srM{min-height:140px}#mtBox .srM .srL b{font-size:25px;line-height:38px}#mtBox .srM>img{width:112px;height:112px}#mtBox .srM>img.agp{width:130px;height:134px}#mtBox .srR{min-height:58px}#mtBox .srR>img{width:50px;height:50px}#mtBox .srR>img.agp{width:58px;height:58px}#mtBox .srR .srL b{line-height:24px;font-size:17px}#mtBox .srW{gap:6px}}`; document.head.appendChild(st); })();
 
 /* ==== 1v1 MATCH SCREEN: same broadcast HUD and round board as the manager match. Both browsers build the same guns and money from the same round data ==== */
 var MP_PRE=2600, MPV=null;
 function mpvMap(){ const M=MP&&MP.match; if(!M) return; const v=s=>M[s].pl.map(p=>({id:p.id,name:p.name,role:p.role,ag:p.ag,mk:0,md:0,ma:0,un:ULT_NEED,ulv:0})), al=s=>new Map(MPV.l[s].map(q=>[q,{alive:true,k0:kitOf(q),kit:kitOf(q)}])); MPV={M,mi:M.mi,l:{h:v("h"),g:v("g")},cash:{h:800,g:800},loss:{h:0,g:0},sc:[0,0],rn:0,R:null,ph:"wait",t0:0,n:0,int:MPV&&MPV.int}; MPV.st=new Map([...al("h"),...al("g")]); }
 function mpvSec(){ const V=MPV; return V&&V.R&&(V.ph==="act"||V.ph==="end")?Math.min(V.R.end,(performance.now()-V.t0)/MP_RT*100):0; }
-function mpvRound(R){ if(!MPV||MPV.M!==MP.match||MPV.mi!==R.mi||R.rn===0&&MPV.rn>0) mpvMap(); const V=MPV, rnd=mpRng(R.mi*977+R.rn*131+5), lived=new Set(R.rn?[...V.st].filter(([q,s])=>s.alive).map(([q])=>q):[]); V.mi=R.mi; V.R=R; V.rn=R.rn; V.n=0; V.ph="buy"; V.b0=performance.now(); V.sc=[R.score[0]-(R.winner==="h"?1:0),R.score[1]-(R.winner==="g"?1:0)];
-  const o=mhGear({l:{me:V.l.h,op:V.l.g},rn:R.rn,rnd,lived,buy:{me:R.buy.h,op:R.buy.g},pre:{me:V.cash.h,op:V.cash.g}}); ["h","g"].forEach(s=>{ const k=s==="h"?"me":"op", c=V.cash[s], b=R.buy[s]; V.cash[s]=Math.max(0,c-(b==="pistol"?800:b==="full"?Math.min(c,3900):b==="half"?Math.round(c*.8):Math.min(c,400))); V.l[s].forEach((q,i)=>{ q.ulv=R.ul?R.ul[s][i]:Math.min(ULT_NEED,q.ulv+1); const kit=kitOf(q); V.st.set(q,{alive:true,k0:kit,kit:kit.slice(),s,i}); }); }); }
+function mpvRound(R){ if(!MPV||MPV.M!==MP.match||MPV.mi!==R.mi||R.rn===0&&MPV.rn>0) mpvMap(); const V=MPV, rnd=mpRng(R.mi*977+R.rn*131+5), lived=new Set(R.rn?[...V.st].filter(([q,s])=>s.alive).map(([q])=>q):[]); if(R.rn===0||R.rn===12||R.rn>=24) V.loss={h:0,g:0}; V.mi=R.mi; V.R=R; V.rn=R.rn; V.n=0; V.ph="buy"; V.b0=performance.now(); V.sc=[R.score[0]-(R.winner==="h"?1:0),R.score[1]-(R.winner==="g"?1:0)];
+  const o=mhGear({l:{me:V.l.h,op:V.l.g},rn:R.rn,rnd,lived,buy:{me:R.buy.h,op:R.buy.g},ls:{me:V.loss.h,op:V.loss.g}}); ["h","g"].forEach(s=>{ V.l[s].forEach((q,i)=>{ q.ulv=R.ul?R.ul[s][i]:Math.min(ULT_NEED,q.ulv+1); const kit=mhKit(q); V.st.set(q,{alive:true,k0:kit,kit:kit.slice(),s,i}); }); }); }
 /* the round result is known up front, so cards follow the same clock as the 3D view */
 function mpvRun(sec){ const V=MPV, R=V.R; while(V.n<R.ev.length&&R.ev[V.n].t<=sec){ const e=R.ev[V.n++], vt=e.kt==="h"?"g":"h", K=V.l[e.kt][e.ki], D=V.l[vt][e.vi]; K.mk++; D.md++; if(e.as!=null) V.l[e.kt][e.as].ma++; V.st.get(D).alive=false; mhKill(K,D,e.t,mpRng(R.rn*53+V.n*17+e.ki),1); }
   const fx=MPG&&MPG.R===R&&MPG.fx; if(fx) V.st.forEach((s,q)=>{ const used=fx.filter(f=>f.o===s.s+s.i&&f.t0<=sec).map(f=>f.k); const kit=s.k0.slice(); used.forEach(k=>{ let i=kit.indexOf(k); if(i<0&&k==="smoke") i=kit.indexOf("smoke1"); if(i>=0) kit.splice(i,1); }); s.kit=kit; }); }
-function mpvEnd(){ const V=MPV, R=V.R; if(!R||V.ph==="end") return; mpvRun(1e9); V.ph="end"; V.e0=performance.now(); V.sc=R.score.slice(); const w=R.winner, l=w==="h"?"g":"h"; V.cash[w]=Math.min(9000,V.cash[w]+3000+(R.how==="det"?300:0)); V.loss[w]=0; V.loss[l]++; V.cash[l]=Math.min(9000,V.cash[l]+1900+500*Math.min(2,V.loss[l]-1)); R.ev.forEach(e=>V.cash[e.kt]=Math.min(9000,V.cash[e.kt]+200));
+function mpvEnd(){ const V=MPV, R=V.R; if(!R||V.ph==="end") return; mpvRun(1e9); V.ph="end"; V.e0=performance.now(); V.sc=R.score.slice(); const w=R.winner, l=w==="h"?"g":"h"; V.loss[w]=0; V.loss[l]++; const amt=1900+500*Math.min(2,V.loss[l]-1), al=q=>(V.st.get(q)||{}).alive; ["h","g"].forEach(s=>V.l[s].forEach(q=>mhSettle(q,V.st.get(q),R.end))); V.l[w].forEach(q=>mhAdd(q,3000)); V.l[l].forEach(q=>mhAdd(q,al(q)&&(R.how==="time"||R.how==="det")?1000:amt)); if(R.plant) V.l[R.atk].forEach(q=>mhAdd(q,300));
   if(R.stats) ["h","g"].forEach(s=>R.stats[s].forEach((a,i)=>{ const q=V.l[s][i]; if(q){ q.mk=a[0]; q.md=a[1]; q.ma=a[2]; } })); }
 function mpvSpons(){ let l=[]; try{ l=(G&&G.sponsors||[]).map(s=>s.n); }catch(e){} if(!l.length){ const t=mpTeam(MP.match[mpMe()].team); l=SPON_POOL.filter(b=>b.rg===t.region).map(b=>[b.n,hash(b.n+t.key)]).sort((a,b)=>a[1]-b[1]).slice(0,4).map(x=>x[0]); } return l; }
 function mpvMaps(){ const M=MP.match, V=MP.veto, acts=(V&&V.acts||[]).filter(a=>a.act==="pick"), lg=s=>{ const t=(s==="h"||s==="g")&&mpTeam(M[s].team); return t&&t.logo?`<img src="${t.logo}" alt="${esc(t.name)}" onload="lgDark(this)">`:""; }, me=mpMe(); let nx=0; return M.maps.map((m,i)=>{ const d=(M.mapRes||[])[i], a=acts.find(x=>x.map===m), dec=M.maps.length>1&&a&&a.by==="-"; if(d){ const s=me==="h"?d.score:[d.score[1],d.score[0]]; return `<span class="dn"><b>${esc(m)}</b><em>${s[0]}:${s[1]}</em>${lg(d.w)}</span>`; } const k=i===M.mi?"CURRENT":dec?"DECIDER":!nx++?"NEXT":""; return `<span class="${i===M.mi?"cu":""}">${k?`<i>${k}:</i>`:""}<b>${esc(m)}</b>${lg(a&&a.by)}</span>`; }).join(""); }
@@ -15176,6 +15245,10 @@ function mpvToggle(){ const b=$("#mpBd"); if(b) b.hidden?mpvOpen(0):mpvShut(); }
   const st=document.createElement("style"); st.textContent=`.mpH{--ink:#11161d}#mpScreen .mpw:has(#mpMatch){max-width:1500px}#mpScreen .mpH .mhG{align-items:stretch}#mpScreen .mpH #mpMatch{border-radius:4px;height:auto;min-height:440px}#mpScreen .mpH .mhN b small{display:block;font-size:11.5px;font-weight:600;color:#aeb6c0;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpH .mhN.r b{text-align:right}#mpScreen .mbH input{height:auto}#mpScreen .mpH .mhBd{max-width:none}
 @media(max-width:700px){#mpScreen .mpH #mpMatch{height:46vh;min-height:300px}}@media(max-height:480px) and (min-width:701px){#mpScreen .mpH #mpMatch{min-height:276px}.mpH .mhN b small{display:none!important}}`; document.head.appendChild(st);
 })();
+/* 1v1 host: team money follows the same rules. cash = average per player, held = average worth of the guns and shields that survived */
+function mpEcBuy(M){ const b={}, rs=M.rn===0||M.rn===12||M.rn>=24; M.held=M.held||{h:0,g:0}; if(rs){ const c=M.rn>=24?5000:800; M.cash={h:c,g:c}; M.loss={h:0,g:0}; M.held={h:0,g:0}; } const last=M.rn===11||M.rn===23;
+  ["h","g"].forEach(t=>{ const c=M.cash[t], hv=M.held[t], av=c+hv; b[t]=M.rn===0||M.rn===12?"pistol":M.rn>=24||av>=3900?"full":last?(av>=1500?"half":"eco"):av>=3000||av>=2300&&!M.loss[t]?"half":"eco"; const gear=b[t]==="full"?Math.max(0,3900-hv):b[t]==="half"?Math.max(0,Math.min(2200,c-500)-hv*.5):b[t]==="pistol"?400:0, sp=Math.min(c,gear+(b[t]==="full"?500:b[t]==="half"?350:b[t]==="pistol"?300:150)); M.cash[t]=c-sp; M.held[t]=Math.min(3900,hv+Math.min(gear,c)); }); return b; }
+function mpEcEnd(M,x){ const add=(t,n)=>{ M.cash[t]=Math.min(9000,M.cash[t]+Math.round(n)); }, al=t=>x.alive[t].length/5; M.loss[x.winner]=0; M.loss[x.lose]++; const amt=1900+500*Math.min(2,M.loss[x.lose]-1), sv=x.how==="time"||x.how==="det"?al(x.lose):0; add(x.winner,3000); add(x.lose,amt*(1-sv)+1000*sv); if(x.plant) add(x.atk,300); x.ev.forEach(e=>add(e.kt,40)); ["h","g"].forEach(t=>{ M.held[t]=Math.round(M.held[t]*al(t)*.85); }); }
 
 /* ==== OWN AGENT PICTURES: put <agent>.png (or webp, jpg) next to index.html and it replaces the player portrait everywhere in match screens. One file fits every size ==== */
 var AGI={}, AGI_ON=/^(https?|file):$/.test(location.protocol)&&!/claude|anthropic/i.test(location.hostname);
@@ -15186,7 +15259,7 @@ function agImg(q){ const s=agSlug(q.ag), u=agFile(q.ag); return `<img src="${u||
 var SR={i:0,d:false};
 function srRows(i,side){ const l=i==="all"?seriesStatList(side):mapStatList(i,side); return statRows(l).sort((a,b)=>b.acs-a.acs); }
 function srLine(a,b,lab,x){ return `<div class="srL ${x?"srx":""}"><div><b>${a}</b><i>${lab}</i><b>${b}</b></div></div>`; }
-function srStats(a,b,top){ const v=(r,f)=>r?f(r):"-", ln=(l,f,x)=>srLine(v(a,f),v(b,f),l,x); return `<div class="srS">${ln("K/D",r=>r.k+"/"+r.d)}${ln("ACS",r=>r.acs)}${top?ln(L("퍼스트 킬","FIRST KILLS","ファーストキル","首杀"),r=>r.fk):""}${ln(L("어시스트","ASSISTS","アシスト","助攻"),r=>r.a,1)}${ln("ADR",r=>r.adr,1)}${ln("KAST",r=>r.kast+"%",1)}${ln(L("헤드샷","HEADSHOT","ヘッドショット","爆头率"),r=>r.hs+"%",1)}${ln("FK:FD",r=>r.fk+":"+r.fd,1)}</div>`; }
+function srStats(a,b,top){ const v=(r,f)=>r?f(r):"-", ln=(l,f,x)=>srLine(v(a,f),v(b,f),l,x); return `<div class="srS">${ln("K/D/A",r=>r.k+"/"+r.d+"/"+r.a)}${ln("ACS",r=>r.acs)}${top?ln(L("퍼스트 킬","FIRST KILLS","ファーストキル","首杀"),r=>r.fk):""}${ln(L("라운드당 어시스트","ASSISTS / RD","アシスト/R","回合均助攻"),r=>r.apr.toFixed(2),1)}${ln("ADR",r=>r.adr,1)}${ln("KAST",r=>r.kast+"%",1)}${ln(L("헤드샷","HEADSHOT","ヘッドショット","爆头率"),r=>r.hs+"%",1)}${ln("FK:FD",r=>r.fk+":"+r.fd,1)}</div>`; }
 function srWho(r,c){ const a=r&&r.ag!=null&&DB.agents[r.ag]; return `<div class="srN ${c}"><span>${a?esc(agNm(a)):""}</span><b>${r?esc(r.name):""}</b></div>`; }
 function srHTML(){ const all=SR.i==="all", m=all?null:MX.maplog[SR.i], t=T(G.team)||{}, o=T(MX.o)||{}, lg=bcLeague(), s=all?MX.series:m.s, me=srRows(SR.i,"me"), op=srRows(SR.i,"op"), w=s[0]>s[1], sp=mhSpons(), sn=sp[(all?0:SR.i)%Math.max(1,sp.length)];
   const tm=(x,k,c,win)=>`<div class="srT ${c}">${x.logo?`<img src="${x.logo}" alt="" onload="lgDark(this)">`:""}<div><b title="${esc(x.name)}">${esc(bcTag(k))}</b><span>${win?"WIN":"LOSS"}</span></div></div>`;
@@ -15215,6 +15288,7 @@ function srDetail(e){ SR.d=!SR.d; const s=document.querySelector("#srBox .srB");
 @media(max-width:700px){.srB header{height:78px;grid-template-columns:minmax(0,1fr) 44px 52px 44px minmax(0,1fr)}.srC svg{width:34px;height:34px}.srP{white-space:nowrap;line-height:1;font-size:31px;padding-right:8px}.srP.r{padding-left:8px}.srT{padding:0 8px;gap:7px}.srT img{width:32px;height:32px}.srT b{font-size:18px}.srT span{font-size:12px}
 .srM{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "n m" "s s"}.srM>em{font-size:12px;line-height:24px;padding:0 10px}.srM>img{width:92px;height:92px;margin-top:10px}.srM>img.agp{width:120px;height:120px}.srM .srN{padding:4px 12px 6px}.srM .srN span{font-size:13px}.srM .srN b{font-size:20px}.srM .srL b{white-space:nowrap;font-size:22px;line-height:32px}.srM .srL i{font-size:12.5px}.srM .srL.srx b{font-size:17px;line-height:26px}
 .srS{background:#101316}.srR{grid-template-columns:44px minmax(0,1fr) 152px minmax(0,1fr) 44px;min-height:60px}.srR>img,.srR>img.agp{width:42px;height:42px}.srR .srS{background:none}.srR .srL>div{grid-template-columns:48px 1fr 48px}.srR .srL b{white-space:nowrap;font-size:14px;line-height:22px;padding-right:4px}.srR .srL b:last-child{padding-left:4px}.srR .srL i{font-size:11px;line-height:12px}.srR .srN{padding:0 4px}.srR .srN span{font-size:11px}.srR .srN b{font-size:13px}.srF span{width:100%;order:-1}.srF button{flex:1}}
+@media(min-width:701px){.srM .srS .srL:first-child b{font-size:25px;white-space:nowrap;letter-spacing:-.02em}}
 @media(prefers-reduced-motion:reduce){.srB{animation:none}.srL.srx{transition:none}}`; document.head.appendChild(st);
 })();
 
@@ -15294,6 +15368,114 @@ function lkExport(){ const o={}; [LK_FILE,LK_MINE].forEach(x=>Object.keys(x).for
   const st=document.createElement("style"); st.textContent=`.lkW{position:relative;flex:none;display:block}.lkBt{position:absolute;right:-9px;bottom:-9px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#f2f3f4;color:#14171a;border:2px solid #14171a;padding:0;cursor:pointer}
 #lkE{position:fixed;inset:0;z-index:400;background:rgba(5,7,9,.72);display:grid;place-items:center;padding:12px}.lkB{width:min(620px,100%);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:#15181c;color:#f2f3f4;border:1px solid #343a42;font-family:var(--body)}.lkB header{display:flex;align-items:center;gap:16px;padding:14px;border-bottom:1px solid #2a2f36}.lkB header img{width:112px;height:112px;image-rendering:pixelated;background:#2a3038}.lkB h3{font-size:22px;margin:0}.lkB p{margin:4px 0 0;color:#a5adb7;font-size:13.5px}.lkX{margin:0 0 auto auto;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:inherit;cursor:pointer}
 .lkO{overflow:auto;padding:6px 14px 12px;display:grid;gap:12px}.lkR>b{display:block;font-size:13.5px;margin-bottom:6px}.lkR>div{display:flex;flex-wrap:wrap;gap:6px}.lkR button{min-height:36px;padding:0 11px;background:#22272d;border:1px solid #383f48;color:#e5e8eb;font-size:13px;cursor:pointer;border-radius:3px}.lkR button.on{background:#f2f3f4;color:#14171a;border-color:#f2f3f4}.lkR button.sw{width:38px;padding:0;background:var(--c)}.lkR button.sw.on{background:var(--c);outline:3px solid #fff;outline-offset:1px}.lkR button:focus-visible{outline:2px solid #7fb6ff;outline-offset:2px}.lkB footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 14px;border-top:1px solid #2a2f36}`; document.head.appendChild(st); })();
+
+/* ==== ASSISTS: who set the kill up. Blinds, scans, traps and fire are credited to their owner, damage dealt earlier in the round counts too (also after death) ==== */
+var AS_K={flash:()=>L("섬광","flash","フラッシュ","闪光"),recon:()=>L("정찰","scan","索敵","侦察"),trap:()=>L("함정","trap","トラップ","陷阱"),molly:()=>L("화염","fire","モロトフ","燃烧")};
+function asPts(p){ return (p.k||0)+.45*(p.a||0)-.3*(p.d||0); }
+function asGive(R,w,l){ const t=R.tick, got=new Map(), add=(p,k,q)=>{ if(p&&p.ref&&p!==w&&p.team===w.team&&!got.has(p)&&got.size<3&&Math.random()<q) got.set(p,k); };
+  try{ if(l.blind>t) add(l.blBy,"flash",.95); if(l.mol>=t) add(l.mlBy,"molly",.75); if(l.rev>t) add(l.rvBy,l.rvT?"trap":"recon",.6); if(l.chip) add(l.chip,"hit",.85);
+    R.pl.filter(p=>p.alive&&p.team===w.team&&p!==w&&!got.has(p)&&Math.max(Math.abs(p.x-l.x),Math.abs(p.y-l.y))<=8).sort(()=>Math.random()-.5).forEach(p=>{ if(got.size>=2) return;
+      add(p,"hit",AS_F*(AST_ROLE[p.ref.ag!=null?DB.agents[p.ref.ag][2]:p.ref.role]||.3)*(.6+(p.ref.apr||.25))*(.8+(p.ref.util||40)/200)); });
+    got.forEach((k,p)=>{ p.ref.a=(p.ref.a||0)+1; p.ref.ma=(p.ref.ma||0)+1; msAssist(R,p); }); }catch(e){ console.error(e); }
+  return [...got].map(([p,k])=>({n:p.ref.name,k})); }
+var AS_F=.75;
+/* the loser of a duel often leaves the winner hurt for the rest of the round */
+function asChip(w,l){ if(Math.random()<.38) w.chip=l; }
+(function(){
+  /* event totals with deaths and assists next to the kills that the trophies already keep */
+  const le=logEventMatch; logEventMatch=function(m){ if(!G.evK||!Object.keys(G.evK).length) G.evS={}; const S=G.evS=G.evS||{}; (m.me||[]).forEach(p=>{ const x=S[p.name]=S[p.name]||[0,0,0]; x[0]+=p.k||0; x[1]+=p.d||0; x[2]+=p.a||0; }); return le.apply(this,arguments); }; window.logEventMatch=logEventMatch;
+  const fix=()=>{ const t=(G.trophies||[]).slice(-1)[0], x=t&&t.mvp&&(G.evS||{})[t.mvp.name]; if(x&&x[0]===t.mvp.k){ t.mvp.d=x[1]; t.mvp.a=x[2]; } };
+  const aw=awardTrophy; awardTrophy=function(){ const r=aw.apply(this,arguments); try{ fix(); }catch(e){} return r; }; window.awardTrophy=awardTrophy;
+  const hg=hgTrophy; hgTrophy=function(){ const r=hg.apply(this,arguments); try{ fix(); }catch(e){} return r; }; window.hgTrophy=hgTrophy;
+  const st=document.createElement("style"); st.textContent=`.feed .kl{flex-wrap:wrap;row-gap:0}.feed .kl .asL{flex:0 0 100%;text-align:right;font-size:11px;line-height:1.25;color:#b9c0c9}#mtBox .feed .kl .asL{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`; document.head.appendChild(st);
+})();
+
+/* ==== NATIONAL TEAM CABINET and NATION PREVIEW ==== */
+var NT_SH=["ENC1","ENC2","AG1","AG2","AG3"];
+function ntTroNm(k){ return {ENC1:L("네이션스컵 우승컵","Nations Cup trophy","ネーションズカップ優勝杯","国家杯冠军奖杯"),ENC2:L("네이션스컵 준우승컵","Nations Cup runners-up","ネーションズカップ準優勝杯","国家杯亚军奖杯"),AG1:L("아시안게임 금메달","Asian Games gold","アジア大会 金メダル","亚运会金牌"),AG2:L("아시안게임 은메달","Asian Games silver","アジア大会 銀メダル","亚运会银牌"),AG3:L("아시안게임 동메달","Asian Games bronze","アジア大会 銅メダル","亚运会铜牌")}[k]; }
+function ntTroMake(c,ev,h,r,mvp){ const t=ntT(c), my=ev?ev.m.filter(x=>x.w&&(x.a===c||x.b===c)):[], rank={g:0,r16:1,qf:2,sf:3,b:4,f:5};
+  const path=my.sort((a,b)=>rank[a.st]-rank[b.st]||a.d-b.d).map(x=>{ const m=x.a===c, f=q=>m?q:q.slice().reverse(); return {st:x.st,g:x.g,r:x.r,opp:m?x.b:x.a,s:(x.bo===1?f(x.rs[0]):f(x.s)).join(" : "),win:x.w===c,maps:x.bo===1?[]:x.rs.map(q=>f(q).join("-"))}; });
+  const now=h===ntS().hist[0]; return {id:"nt"+h.k+h.yr+c,kind:h.k+r,yr:h.yr,k:h.k,c,r,path,mvp:mvp||(r===1&&h.mvp?{name:h.mvp}:null),roster:now||r!==1?t.sq.slice(0,7).map(id=>{ const p=P(id); return p&&{name:p.name,nat:p.nat,role:p.role,ovr:p.ovr}; }).filter(Boolean):(h.sq||[]).map(n=>({name:n}))}; }
+/* medals won before the cabinet existed are put in from the kept records */
+function ntTroAll(){ const N=ntS(); N.tro=N.tro||[]; (N.honor||[]).forEach(q=>{ const id="nt"+q.k+q.yr+q.c; if(N.tro.some(t=>t.id===id)) return; const h=N.hist.find(x=>x.k===q.k&&x.yr===q.yr)||{k:q.k,yr:q.yr}, ev=N.last&&N.last.k===q.k&&N.last.yr===q.yr?N.last:null; N.tro.push(ntTroMake(q.c,ev,h,q.r)); }); return N.tro; }
+function ntWL(){ const N=ntS(); if(!N.wl){ N.wl={}; if(N.last&&N.job&&N.fin) N.last.m.forEach(x=>ntWLadd(N.last.k,x,N.job)); } return N.wl; }
+function ntWLadd(k,x,c){ if(!x.w||x.a!==c&&x.b!==c) return; const W=ntS().wl, q=W[k]=W[k]||[0,0,0,0]; x.w===c?q[0]++:q[1]++; const m=x.a===c; if(x.bo===1) q[x.w===c?2:3]++; else { q[2]+=x.s[m?0:1]; q[3]+=x.s[m?1:0]; } }
+function ntTroHTML(){ const N=ntS(), all=ntTroAll(), W=ntWL(), run=N.hist.filter(h=>h.me), tot=["ENC","AG"].map(k=>[k,W[k]||[0,0,0,0]]);
+  return `<section><div class="ntH"><h2>${L("국가대표 트로피 진열장","National team cabinet","代表チームのトロフィー棚","国家队奖杯陈列柜")}</h2></div><p class="ntP">${all.length?L("트로피를 누르면 그때의 명단과 경기 결과가 나오고, 3D로 돌려 볼 수도 있습니다.","Tap a trophy for the squad, the results and a 3D view.","トロフィーを押すと当時のメンバーと試合結果が見られ、3Dでも表示できます。","点击奖杯可查看当时名单和比赛结果，也可3D查看。"):L("국가대표 총감독으로 입상하면 여기에 놓입니다.","Trophies you win as a national head coach go here.","代表総監督として入賞するとここに飾られます。","担任国家队总教练获奖后会陈列在这里。")}</p>
+   <div class="ntCab">${NT_SH.map(k=>{ const l=all.filter(t=>t.kind===k); return `<div class="ntSf"><div class="ntSi">${l.length?l.map(t=>`<button onclick="ntTroOpen('${t.id}')" aria-label="${t.yr} ${esc(ntTroNm(k))}">${trophySVG(k,false,t.yr)}<span>${ntFlag(t.c)} ${t.yr}</span></button>`).join(""):`<div class="e">${trophySVG(k,false,2026)}</div>`}</div><b>${ntTroNm(k)}</b><small>${l.length?L(`${l.length}개`,`${l.length} won`,`${l.length}個`,`${l.length}座`):L("아직 없음","Not yet","未獲得","尚未获得")}</small></div>`; }).join("")}</div></section>
+  <section><div class="ntH"><h2>${L("국가대표 전적","Record","代表戦績","国家队战绩")}</h2></div><table class="ntWl"><tr><th></th><th>${L("경기","Matches","試合","比赛")}</th><th>${L("맵","Maps","マップ","地图")}</th><th>${L("승률","Win rate","勝率","胜率")}</th></tr>${tot.map(([k,q])=>`<tr><td>${ntKN(k)}</td><td>${L(`${q[0]}승 ${q[1]}패`,`${q[0]}-${q[1]}`,`${q[0]}勝${q[1]}敗`,`${q[0]}胜${q[1]}负`)}</td><td>${q[2]}-${q[3]}</td><td>${q[0]+q[1]?Math.round(q[0]/(q[0]+q[1])*100)+"%":"-"}</td></tr>`).join("")}</table>
+   ${run.map(h=>`<div class="ntRc">${ntFlag(h.me[0],"mm")}<b>${h.yr} ${ntKN(h.k)}</b><span>${esc(ntName(h.me[0]))}</span><em>${ntRankTx(h.me[1],h.k)}</em></div>`).join("")||`<div class="ntEm">${L("아직 치른 대회가 없습니다.","No events played yet.","まだ大会に出ていません。","尚未参加赛事。")}</div>`}</section>`; }
+function ntTroOpen(id){ const t=ntTroAll().find(x=>x.id===id); if(!t) return; const f=t.path[t.path.length-1], ev=`${t.yr} ${ntKN(t.k)}`, lab=x=>ntLab({st:x.st,g:x.g||0,r:x.r||0});
+  $("#pmBox").innerHTML=`<button class="x" onclick="closePM()">x</button><div class="tdet"><div class="tbig" id="ntBig">${trophySVG(t.kind,true,t.yr)}</div>
+   <div><div class="tk">${ntFlag(t.c)} ${esc(ntName(t.c))}</div><h3>${esc(ev)}<br>${esc(ntRankTx(t.r,t.k))}</h3>${f?`<div class="tfin"><span>${lab(f)}</span><b>${esc(ntName(t.c))} ${f.s} ${esc(ntName(f.opp))}</b><small>${f.maps.join(" | ")}</small></div>`:""}
+   ${t.mvp?`<p class="mute" style="font-size:12px;margin-top:6px">MVP ${esc(t.mvp.name)}${t.mvp.k!=null?` (${t.mvp.a!=null?`${t.mvp.k}/${t.mvp.d}/${t.mvp.a}`:t.mvp.k})`:""}</p>`:""}<button class="go" id="nt3d" style="margin-top:12px">${L("3D로 보기","View in 3D","3Dで見る","3D查看")}</button></div></div>
+   <div class="mgrid"><div class="mg"><h4>${L("당시 명단","Squad","当時のメンバー","当时名单")}</h4>${t.roster.map(r=>`<div class="trow">${avatar(r.name,"#1E1E1E",r.nat||"")}${r.role?ricon(r.role,14):""}<b>${esc(r.name)}</b><span class="osw">${r.ovr||""}</span></div>`).join("")}</div>
+   <div class="mg"><h4>${L("경기 결과","Results","試合結果","比赛结果")}</h4>${t.path.map(m=>`<div class="tpath ${m.win?"w":"l"}"><span>${lab(m)}</span><b>${m.s} vs ${esc(ntName(m.opp))}</b><small>${m.maps.join(", ")}</small></div>`).join("")||`<p class="mute">${L("남아 있는 경기 기록이 없습니다.","No match records kept.","試合記録は残っていません。","没有保留比赛记录。")}</p>`}</div></div>`;
+  $("#pm").classList.add("on"); const go=()=>open3D(t.kind,t.yr,ntKN(t.k)); $("#nt3d").onclick=go; $("#ntBig").onclick=go; }
+/* the same celebration as a club title */
+function ntTroFX(t){ const keep=G.trophies, f=t.path[t.path.length-1]; try{ G.trophies=[{id:t.id,kind:t.kind,yr:t.yr,event:ntKN(t.k),name:`${ntName(t.c)} ${ntRankTx(1,t.k)}`,roster:t.roster.slice(0,5)}]; trophyFX(t.id); }catch(e){ console.error(e); } finally{ G.trophies=keep; }
+  const h=document.querySelector("#tfx .tf2-hint"), n=document.querySelector("#tfx .tf2-name"); if(h) h.textContent=L("화면을 누르면 닫힙니다. 국가대표 트로피 탭에 놓였습니다.","Tap to close. It is in the national team cabinet.","タップで閉じます。代表のトロフィー棚に飾られました。","点击关闭。已放入国家队陈列柜。"); if(n&&f) n.insertAdjacentHTML("afterend",`<div class="tf2-fin">${esc(ntName(t.c))} <b>${f.s}</b> ${esc(ntName(f.opp))}</div>`); }
+(function(){
+  const fe=ntFinishEv; ntFinishEv=function(){ const N=ntS(), ev=N.ev, c=N.job, ks=N.ksa?{...N.ksa}:{}; try{ ntTroAll(); ntWL(); }catch(e){ console.error(e); } const r=fe.apply(this,arguments);
+    try{ const h=N.hist[0]; if(c&&h&&h.me&&ev){ ev.m.forEach(x=>ntWLadd(h.k,x,c)); const rk=h.me[1], max=h.k==="AG"?3:2; if(rk<=max){ const q=Object.keys(ks).filter(i=>P(i)).sort((a,b)=>asPts({k:ks[b][0],d:ks[b][1],a:ks[b][2]})-asPts({k:ks[a][0],d:ks[a][1],a:ks[a][2]}))[0], t=ntTroMake(c,ev,h,rk,q?{name:P(q).name,k:ks[q][0],d:ks[q][1],a:ks[q][2]}:null); if(q&&rk===1) h.mvp=P(q).name; N.tro=N.tro.filter(x=>x.id!==t.id).concat([t]); if(rk===1&&!FAST&&!(typeof AUTO!=="undefined"&&AUTO)) setTimeout(()=>ntTroFX(t),700); } } N.ksa=null; }catch(e){ console.error(e); } return r; }; window.ntFinishEv=ntFinishEv;
+  const me=ntMatchEnd; ntMatchEnd=function(){ try{ const N=ntS(); N.ksa=N.ksa||{}; MX.me.forEach(p=>{ const x=N.ksa[p.id]=N.ksa[p.id]||[0,0,0]; x[0]+=p.k||0; x[1]+=p.d||0; x[2]+=p.a||0; }); }catch(e){} return me.apply(this,arguments); }; window.ntMatchEnd=ntMatchEnd;
+
+  /* press and hold any nation: squad and staff in one card, gone on release. A plain tap keeps the card open */
+  const box=()=>{ let e=$("#ntPk"); if(!e){ e=document.createElement("div"); e.id="ntPk"; e.onclick=x=>{ if(x.target===e) ntPeekX(); }; document.body.appendChild(e); } return e; };
+  const fill=c=>{ const N=ntS(), t=ntT(c); if(c===N.job||t.sq.length&&t.hc) return; if(!t.sq.length) ntAuto(c); if(!t.hc){ const u=new Set(); Object.keys(N.tm).forEach(k=>{ if(k!==c&&N.tm[k].hc) u.add(N.tm[k].hc); N.tm[k].cs.forEach(i=>u.add(i)); }); ntStaff(c,u); } };
+  const man=(x,j)=>x?`<div class="pkS">${avatar(x.n,(COACH_STYLES[x.st]||{}).c||"#444",x.nat)}<span><small>${j}</small><b>${esc(x.n)}</b></span><i>${x.ovr}</i></div>`:"";
+  window.ntPeekX=function(){ const e=$("#ntPk"); if(e) e.className=""; };
+  window.ntPeek=function(c,stay){ const N=ntS(); try{ fill(c); }catch(e){ console.error(e); } const t=ntT(c), mine=c===N.job, igl=t.sq.length?(t.igl||iglOf(t.sq,"nt|"+c)):null, last=N.hist.filter(h=>h.ch===c||h.ru===c||h.br===c).slice(0,2), set=N.sel||N.ev;
+    const pl=(id,i)=>{ const p=P(id), k=teamOf(id); return `<div class="pkP ${i>4?"s":""}">${avatar(avKey(p),regColor(p),p.nat)}<span><b>${stay?plink(id):esc(p.name)}</b><small>${ricon(p.role,12)} ${ROLE[p.role].k}${id===igl?", IGL":""}${i>4?", "+L("후보","sub","控え","替补"):""}</small></span><em>${k?esc(T(k).name):L("무소속","no club","無所属","无队")}</em><i>${p.ovr}</i></div>`; };
+    const e=box(); e.innerHTML=`<div class="pk" role="dialog" aria-label="${esc(ntName(c))}"><div class="pkH">${ntFlag(c,"mm")}<h3>${esc(ntName(c))}</h3><span>OVR <b>${t.sq.length?ntPow(c):"-"}</b></span></div>
+      <div class="pkG"><div>${t.sq.map(pl).join("")||`<p>${L("아직 뽑은 선수가 없습니다.","No players picked yet.","まだ選手がいません。","尚未选人。")}</p>`}</div><div class="pkC">${mine?`<div class="pkS"><span><small>${L("총감독","Head coach","総監督","总教练")}</small><b>${L("나","You","自分","你")}</b></span></div>`:man(G.co[t.hc],L("총감독","Head coach","総監督","总教练"))}${t.cs.map(i=>man(G.co[i],L("코치","Coach","コーチ","教练"))).join("")}${last.map(h=>`<p>${h.yr} ${ntKN(h.k)} ${ntRankTx(h.ch===c?1:h.ru===c?2:3,h.k)}</p>`).join("")}</div></div>
+      ${stay?`<div class="pkF">${mine?`<button onclick="ntPeekX();ntQuit()">${L("총감독 사임","Resign","辞任","辞职")}</button><button class="p" onclick="ntPeekX();ntTab('sq')">${L("선수 선발","Pick squad","メンバー選出","选人")}</button>`:`<button onclick="ntPeekX()">${L("닫기","Close","閉じる","关闭")}</button><button class="p" onclick="ntPeekX();ntApply('${c}')">${N.offer.includes(c)?L("제의 수락","Accept offer","打診を受諾","接受邀请"):L("총감독 지원","Apply","総監督に応募","申请执教")}</button>`}</div>`:""}</div>`; e.className="on"+(stay?" stay":""); };
+  let tm=0, on=0, sx=0, sy=0, skip=0; const end=()=>{ clearTimeout(tm); if(on){ on=0; skip=performance.now(); ntPeekX(); } };
+  document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.closest("#ntOv [data-ntc]"); if(!b||e.button) return; sx=e.clientX; sy=e.clientY; clearTimeout(tm); tm=setTimeout(()=>{ on=1; ntPeek(b.dataset.ntc); },320); });
+  document.addEventListener("pointermove",e=>{ if(!on&&Math.hypot(e.clientX-sx,e.clientY-sy)>10) clearTimeout(tm); });
+  ["pointerup","pointercancel"].forEach(n=>document.addEventListener(n,end)); addEventListener("blur",end);
+  document.addEventListener("touchmove",e=>{ if(on) e.preventDefault(); },{passive:false});
+  document.addEventListener("contextmenu",e=>{ if(e.target.closest&&e.target.closest("[data-ntc],#ntPk")) e.preventDefault(); });
+  document.addEventListener("click",e=>{ if(performance.now()-skip<350&&e.target.closest("[data-ntc],#ntPk")){ e.stopPropagation(); e.preventDefault(); } },true);
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") ntPeekX(); });
+  const st=document.createElement("style"); st.textContent=`[data-ntc]{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.ntM [data-ntc]{cursor:pointer}[data-ntc] img{pointer-events:none}
+#ntPk{display:none;position:fixed;inset:0;z-index:395;background:rgba(6,7,9,.72);align-items:center;justify-content:center;padding:12px;box-sizing:border-box;font-family:'Noto Sans KR',sans-serif;color:#f4f2ed;user-select:none;-webkit-user-select:none}#ntPk.on{display:flex}#ntPk:not(.stay){pointer-events:none}body:has(#ntPk.on) #pm{z-index:400}
+#ntPk .pk{width:min(680px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#1a1d21;border-top:3px solid #c9a24a;padding:16px 18px;box-sizing:border-box}#ntPk .pkH{display:flex;align-items:center;gap:12px;margin-bottom:10px}#ntPk h3{margin:0;font:700 21px/1.2 'Noto Sans KR',sans-serif;letter-spacing:0;text-transform:none;color:#fff;flex:1}#ntPk .pkH span{font-size:13px;color:#b5b2ab}#ntPk .pkH span b{font-size:22px;color:#fff}
+#ntPk .pkG{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:0 24px}#ntPk .pkP,#ntPk .pkS{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #2c3035}#ntPk .av{width:32px;height:32px;flex:none}#ntPk .pkP span,#ntPk .pkS span{flex:1;min-width:0}#ntPk .pk span>b{display:block;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ntPk small{font-size:12px;color:#a9a69f}#ntPk em{font-style:normal;font-size:12.5px;color:#b5b2ab;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ntPk i{font-style:normal;font-weight:700;font-size:16px;width:26px;text-align:right}#ntPk .pkP.s{opacity:.72}#ntPk p{font-size:13px;line-height:1.5;color:#c9c6bf;margin:8px 0 0;word-break:keep-all}
+#ntPk .pkF{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}#ntPk .pkF button{font:600 14px 'Noto Sans KR',sans-serif;min-height:44px;padding:0 16px;border:1px solid #4a4f55;border-radius:3px;background:none;color:#f4f2ed;cursor:pointer}#ntPk .pkF .p{background:#eceae5;color:#17191b;border-color:#eceae5}
+@media(max-width:560px){#ntPk .pk{padding:14px}#ntPk .pkG{grid-template-columns:1fr}#ntPk .pkC{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:6px}#ntPk .pkP{padding:5px 0}#ntPk .pkC p{grid-column:1/3}#ntPk .pkF button{flex:1}}
+.ntCab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:linear-gradient(180deg,#1d2126,#15181b);border:1px solid #33383d;border-bottom:8px solid #2b2f34;padding:14px 8px 12px}.ntSf{text-align:center;padding:0 8px;min-width:0;border-left:1px solid #2a2e33}.ntSf:first-child{border-left:0}.ntSi{display:flex;gap:4px;justify-content:center;align-items:flex-end;min-height:168px;flex-wrap:wrap;border-bottom:3px solid #8d7440;margin-bottom:10px;padding-bottom:4px}.ntSi .tsvg{width:112px;max-width:100%;height:auto;display:block;margin:0 auto}.ntSi .e{opacity:.3;filter:grayscale(1)}.ntSi button{background:none;border:0;color:#f4f2ed;cursor:pointer;padding:0;font:600 13px 'Noto Sans KR',sans-serif;min-width:0}.ntSi button:hover .tsvg{transform:translateY(-3px)}.ntSi button+button,.ntSi button:has(+button){width:48%}.ntSi .ntF{width:20px;height:13px;vertical-align:-1px}.ntSf>b{display:block;font-size:14px;line-height:1.35;word-break:keep-all}.ntSf>small{font-size:12.5px;color:#a9a69f}
+.ntRc{display:flex;align-items:center;gap:12px;border-top:1px solid #2a2d30;padding:10px 0;font-size:14.5px;flex-wrap:wrap}.ntRc span{color:#b5b2ab}.ntRc em{margin-left:auto;font-style:normal;font-weight:700;color:#e2c170}.ntWl{margin-bottom:14px}#pmBox .tk .ntF{width:22px;height:15px;vertical-align:-2px}#ntBig{cursor:pointer}body:has(#ntOv) #tfx{z-index:440}body:has(#ntOv) #t3d{z-index:450}
+@media(max-width:700px){.ntCab{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:18px}.ntSf{grid-column:span 2;border-left:0}.ntSf:nth-child(-n+2){grid-column:span 3}.ntSi{min-height:140px}.ntSi .tsvg{width:96px}}
+#ov .titem.empty,.titem.empty{opacity:.34}`; document.head.appendChild(st);
+})();
+
+/* ==== LAST RESULT in the top bar, UNDO for a played match (standard difficulty), seven-player squads for open-qualifier teams ==== */
+function lastRecs(n){ const l=G.mlog||[], o=[]; for(let i=l.length-1;i>=0&&o.length<n;i--) if(l[i].a===G.team||l[i].b===G.team) o.push(l[i]); return o; }
+function lastChip(r){ const m=r.a===G.team, s=m?r.s:[r.s[1],r.s[0]], k=m?r.b:r.a, o=T(k)||{}, w=r.w===G.team; return `<button type="button" onclick="event.stopPropagation();openMRec(${JSON.stringify(r.id).replace(/"/g,"'")})" title="${esc(o.name||"")}"><i class="${w?"w":"l"}">${w?L("승","W","勝","胜"):L("패","L","敗","负")}</i><b>${s[0]}:${s[1]}</b> ${esc(o.name||"")}</button>`; }
+function topLast(){ if(!G) return; const r=G.unemp?[]:lastRecs(3), put=(box,id,n)=>{ if(!box) return; let e=box.querySelector("."+id); if(!e){ e=document.createElement("div"); e.className="lstR "+id; box.appendChild(e); } const h=r.length?`<em>${L("지난 경기","Last","前の試合","近期")}</em>`+r.slice(0,n).map(lastChip).join(""):""; e.hidden=!h; if(e._h!==h){ e._h=h; e.innerHTML=h; } }; put(document.querySelector("#o3 .o3info"),"lsA",3); put(document.querySelector("#top .season"),"lsB",1); }
+/* one saved state from just before the match. It survives the following days and goes when the next match starts */
+var MT_U=null;
+function mtCan(){ return G&&(G.diff||"basic")==="basic"; }
+function mtSnap(nt){ MT_U=null; if(!mtCan()||typeof AUTO!=="undefined"&&AUTO||FAST) return; try{ MT_U={mt:1,nt,g:JSON.stringify(G)}; }catch(e){} }
+function mtKeep(label){ const u=MT_U; MT_U=null; if(!u||!G) return; u.label=label; UNDO=UNDO.filter(x=>!x.mt).concat([u]).slice(-5); renderUndo(); }
+function openCut(){ if(!G||!G.rosters||NT_UP) return; const cut=(R,c)=>{ const keep=new Set(R.slice(0,5).concat(R.slice(5).filter(id=>P(id)).sort((a,b)=>P(b).ovr-P(a).ovr).slice(0,c-5))); return R.filter(id=>keep.has(id)); }; DB.teams.concat(Object.values(T2X||{})).forEach(t=>{ if(t.partner||t.nt||!Array.isArray(t.roster)||t.key===G.team||t.roster.length<=capR(t.key)) return; try{ t.roster=cut(t.roster,capR(t.key)); }catch(e){} }); for(const k in G.rosters){ const c=capR(k), R=G.rosters[k]; if(R.length<=c||k===G.team||topK(k)) continue; const keep=new Set(R.slice(0,5).concat(R.slice(5).filter(id=>P(id)).sort((a,b)=>P(b).ovr-P(a).ovr).slice(0,c-5))), out=R.filter(id=>!keep.has(id)); G.rosters[k]=R.filter(id=>keep.has(id)); G.freed=[...new Set((G.freed||[]).concat(out))]; if(G.aiY) out.forEach(id=>delete G.aiY[id]); } }
+(function(){
+  const rt=renderTop; renderTop=function(){ const r=rt.apply(this,arguments); try{ topLast(); }catch(e){ console.error(e); } return r; }; window.renderTop=renderTop;
+  clearUndo=function(){ UNDO=UNDO.filter(u=>u.mt&&G&&u.team===G.team); renderUndo(); }; window.clearUndo=clearUndo;
+  const hx=o3HudX; o3HudX=function(){ const r=hx.apply(this,arguments); try{ topLast(); }catch(e){ console.error(e); } return r; }; window.o3HudX=o3HudX;
+  const ds=s=>s.join(":");
+  const om=openMatch; openMatch=function(){ mtSnap(0); UNDO=[]; return om.apply(this,arguments); }; window.openMatch=openMatch;
+  const fs=finishSeries; finishSeries=function(){ const m=MX, nt=m&&m.nt!=null, lab=m&&!m.practice?`${nt?ntName(G.ntm.job):T(G.team).name} ${ds(m.series)} ${(T(m.o)||{}).name||""}`:""; const r=fs.apply(this,arguments); try{ if(lab&&!MX){ if(MT_U) MT_U.team=G.team; mtKeep(lab); } }catch(e){ console.error(e); } return r; }; window.finishSeries=finishSeries;
+  const np=ntPlay; ntPlay=function(){ if(!MX) { mtSnap(1); UNDO=UNDO.filter(u=>!u.mt); } return np.apply(this,arguments); }; window.ntPlay=ntPlay;
+  const un=undo; undo=function(){ const u=UNDO[UNDO.length-1]; if(!u||!u.mt) return un.apply(this,arguments); confirmBox(L("경기 되돌리기","Undo the match","試合を取り消す","撤销比赛"),L(`<b>${esc(u.label)}</b> 경기를 시작하기 직전으로 돌아갑니다. 경기 결과와 그 뒤에 바뀐 내용이 모두 사라지고, 다시 치를 수 있습니다.`,`Go back to just before <b>${esc(u.label)}</b>. The result and everything after it are removed and you can play it again.`,`<b>${esc(u.label)}</b>の直前に戻ります。結果とその後の変更はすべて消え、もう一度プレーできます。`,`回到 <b>${esc(u.label)}</b> 开始之前。比赛结果和之后的变化都会取消，可以重新比赛。`),L("되돌리기","Undo","元に戻す","撤销"),()=>{ UNDO=[]; G=JSON.parse(u.g); applyDev(); closeSheet(); closeM&&closeM(); renderAll(); save(); renderUndo(); if($("#ntOv")) ntOpen("ev"); toast(L("경기 전으로 되돌렸습니다.","Back to before the match.","試合前に戻しました。","已回到比赛前。")); }); }; window.undo=undo;
+  const ng=newGame; newGame=function(){ UNDO=[]; const r=ng.apply(this,arguments); try{ openCut(); }catch(e){ console.error(e); } return r; }; window.newGame=newGame;
+  const ad=advance; advance=function(){ const r=ad.apply(this,arguments); try{ openCut(); }catch(e){ console.error(e); } return r; }; window.advance=advance;
+  const ls=loadSlot; loadSlot=function(){ UNDO=[]; MT_U=null; return ls.apply(this,arguments); }; window.loadSlot=loadSlot;
+  const eh=ntEvHTML; ntEvHTML=function(){ let h=eh.apply(this,arguments); const u=UNDO[UNDO.length-1]; if(u&&u.mt&&u.nt) h=h.replace(/(<p class="ntLast">.*?)<\/p>/,`$1 <button class="ntUn" onclick="undo()">${L("경기 되돌리기","Undo match","試合を取り消す","撤销比赛")}</button></p>`); return h; }; window.ntEvHTML=ntEvHTML;
+  const st=document.createElement("style"); st.textContent=`#o3.real .o3info{flex-wrap:wrap;row-gap:3px}.lstR{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;font:600 12px var(--body);color:#d8d6d0}#o3 .lstR{flex:0 0 100%}.lstR[hidden]{display:none}.lstR em{font-style:normal;color:#b9b6ae}.lstR button{background:none;border:0;padding:2px 0;color:#f2f1ed;font:600 12px var(--body);cursor:pointer;white-space:nowrap}.lstR button:hover{text-decoration:underline}.lstR i{font-style:normal;font-weight:800;color:#fff;border-radius:2px;padding:1px 5px;margin-right:5px}.lstR i.w{background:#1f8a5b}.lstR i.l{background:#b3363b}#top .season .lstR{justify-content:center}body:has(#o3.on) #top .lsB{display:none}
+@media(max-width:760px){#o3.real .o3info{max-width:calc(100vw - 104px)}#o3.real .o3info>span{flex:0 1 100%;white-space:normal;word-break:keep-all}#o3 .lsA button:nth-of-type(n+3){display:none}}.ntUn{margin-left:8px;min-height:32px;background:none;border:1px solid #4a4f55;border-radius:3px;color:#f4f2ed;font:600 13px 'Noto Sans KR',sans-serif;padding:0 10px;cursor:pointer}`; document.head.appendChild(st);
+})();
 
 (function(){ const st=document.createElement("style"); st.id="calmUI"; st.textContent=`:root,html:root,body{--blue:#7d8388;--head:var(--body);--red:#c43a2f;--red-h:#ad3027;--mint:#6fb58a}
 body,button,input,select,textarea{font-variant-numeric:tabular-nums}
