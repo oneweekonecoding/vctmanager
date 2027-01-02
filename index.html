@@ -11778,40 +11778,10 @@ function o3Panel(x,y,z,w,h,html,cls){ /* upright flat panel facing +y; z = its b
   return `<b class="o3b" style="transform:translate3d(${x}px,${y}px,${z+h}px)"><i class="o3f ${cls||""}" style="width:${w}px;height:${h}px;transform:rotateX(90deg) translateZ(1px) scaleY(-1)"><span style="display:block;width:100%;height:100%">${html||""}</span></i></b>`; }
 function o3BB(x,y,z,html,cls){ O3.bbs.push(1); return `<div class="o3bb ${cls||""}" data-x="${x}" data-y="${y}" data-z="${z}">${html}</div>`; }
 function o3Lv(r){ return r.fac?facLv(r.fac):0; }
-function o3Furniture(r){ const lv=o3Lv(r), x0=r.x, y0=r.y, W=r.w, D=r.d, out=[]; const B=(x,y,z,w,d,h,c,op)=>out.push(o3Box(x0+x,y0+y,z,w,d,h,c,op).replace('<b class="o3b"','<b class="o3b o3fu"'));
-  const screen=(x,w,h,z,txt,c)=>out.push(o3Panel(x0+x,y0+12,z,w,h,`<span class="o3scr" style="--c:${c||r.ac}">${txt||""}</span>`));
-  if(r.k==="gear"){ const n=Math.min(8,2+Math.ceil(lv/1.5)); for(let i=0;i<n;i++){ const col=i%4, row=Math.floor(i/4), x=24+col*88, y=70+row*110;
-      B(x,y,0,74,36,30,"#3a3f4a"); B(x+16,y+4,30,42,5,26,"#111827"); out.push(o3Panel(x0+x+16,y0+y+4,31,42,25,`<span class="o3scr" style="--c:${r.ac}"></span>`)); B(x+26,y+46,0,22,22,18,lv>=6?"#dc2626":"#4b5563"); }
-    if(lv>=5) screen(110,160,70,40,"AIM LAB",r.ac); if(lv>=8) B(8,14,96,W-16,6,6,r.ac); }
-  else if(r.k==="lab"){ B(60,120,0,240,70,30,"#334155"); const lp=Math.min(6,2+Math.floor(lv/2)); for(let i=0;i<lp;i++) B(72+i*38,126,30,26,18,3,"#94a3b8");
-    const sc=Math.min(4,1+Math.floor(lv/3)); for(let i=0;i<sc;i++) screen(20+i*84,74,52,46,i%2?"VOD":"STATS",r.ac); B(W-60,210,0,40,40,70,"#e5e7eb"); }
-  else if(r.k==="scout"){ const n=Math.min(5,1+Math.floor(lv/2)); for(let i=0;i<n;i++) B(30+i*68,150,0,56,34,30,"#57534e"); screen(40,140,80,40,"MAP",r.ac); if(lv>=3) for(let i=0;i<Math.min(4,lv-2);i++) B(W-50,40+i*48,0,36,40,64,"#78716c"); if(lv>=6) screen(200,120,70,40,"TARGETS","#f97316"); }
-  else if(r.k==="dorm"){ const n=Math.min(6,1+Math.floor(lv/2)); for(let i=0;i<n;i++){ const x=18+(i%3)*118, y=36+Math.floor(i/3)*120; B(x,y,0,96,60,22,"#cbd5e1"); B(x,y,22,96,16,10,"#f1f5f9"); B(x+70,y+64,0,22,22,26,"#6b7280"); }
-    if(lv>=6){ B(120,250,0,140,36,26,"#7c3aed"); screen(150,90,50,36,"TV","#a78bfa"); } if(lv>=9){ B(W-70,240,0,46,40,40,"#374151"); } }
-  else if(r.k==="promo"){ B(40,140,0,8,8,96,"#9ca3af"); B(30,128,96,28,28,22,"#111827"); out.push(o3Panel(x0+20,y0+12,10,W-40,110,`<span class="o3scr" style="--c:${r.ac}">${esc((T(G.team)||{}).name||"")}</span>`));
-    const n=Math.min(4,1+Math.floor(lv/3)); for(let i=0;i<n;i++) B(140+i*58,190,0,48,32,28,"#4b5563"); if(lv>=5) B(W-90,150,0,6,6,110,"#f472b6"); if(lv>=8) B(14,14,110,W-28,6,6,r.ac); }
-  else if(r.k==="lobby"){ const t=T(G.team)||{}; B(110,130,0,140,60,34,"#78350f"); B(160,200,0,40,36,44,"#1f2937"); B(30,230,0,110,40,24,"#7f1d1d"); B(30,190,0,30,40,24,"#7f1d1d"); B(W-50,240,0,28,28,50,"#166534");
-    out.push(o3BB(x0+180,y0+40,62,o3LogoHTML(t,r.ac))); }
-  else if(r.k==="trophy"){ const all=G.trophies||[], last=all[all.length-1], rest=all.slice(0,-1).slice(-16).reverse(), front=rest.slice(0,8), back=rest.slice(8);
-    B(30,20,0,W-60,10,150,"#1c1408"); B(30,30,0,W-60,40,46,"#3f2d12"); B(30,30,46,W-60,40,4,"#d4af37");
-    back.forEach((t,i)=>{ const x=x0+70+(i+0.5)*((W-140)/Math.max(8,back.length)); out.push(o3BB(x,y0+50,50,`<div class="o3tro o3tMd" data-o3act="tro:${t.id}">${trophySVG(t.kind,false,t.yr)}<em>${t.yr}</em></div>`)); });
-    const slots=Math.max(1,front.length), half=Math.ceil(slots/2);
-    front.forEach((t,i)=>{ const side=i<half?-1:1, k=i<half?i:i-half, x=W/2+side*(150+k*((W/2-200)/Math.max(1,half-1||1))*(half>1?1:0))+(half===1?side*0:0), xx=Math.max(70,Math.min(W-70,x));
-      B(xx-34,120,0,68,58,30,"#2b2b31"); B(xx-36,118,30,72,62,4,"#d4af37"); out.push(o3BB(x0+xx,y0+150,34,`<div class="o3tro o3tLg" data-o3act="tro:${t.id}">${trophySVG(t.kind,false,t.yr)}<em>${t.yr}</em></div>`)); });
-    B(W/2-70,110,0,140,90,40,"#d4af37"); B(W/2-60,118,40,120,74,6,"#fde68a");
-    if(last) out.push(o3BB(x0+W/2,y0+156,46,`<div class="o3tro o3tBig" data-o3act="tro:${last.id}">${trophySVG(last.kind,true,last.yr)}<em>${last.yr} ${esc(last.event||"")}</em></div>`));
-    else out.push(o3BB(x0+W/2,y0+156,46,`<div class="o3sign">${L("아직 트로피가 없습니다","No trophies yet","まだトロフィーはありません","尚无奖杯")}</div>`)); }
-  return out.join(""); }
+function o3Furniture(){ return ""; }
 function o3Wall(...a){ return o3Box(...a).replace(" o3fu",""); }
-function o3Room(r){ const lv=o3Lv(r), H=110, T_=8, glow=r.fac?Math.min(1,0.25+lv*0.075):0.6;
-  return `<div class="o3room" data-room="${r.k}">`+
-    `<b class="o3b" style="transform:translate3d(${r.x}px,${r.y}px,0)"><i class="o3f o3fl" style="width:${r.w}px;height:${r.d}px;background:${r.floor};box-shadow:inset 0 0 0 2px ${r.ac}55, inset 0 0 ${30+lv*6}px ${r.ac}${Math.round(glow*80).toString(16).padStart(2,"0")}"></i></b>`+
-    /* opaque walls: translucent 3D planes were the main cost when the camera moves. Side walls are low (cutaway) so rooms stay visible */
-    o3Wall(r.x,r.y,0,r.w,T_,H,"#30343c")+o3Wall(r.x,r.y,0,T_,r.d,34,"#2a2e35")+o3Wall(r.x+r.w-T_,r.y,0,T_,r.d,34,"#2a2e35")+
-    o3Wall(r.x+10,r.y+T_,H-8,r.w-20,4,4,o3Shade(r.ac,0.55+Math.min(0.45,lv*0.05)))+
-    (O3_XF[r.k]?O3_XF[r.k](r):o3Furniture(r))+
-    o3BB(r.x+r.w/2,r.y+r.d/2,H+40,`<div class="o3sign" style="--c:${r.ac}">${esc(r.n())}${r.fac?` <b>Lv.${lv}</b>`:""}</div>`)+`</div>`; }
-function o3Html(){ O3.bbs=[]; return `<b class="o3b" style="transform:translate3d(-640px,-800px,-2px)"><i class="o3f" style="width:160px;height:193px;transform:scale(8);background:radial-gradient(ellipse at center,#191a1f 0%,#0c0c0f 75%);"></i></b>`+O3_ROOMS.map(o3Room).join(""); }
+function o3Room(){ return ""; }
+function o3Html(){ return ""; }
 function o3Build(){ const s=$("#o3s"); if(!s) return; s.innerHTML=o3Html(); o3Cam(); }
 function o3CamOn(s,c,sc,dy){ if(!s) return; { const r=c.yaw*Math.PI/180, fl=(Math.cos(r)>=0?"F":"B")+(Math.sin(r)>=0?"R":"L"); if(s.dataset.f!==fl) s.dataset.f=fl; } s.style.transform=`translate3d(0,${dy}px,${c.dist}px) scale3d(${sc},${sc},${sc}) rotateX(${c.pitch}deg) rotateZ(${c.yaw}deg) translate3d(${-c.cx}px,${-c.cy}px,0)`;
   if(!s._bbs||s._bbH!==s.firstChild){ s._bbs=[...s.querySelectorAll(".o3bb")]; s._bbH=s.firstChild; } const bt=`rotateZ(${-c.yaw}deg) rotateX(${-c.pitch}deg) translate(-50%,-100%)`; s._bbs.forEach(b=>{ if(!b._p) b._p=`translate3d(${b.dataset.x}px,${b.dataset.y}px,${b.dataset.z}px) `; b.style.transform=b._p+bt; }); if(0) s.querySelectorAll(".o3bb").forEach(b=>{ b.style.transform=`translate3d(${b.dataset.x}px,${b.dataset.y}px,${b.dataset.z}px) rotateZ(${-c.yaw}deg) rotateX(${-c.pitch}deg) translate(-50%,-100%)`; }); }
@@ -11931,14 +11901,8 @@ document.head.appendChild(st); })();
 
 /* lobby background: the building itself, slowly turning; click it to walk in */
 const O3B={yaw:-30,pitch:56,dist:-260,cx:0,cy:20,sig:"",raf:0,t:0};
-function o3BgSync(){ if(!G) return; const bg=$("#bg"); if(!bg) return; const bi=$("#bgimg"), custom=bi&&bi.style.display==="block"&&bi.style.backgroundImage&&bi.style.backgroundImage!=="none";
-  let v=$("#o3bg"); if(custom||!o3Pref()){ if(v) v.style.display="none"; bg.classList.remove("b3d"); return; }
-  if(!v){ v=document.createElement("div"); v.id="o3bg"; v.innerHTML=`<div class="o3bgv"><div class="o3s" id="o3bgs"></div></div><button class="o3cta" onclick="o3Open()">${L("건물 안으로 들어가기","Enter the building","建物に入る","进入大楼")}</button>`; v.addEventListener("click",e=>{ if(!e.target.closest("button")) o3Open(); }); bg.appendChild(v); }
-  v.style.display="block"; bg.classList.add("b3d"); const sig=o3Sig(); if(sig!==O3B.sig){ O3B.sig=sig; const st=$("#o3bgs"); st.innerHTML=o3Html(); }
-  if(!O3B.raf) o3BgLoop(); }
-function o3BgLoop(){ O3B.raf=requestAnimationFrame(t=>{ O3B.raf=0; const v=$("#o3bg"); const lob=$("#lobby"); const vis=v&&v.style.display!=="none"&&lob&&lob.style.display!=="none"&&!document.hidden&&!(document.body.classList.contains("o3on"));
-  if(vis&&t-O3B.t>40){ O3B.t=t; O3B.yaw+=0.06; const w=Math.max(320,Math.min(innerWidth,1400)); o3CamOn($("#o3bgs"),O3B,Math.max(0.3,Math.min(0.62,w/2100)),innerWidth<700?-40:-10); }
-  if(v) setTimeout(o3BgLoop,vis?30:600); }); }
+function o3BgSync(){}
+function o3BgLoop(){}
 (function(){ const _ra=renderAll; renderAll=function(){ const r=_ra.apply(this,arguments); try{ o3BgSync(); }catch(e){ console.error(e); } return r; }; })();
 /* ===== 3D hub v2: the building is the home screen; 2D widgets are docked into it ===== */
 function o3IsPm(){ return typeof pm==="function"&&!!G&&pm(); }
@@ -12323,34 +12287,8 @@ function arenaOf(st){ const lv=arenaLevel(st), a=ARENAS[lv], reg=(T(G.team)||{})
 function arenaStars(lv){ return `<span class="arStars">${Array.from({length:10},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span>`; }
 /* one arena box: x,y on the floor plan; reuse the office box helper */
 
-function arenaFig(id,c){ const p=id!=null&&P(typeof id==="object"?id.id:id); if(!p||!p.name) return ""; let img=""; try{ img=`<img src="${pixAvatar(String(p.name),p.nat)}" alt="">`; }catch(e){} return `<div class="arFig" style="--c:${c}">${img}<b>${esc(p.name)}</b></div>`; }
-function arenaScene(a,me,op,meIds,opIds){ const out=[], B=(x,y,z,w,d,h,c,o)=>out.push(o3Box(x,y,z,w,d,h,c,o)), lv=a.lv, rows=a.rows, W=440+rows*70, F=170+rows*42;
-  /* floor + aisle to the entrance */
-  out.push(`<b class="o3b" style="transform:translate3d(${-W-200}px,-420px,-2px)"><i class="o3f arFloor" style="width:${Math.ceil((2*W+400)/8)}px;height:${Math.ceil((F+900)/8)}px;transform:scale(8);--c:${a.c}"></i></b>`);
-  out.push(`<b class="o3b" style="transform:translate3d(-50px,90px,0)"><i class="o3f arAisle" style="width:100px;height:${F+140}px;--c:${a.c}"></i></b>`);
-  /* stage */
-  B(-300,-110,0,600,190,24,"#15171d"); out.push(`<b class="o3b" style="transform:translate3d(-300px,80px,0)"><i class="o3f arLed" style="width:600px;height:24px;--c:${a.c};transform:rotateX(90deg)"><span>${esc(((me&&me.name)||"")+"  VS  "+((op&&op.name)||"")+"  |  "+a.name+"  |  ")}</span></i></b>`);
-  B(-292,-104,24,584,4,3,a.c);
-  [[-260,me,meIds,a.c],[30,op,opIds,"#94a3b8"]].forEach(([x,t,ids,c],j)=>{ B(x,-60,24,230,60,30,"#0d0f14"); B(x,-2,24,230,3,30,c);
-    for(let i=0;i<5;i++){ const sx=x+14+i*44; B(sx,-58,54,34,4,24,"#05070c"); B(sx+4,-58,54,26,3,20,j?"#334155":c,0.55); out.push(o3BB(sx+17,-18,24,arenaFig((ids||[])[i],c))); }
-    out.push(o3Panel(x+40,1,32,150,20,`<span class="o3scr" style="--c:${c}">${esc((t&&t.name)||"")}</span>`)); });
-  if(a.gf){ B(-26,40,24,52,40,26,"#1c1917"); let tro=""; try{ tro=trophySVG((curPhase()||{}).k,true,G.sea&&G.sea.yr); }catch(e){} out.push(o3BB(0,60,50,`<div class="arTro">${tro}</div>`)); }
-  /* giant screen with both logos */
-  const sw=Math.round(380*a.scr), sh=Math.round(200*a.scr); B(-sw/2-12,-170,0,sw+24,16,46+sh,"#07080b");
-  out.push(o3Panel(-sw/2,-153,36,sw,sh,`<div class="arScr" style="--c:${a.c}"><div>${me&&me.logo?`<img src="${me.logo}">`:""}<b>${esc((me&&me.name)||"")}</b></div><em>VS</em><div>${op&&op.logo?`<img src="${op.logo}">`:""}<b>${esc((op&&op.name)||"")}</b></div></div>`));
-  if(lv>=4){ [-1,1].forEach(sx=>{ const x=sx<0?-sw/2-190:sw/2+50; B(x,-160,0,140,12,40+sh*0.6,"#07080b"); out.push(o3Panel(x+8,-147,34,124,sh*0.5,`<div class="arScr sm" style="--c:${a.c}"><em>LIVE</em><b>${lv}/10</b></div>`)); }); }
-  /* truss + lights */
-  if(lv>=3){ B(-W+40,-150,180+lv*8,2*W-80,10,8,"#30343c"); for(let i=0;i<a.beams;i++){ const x=-W+80+i*((2*W-160)/Math.max(1,a.beams-1)); out.push(`<b class="o3b" style="transform:translate3d(${x}px,-146px,${170+lv*8}px)"><i class="o3f arBeam" style="--c:${i%2?"#ffffff":a.c};--d:${(i%5)*0.4}s;--r:${(i%2?1:-1)*(10+i%3*8)}deg"></i></b>`); } }
-  /* stands: front block split by the aisle, plus side blocks */
-  for(let r=0;r<rows;r++){ const y=150+r*42, z=r*16, w=W-40+r*20;
-    [[-w,-56],[56,w]].forEach(([x1,x2])=>{ const ww=x2-x1; B(x1,y,0,ww,40,z+14,"#101116"); out.push(`<b class="o3b" style="transform:translate3d(${x1}px,${y+2}px,${z+14}px)"><i class="o3f arCrowd" style="width:${ww}px;height:34px;--c:${a.c};--k:${(r%3)*0.25}s"></i></b>`); });
-    if(lv>=3&&r<rows-1){ [-1,1].forEach(sx=>{ const x=sx<0?-W-20-r*40:W-20+r*40; B(x,-200,0,40,330,z+14,"#101116"); out.push(`<b class="o3b" style="transform:translate3d(${x}px,-200px,${z+14}px)"><i class="o3f arCrowd" style="width:36px;height:330px;--c:${a.c};--k:${(r%3)*0.3}s"></i></b>`); }); } }
-  /* entrance gate + tunnel at the far end of the aisle */
-  const gy=F+40; B(-90,gy,0,30,180,120,"#1b1d24"); B(60,gy,0,30,180,120,"#1b1d24"); B(-90,gy,120,180,180,16,"#23262f");
-  B(-90,gy,136,180,6,4,a.c);
-  out.push(o3Panel(-110,gy+181,150,220,46,`<div class="arGate" style="--c:${a.c}"><em>${L("입장 게이트","ENTRANCE","入場ゲート","入场口")}</em><b>${esc(a.name)}</b></div>`));
-  out.push(`<b class="o3b" style="transform:translate3d(-60px,${gy}px,1px)"><i class="o3f arAisle" style="width:120px;height:180px;--c:${a.c}"></i></b>`);
-  return {html:out.join(""),gy,F}; }
+function arenaFig(){ return ""; }
+function arenaScene(){ return {html:""}; }
 function arenaIntroOff(){ try{ return localStorage.getItem("vctmgr_arena")==="0"; }catch(e){ return false; } }
 function arenaKeys(g,lite){ const D=lite?[300,430,110,240,470]:[420,620,260,380,560]; return [
   {t:0,   cx:0,cy:g.gy+700,dist:D[0],pitch:82,yaw:0},
@@ -12360,25 +12298,7 @@ function arenaKeys(g,lite){ const D=lite?[300,430,110,240,470]:[420,620,260,380,
   {t:1,   cx:0,cy:-40,    dist:D[4],pitch:64,yaw:0}]; }
 function arenaCamAt(K,k){ let i=0; while(i<K.length-2&&k>K[i+1].t) i++; const a=K[i], b=K[i+1], u=Math.max(0,Math.min(1,(k-a.t)/(b.t-a.t))), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2, o={};
   ["cx","cy","dist","pitch","yaw"].forEach(q=>o[q]=a[q]+(b[q]-a[q])*e); return o; }
-function arenaIntro(){ if(!MX||!G) return; const a=arenaOf(MX.st); MX.arena=a; arenaTag(); if(arenaIntroOff()) return;
-  const me=T(G.team), op=T(MX.o), lab=(MX.st&&MX.st.label)||"", meIds=(G.roster||[]).slice(0,5).map(r=>r.id), opIds=(G.rosters&&G.rosters[MX.o]||[]).slice(0,5);
-  let el=$("#arIntro"); if(!el){ el=document.createElement("div"); el.id="arIntro"; document.body.appendChild(el); }
-  const g=arenaScene(a,me,op,meIds,opIds), lite=innerWidth<760;
-  el.innerHTML=`<div class="arV"><div class="o3s arS" id="arS">${g.html}</div></div>
-    ${a.fw?`<div class="arConf">${Array.from({length:a.fw*(lite?6:10)},(_,i)=>`<i style="--x:${(Math.random()*98).toFixed(1)}%;--d:${(Math.random()*2.6).toFixed(2)}s;--s:${(2.4+Math.random()*1.6).toFixed(2)}s;--c:${i%3?a.c:"#ffffff"}"></i>`).join("")}</div>`:""}
-    <div class="arInfo"><div class="arKick" style="color:${a.c}">${L("경기장 입장","ENTERING THE ARENA","アリーナ入場","进入竞技场")}</div><div class="arName">${esc(a.name)}</div>
-      <div class="arEv">${esc(lab)}</div><div class="arImp">${L("중요도","Stakes","重要度","重要度")} ${arenaStars(a.lv)} <b>${a.lv}/10</b></div>
-      <div class="arCap">${L("관중","Crowd","観客","观众")} <b id="arCnt">0</b>${L("명","","人","人")} / ${L("좌석","Seats","座席","座位")} ${a.seats.toLocaleString()}${L("석","","席","座")} <span class="arFill">${Math.round(a.fill*100)}%</span></div>
-      <div class="arTeams">${me&&me.logo?`<img src="${me.logo}">`:""}<b>${esc(me?me.name:"")}</b><span>VS</span><b>${esc(op?op.name:"")}</b>${op&&op.logo?`<img src="${op.logo}">`:""}</div></div>
-    <div class="arBtns"><label><input type="checkbox" onchange="try{localStorage.setItem('vctmgr_arena',this.checked?'0':'1')}catch(e){}"> ${L("다음부터 입장 연출 건너뛰기","Skip this next time","次回から入場演出をスキップ","下次跳过入场动画")}</label><button class="go" onclick="arenaClose()">${L("경기 시작","Start the match","試合開始","比赛开始")}</button></div>`;
-  el.style.setProperty("--c",a.c); el.className="on lv"+a.lv+(lite?" lite":"");
-  const s=$("#arS"), K=arenaKeys(g,lite), DUR=7600, t0=performance.now(), sc=lite?Math.max(0.42,innerWidth/900):Math.max(0.55,Math.min(1,innerWidth/1400));
-  const info=el.querySelector(".arInfo"); info.style.opacity=0;
-  const step=t=>{ const box=$("#arIntro"); if(!box||!box.classList.contains("on")) return; const k=Math.min(1,(t-t0)/DUR);
-    o3CamOn(s,arenaCamAt(K,k),sc,lite?-40:20); if(k>0.62) info.style.opacity=Math.min(1,(k-0.62)*4); if(k>0.7) box.classList.add("arCf");
-    const n=$("#arCnt"); if(n) n.textContent=Math.round(a.att*Math.min(1,Math.max(0,(k-0.2)/0.6))).toLocaleString(); if(k<1) requestAnimationFrame(step); };
-  requestAnimationFrame(step); clearTimeout(MX.arT); MX.arT=setTimeout(arenaClose,DUR+2600);
-  try{ arenaSfx(a.lv); }catch(e){} }
+function arenaIntro(){ if(!MX||!G) return; MX.arena=arenaOf(MX.st); arenaTag(); }
 function arenaClose(){ const el=$("#arIntro"); if(el){ el.className=""; el.innerHTML=""; } if(MX) clearTimeout(MX.arT); }
 function arenaSfx(lv){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; const c=new A(), t=c.currentTime, len=1.6+lv*0.15;
   const buf=c.createBuffer(1,c.sampleRate*len,c.sampleRate), d=buf.getChannelData(0); for(let i=0;i<d.length;i++){ const k=i/d.length; d[i]=(Math.random()*2-1)*Math.sin(Math.PI*k)*0.5; }
@@ -14150,7 +14070,7 @@ function mcHTML(m){ const ids=starters().map(r=>r.id), l=mcList(m); if(ids.lengt
 function mcApply(m,i){ const ids=starters().map(r=>r.id), c=mcList(m)[i]; if(!c||ids.length<5) return; G.comp=G.comp||{}; G.comp[m]=mcAssign(ids,c.a).o; save(); openSheet(curTab,true); toast(L(`${m}: ${c.n[0]} 조합을 적용했습니다.`,`${m}: ${c.n[1]} applied.`,`${m}: ${c.n[2]}を適用しました。`,`${m}: 已应用${c.n[3]}。`)); }
 /* ==== REAL BUILDING (three.js, photo-scanned CC0 materials from Poly Haven and ambientCG). The engine is in #r3js, its assets in #r3pk; both stay inert text until the building opens ==== */
 const O3R={st:"",hold:0}; /* st: "" | "load" | "on" | "fail" */
-function o3Real(){ if(O3R.st==="fail") return false; if(O3R.gl===undefined){ try{ const c=document.createElement("canvas"), g=c.getContext("webgl2"); O3R.gl=!!g&&!!(g.getExtension("EXT_color_buffer_float")||g.getExtension("EXT_color_buffer_half_float"))&&(document.readyState==="loading"||!!document.getElementById("r3pk")); const l=g&&g.getExtension("WEBGL_lose_context"); if(l) l.loseContext(); }catch(e){ O3R.gl=false; } } return O3R.gl; }
+function o3Real(){ if(O3R.st==="fail") return false; if(O3R.st==="on") return true; if(O3R.gl===undefined||(O3R.gl===false&&Date.now()-O3R.glT>15000)){ O3R.glT=Date.now(); try{ const c=document.createElement("canvas"), g=c.getContext("webgl2"); O3R.gl=!!g&&!!(g.getExtension("EXT_color_buffer_float")||g.getExtension("EXT_color_buffer_half_float"))&&(document.readyState==="loading"||!!document.getElementById("r3pk")); const l=g&&g.getExtension("WEBGL_lose_context"); if(l) l.loseContext(); }catch(e){ O3R.gl=false; } } return O3R.gl; }
 function o3State(){ const t=T(G.team)||{}, lv={}; FAC.forEach(f=>lv[f.k]=facLv(f.k)); const pmm=o3IsPm(), n=(G.pmOffers||[]).length, ro=G.roster||[], r=G.record||{w:0,l:0};
   const dd=G.dday>0?"D-"+G.dday:"D-DAY", ls=o3LastScrim(), fx=k=>(FAC_FX[k]&&FAC_FX[k].eff)?FAC_FX[k].eff(lv[k]):"";
   return {team:G.team,rep:t.rep||"",terr:typeof tzOf==="function"?tzOf(G.team):"",region:t.region||"",name:t.name||"",logo:t.logo||"",lv,total:FAC.reduce((s,f)=>s+facLv(f.k),0),pm:pmm,
@@ -14164,27 +14084,32 @@ function o3State(){ const t=T(G.team)||{}, lv={}; FAC.forEach(f=>lv[f.k]=facLv(f
 window.o3Free=o3Free; function o3Free(){ const el=$("#o3v"); if(!el) return; const W=el.clientWidth,H=el.clientHeight, bar=$("#o3 .o3bar"), dk=$("#o3 .o3dock"), p=$("#o3p"); if(!W||!H) return; if(dk) el.closest('#o3').style.setProperty('--dk',Math.round(H-dk.getBoundingClientRect().top)+'px'); let x=0,y=bar?bar.getBoundingClientRect().bottom:60,w=W,b=dk?dk.getBoundingClientRect().top:H-120;
   if(p&&p.classList.contains("on")&&!document.body.classList.contains("o3con")){ if(o3Port()||W<760){ b=Math.min(b,H-p.offsetHeight-(H-(p.offsetTop+p.offsetHeight))); b=Math.min(b,p.offsetTop); } else w=p.offsetLeft; }
   if(b-y<120) b=y+120; R3.setFree({x,y,w,h:b-y}); }
-function o3Load(){ if(O3R.p) return O3R.p; O3R.st="load"; return O3R.p=(async()=>{ const bar=v=>{ const i=$("#o3ld i"); if(i) i.style.width=Math.round(v*100)+"%"; }; bar(.05); await new Promise(r=>setTimeout(r,30)); if(document.readyState==="loading") await new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}));
+function o3Load(){ if(O3R.p) return O3R.p; O3R.st="load"; const tk=O3R.tk=(O3R.tk||0)+1; return O3R.p=(async()=>{ const bar=v=>{ const i=$("#o3ld i"); if(i) i.style.width=Math.round(v*100)+"%"; }; bar(.05); await new Promise(r=>setTimeout(r,30)); if(document.readyState==="loading") await new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}));
     if(!window.R3){ const j=document.getElementById("r3js"), s=document.createElement("script"); if(j.dataset.src) await new Promise((ok,no)=>{ s.src=j.dataset.src; s.onload=ok; s.onerror=()=>no(new Error("r3.js")); document.head.appendChild(s); }); else { s.textContent=j.textContent; document.head.appendChild(s); } } if(!window.R3) throw new Error("engine");
-    const pk=document.getElementById("r3pk"); let pd=pk.textContent.trim(); if(pk.dataset.src){ const q=await fetch(pk.dataset.src); if(!q.ok) throw new Error("pack "+q.status); pd=new Uint8Array(await q.arrayBuffer()); } await R3.init(pd,bar); pk.textContent=""; O3R.st="on"; })().catch(e=>{ console.error("building",e); O3R.st="fail"; O3R.p=null; if(location.protocol==="file:"&&document.getElementById("r3pk").dataset.src) toast(L("3D 파일은 웹 주소(GitHub Pages)에서만 불러올 수 있어 2D 화면으로 엽니다.","3D files load only from a web address (GitHub Pages), so the 2D view is shown.","3DファイルはWeb上でのみ読み込めるため、2D画面で開きます。","3D文件只能从网址加载，已改用2D画面。")); }); }
-async function o3Mount(){ const v=$("#o3v"); if(!v) return; if(O3R.st!=="on"){ const l=document.createElement("div"); l.id="o3ld"; l.innerHTML=`<span>${L("구단 건물을 불러오는 중","Loading the club building","球団ビルを読み込み中","正在加载俱乐部大楼")}</span><b><i></i></b>`; v.appendChild(l); }
+    const pk=document.getElementById("r3pk"); let pd=pk.textContent.trim(); if(pk.dataset.src){ const q=await fetch(pk.dataset.src); if(!q.ok) throw new Error("pack "+q.status); pd=new Uint8Array(await q.arrayBuffer()); } const eng=window.R3; await eng.init(pd,bar); if(tk!==O3R.tk) return; O3R.st="on"; })().catch(e=>{ if(tk!==O3R.tk) return; console.error("building",e); O3R.st="fail"; O3R.p=null; }); }
+async function o3Mount(){ const v=$("#o3v"); if(!v) return; { const q=$("#o3no"); if(q) q.remove(); } if($("#o3ld")) $("#o3ld").remove(); if(O3R.st!=="on"&&!o3Real()) return o3NoGl(); if(O3R.st!=="on"){ const l=document.createElement("div"); l.id="o3ld"; l.innerHTML=`<span>${L("구단 건물을 불러오는 중","Loading the club building","球団ビルを読み込み中","正在加载俱乐部大楼")}</span><b><i></i></b>`; v.appendChild(l); }
   await o3Load(); const w=$("#o3v"); if(!w||!$("#o3").classList.contains("on")) return;
-  if(O3R.st!=="on"){ const l=$("#o3ld"); if(l) l.remove(); $("#o3").classList.remove("real"); O3.sig=""; const s=$("#o3s"); if(s) s.style.display=""; o3Bind(); o3Build(); o3Home(); return; }
+  if(O3R.st!=="on"){ const l=$("#o3ld"); if(l) l.remove(); if(O3R.st==="fail") o3NoGl(); return; }
   if(!$("#o3lab")){ const d=document.createElement("div"); d.id="o3lab"; w.appendChild(d); } await R3.mount(w); const l=$("#o3ld"); if(l) l.remove(); O3R.lab=null; o3Free(); await R3.sync(); let fresh=false; try{ fresh=G.week<=1&&!(G.record&&(G.record.w||G.record.l))&&!localStorage.getItem("vctmgr_rise_"+G.sid)&&!O3.room&&!document.querySelector("#tut.on,.tutOv.on"); if(fresh){ Object.keys(localStorage).filter(k=>k.startsWith("vctmgr_rise_")).forEach(k=>localStorage.removeItem(k)); localStorage.setItem("vctmgr_rise_"+G.sid,"1"); } }catch(e){}
   if(fresh) R3.rise(()=>{ o3Free(); R3.focus(O3.room&&O3.room!=="me"?O3.room:null,500); }); else R3.focus(O3.room&&O3.room!=="me"?O3.room:null,O3R.seen?0:1800); O3R.seen=1; }
 function o3LabSet(l){ const d=$("#o3lab"); if(!d) return; const ps=R3.S.g.players||[]; const h=l.map(x=>{ if(x.b){ const q=R3.S.g[x.b]||{}; return `<div class="rl nb"><b>${x.b==="aca"?L("아카데미","Academy","アカデミー","青训"):L("국가대표","National team","代表","国家队")}</b>${x.b==="aca"?`<span>Lv.${q.lv}</span>`:""}</div>`; } if(x.k){ const r=O3_ROOMS.find(q=>q.k===x.k), v=r.fac?o3Lv(r):-1; return `<div class="rl${v===0?" un":""}"><b>${esc(r.n())}</b>${v<0?"":`<span>${v?"Lv."+v:L("공사 전","Not built","未着工","未施工")}</span>`}</div>`; }
     const p=ps[x.pl]; if(!p) return `<div class="pl em"><b>${o3IsPm()?L("빈 자리","Empty","空き枠","空位"):L("영입 필요","Sign","補強","签人")}</b></div>`; const c=p.fat>=70?"#d0564a":p.fat>=45?"#d09a3e":"#6fa67c"; return `<div class="pl${p.me?" me":""}"><b>${esc(p.name)}</b><span>${p.ovr}</span><i><s style="width:${Math.max(4,100-p.fat)}%;background:${c}"></s></i></div>`; }).join(""); if(O3R.lab!==h){ O3R.lab=h; d.innerHTML=h; } }
 function o3LabPos(l,room,v){ const d=$("#o3lab"); if(!d) return; const c=d.children, con=document.body.classList.contains("o3con"), front=Math.cos(v.yaw)>.25, W=d.clientWidth; const small=W<700; for(let i=0;i<l.length;i++){ const e=c[i], x=l[i]; if(!e) continue; const on=!con&&x.vis&&front&&(x.k||x.b?!room:room==="squad"); if(e._on!==on){ e._on=on; e.style.display=on?"":"none"; } if(on) e.style.transform=`translate(${Math.round(x.x)}px,${Math.round(x.y)}px)`+(x.k?"":" translate(-50%,-100%)"); } }
 function o3Pick(u){ if(u.pid){ try{ openPlayer(u.pid); }catch(e){ console.error(e); } } else if(u.act) o3Do(u.act); else if(u.room&&u.room!==O3.room) o3Focus(u.room); }
-function o3Lost(){ O3R.st="fail"; try{ if($("#o3")&&$("#o3").classList.contains("on")){ const c=$("#o3v .r3cv"); if(c) c.remove(); $("#o3").classList.remove("real"); const s=$("#o3s"); if(s) s.style.display=""; o3Bind(); o3Build(); o3Home(); } }catch(e){} }
+/* there is no second building any more. When the browser drops the 3D picture the engine is started again; when that does not work a short note with a retry button is shown */
+function o3Reset(){ const R=window.R3; try{ if(R){ if(R.arenaCur&&R.arenaCur()) arenaClose(); R.unmount(); const g=R.S&&R.S.ren; if(g) g.dispose(); } }catch(e){} window.R3=undefined; O3R.tk=(O3R.tk||0)+1; O3R.st=""; O3R.p=null; O3R.gl=undefined; O3R.lab=null; document.body.classList.remove("o3con"); const d=$("#o3conT"); if(d) d.remove(); const l=$("#o3lab"); if(l) l.remove(); }
+function o3Lost(){ try{ R3.S.on=0; cancelAnimationFrame(R3.S.raf); }catch(e){} const now=Date.now(); O3R.lost=(O3R.lost||[]).filter(t=>now-t<120000).concat([now]); setTimeout(()=>{ o3Reset(); const again=()=>{ const o=$("#o3"); if(!o||!o.classList.contains("on")||O3R.st) return; if(O3R.lost.length>3){ O3R.st="fail"; o3NoGl(); return; } o3Mount(); }; const go=()=>setTimeout(again,500); if(document.hidden) document.addEventListener("visibilitychange",go,{once:true}); else go(); },0); }
+function o3Retry(){ O3R.lost=[]; o3Reset(); o3Mount(); }
+function o3NoGl(){ const v=$("#o3v"); if(!v) return; let d=$("#o3no"); if(!d){ d=document.createElement("div"); d.id="o3no"; ["pointerdown","touchstart","touchmove"].forEach(n=>d.addEventListener(n,e=>e.stopPropagation())); v.appendChild(d); } const pk=document.getElementById("r3pk"), f=location.protocol==="file:"&&pk&&pk.dataset.src;
+  d.innerHTML=`<p>${f?L("3D 건물은 웹 주소(GitHub Pages)로 열어야 나옵니다.","The 3D building needs a web address (GitHub Pages).","3Dビルはウェブアドレス(GitHub Pages)で開くと表示されます。","3D大楼需要通过网址(GitHub Pages)打开。"):L("3D 건물을 불러오지 못했습니다.","The 3D building could not be loaded.","3Dビルを読み込めませんでした。","无法加载3D大楼。")}</p><div><button class="go" onclick="o3Retry()">${L("다시 불러오기","Try again","再読み込み","重新加载")}</button><button class="ghost" onclick="o3To2D()">${L("2D 화면으로","Use the 2D screen","2D画面へ","使用2D界面")}</button></div>`; }
 function o3Build3d(on,k,from,to){ document.body.classList.toggle("o3con",!!on); let d=$("#o3conT"); if(on){ if(!d){ d=document.createElement("div"); d.id="o3conT"; $("#o3").appendChild(d); } const r=O3_ROOMS.find(x=>x.k===k); d.innerHTML=k==='grow'?`<b>${esc((T(G.team)||{}).name||"")} ${L("사옥 증축 완료","headquarters expanded","本拠地ビル増築完了","总部大楼扩建完成")}</b><span>${L("화면을 누르면 건너뜁니다","Tap to skip","タップでスキップ","点击屏幕跳过")}</span>`:!r?`<b>${esc((T(G.team)||{}).name||"")} ${L("구단 사옥 착공","headquarters","本拠地ビル着工","总部大楼动工")}</b><span>${L("화면을 누르면 건너뜁니다","Tap to skip","タップでスキップ","点击屏幕跳过")}</span>`:`<b>${esc(r.n())} ${from<1?L("신축 공사","construction","新築工事","新建工程"):L("증축 공사","expansion","増築工事","扩建工程")}</b><span>${L("화면을 누르면 건너뜁니다","Tap to skip","タップでスキップ","点击屏幕跳过")}</span>`; } else { if(d) d.remove(); try{ if($("#tutO")) tutShow(); }catch(e){} } }
-(function(){ const w=(n,f)=>{ const o=eval(n); const g=function(){ return o3Real()?f.apply(this,arguments):o.apply(this,arguments); }; window[n]=g; return g; };
+(function(){ const w=(n,f)=>{ const g=function(){ return f.apply(this,arguments); }; window[n]=g; return g; };
   o3Build=w("o3Build",()=>{ if(O3R.st==="on"&&window.R3&&!O3R.hold) R3.sync(); });
   o3Bind=w("o3Bind",()=>{}); o3Cam=w("o3Cam",()=>{ if(O3R.st==="on"){ clearTimeout(O3R.rs); O3R.rs=setTimeout(()=>{ o3Free(); R3.relayout(); },120); } }); o3Occl=w("o3Occl",()=>{}); o3Fly=w("o3Fly",()=>{});
   o3Home=w("o3Home",()=>{ O3.room=null; o3PanelHide(); o3Chips(); if(O3R.st==="on"&&!R3.S.constructing){ o3Free(); R3.focus(null); } });
   o3Focus=w("o3Focus",k=>{ const r=O3_ROOMS.find(x=>x.k===k); if(!r) return; O3.room=k; o3PanelShow(r); o3Chips(); if(O3R.st==="on"&&!R3.S.constructing){ o3Free(); R3.focus(k); } });
-  o3BgSync=w("o3BgSync",()=>{ const v=$("#o3bg"); if(v) v.style.display="none"; });
-  const op=o3Open; o3Open=function(){ if(!G) return; const el=$("#o3"), was=el&&el.classList.contains("on"); const r=op.apply(this,arguments); if(!was&&o3Real()&&$("#o3")&&$("#o3").classList.contains("on")){ $("#o3").classList.add("real"); const s=$("#o3s"); if(s) s.style.display="none"; o3Mount(); } return r; }; window.o3Open=o3Open;
+  o3BgSync=w("o3BgSync",()=>{ const v=$("#o3bg"), b=$("#bg"); if(v) v.remove(); if(b) b.classList.remove("b3d"); });
+  const op=o3Open; o3Open=function(){ if(!G) return; const el=$("#o3"), was=el&&el.classList.contains("on"); const r=op.apply(this,arguments); if(!was&&$("#o3")&&$("#o3").classList.contains("on")){ $("#o3").classList.add("real"); const s=$("#o3s"); if(s) s.style.display="none"; o3Mount(); } return r; }; window.o3Open=o3Open;
   const cl=o3Close; o3Close=function(){ if(window.R3&&O3R.st==="on") R3.unmount(); document.body.classList.remove("o3con"); return cl.apply(this,arguments); }; window.o3Close=o3Close;
   const me=o3MeOpen; o3MeOpen=function(){ const r=me.apply(this,arguments); if(o3Real()&&O3R.st==="on"){ o3Free(); R3.focus("squad"); } return r; }; window.o3MeOpen=o3MeOpen;
   const sh=o3ShSync; o3ShSync=function(){ const a=document.body.classList.contains("o3sh"); const r=sh.apply(this,arguments), b=document.body.classList.contains("o3sh"); if(a!==b&&window.R3&&O3R.st==="on") R3.pause(b); return r; }; window.o3ShSync=o3ShSync;
@@ -14196,6 +14121,7 @@ function o3Receipt(k,from,to,cost){ const f=FAC.find(x=>x.k===k), fx=FAC_FX[k]; 
   el.className="on rc"; el.innerHTML=`<div class="rcb"><b>${esc(facNm(f))} Lv.${from} -&gt; Lv.${to}</b><div><span>${fx.eff(from)}</span><em>${fx.eff(to)}</em></div><div><span>${fx.eff2(from)}</span><em>${fx.eff2(to)}</em></div><small>${L("공사비","Cost","工事費","工程费")} ${short(cost)}${to<FAC_MAX?" | "+L("다음 단계","Next","次の段階","下一级")+" "+short(upCost(k)):""}</small></div>`; const c=()=>{ el.className=""; el.innerHTML=""; }; el.onclick=c; clearTimeout(el._h); el._h=setTimeout(c,4200); }
 (function(){ const st=document.createElement("style"); st.id="o3Real"; st.textContent=`
 #o3.real{background:#1a1c1e}#o3.real .o3v{perspective:none;cursor:grab}#o3 .r3cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#o3no{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 24px;text-align:center;color:#e9e7e2;font:500 16px/1.5 var(--body);word-break:keep-all}#o3no p{margin:0}#o3no div{display:flex;gap:8px}#o3no button{min-height:44px;padding:0 18px}
 #o3lab{position:absolute;inset:0;overflow:hidden;pointer-events:none}#o3lab>div{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;font-family:var(--body)}
 #o3lab .rl.nb{transform-origin:0 0}#o3lab.two .rl:not(.nb){display:none!important}#o3lab .rl.nb b{display:inline!important}@media (max-width:760px){#o3lab .rl{font-size:10px!important;padding:3px 4px!important}#o3lab .rl span{margin-left:3px!important}#o3lab .pl{min-width:0!important;padding:3px 4px!important;font-size:9.5px!important}#o3lab .pl span{font-size:12px!important}}#o3lab .rl{background:rgba(20,22,24,.78);color:#f2f1ed;font-size:12px;line-height:1;padding:5px 7px;border-radius:2px}#o3lab .rl b{font-weight:600}#o3lab .rl span{margin-left:6px;color:#c9c6bf;font-weight:500}#o3lab .rl.un{background:rgba(94,66,22,.85)}
 #o3lab .pl{background:rgba(20,22,24,.84);color:#f2f1ed;padding:5px 7px 6px;border-radius:2px;text-align:center;font-size:12px;line-height:1.15;min-width:54px}#o3lab .pl b{display:block;font-weight:600}#o3lab .pl span{font-size:15px;font-weight:700}#o3lab .pl i{display:block;height:3px;background:#4a4d50;margin-top:4px}#o3lab .pl s{display:block;height:100%}#o3lab .pl.me{background:#f2f1ed;color:#1a1c1e}#o3lab .pl.em{background:rgba(130,42,34,.9)}
@@ -14209,9 +14135,9 @@ body.o3con #o3 .o3bar,body.o3con #o3 .o3dock,body.o3con #o3 .o3p{opacity:0!impor
 const AR_REF=[null,["Riot Games Arena","Berlin","베를린","ベルリン","柏林",210],["LoL Park","Seoul","서울","ソウル","首尔",450],["Gwangju Esports Stadium","Gwangju","광주","光州","光州",1005],["Les Arenes de Grand Paris Sud","Evry-Courcouronnes","에브리쿠르쿠론","エヴリー","埃夫里",3000],["Esports Stadium Arlington","Arlington","알링턴","アーリントン","阿灵顿",2500],["Copper Box Arena","London","런던","ロンドン","伦敦",7500],["Jamsil Arena","Seoul","서울","ソウル","首尔",11069],["KSPO Dome","Seoul","서울","ソウル","首尔",15000],["Accor Arena","Paris","파리","パリ","巴黎",20000],["Tokyo Dome","Tokyo","도쿄","東京","东京",42000],["","","","","",330],["","","","","",429],["","","","","",450],["","","","","",3000],["","","","","",5300],["","","","","",8000],["","","","","",12000],["","","","","",16000],["","","","","",20000]];
 AR_REF.forEach((r,i)=>{ if(r&&ARENAS[i]) ARENAS[i].cap=r[5]; });
 (function(){ const ao=arenaOf; arenaOf=function(st){ const a=ao.apply(this,arguments); a.seats=a.cap; a.att=Math.min(a.seats,Math.round(a.seats*a.fill)); return a; }; window.arenaOf=arenaOf;
-  const old=arenaIntro, oc=arenaClose;
+  const oc=arenaClose;
   arenaClose=function(){ if(window.R3&&R3.arenaCur&&R3.arenaCur()){ R3.arenaStop(); const v=$("#o3v"); if(v&&$("#o3").classList.contains("on")&&!v.querySelector(".r3cv")&&O3R.st==="on") R3.mount(v).then(()=>R3.invalidate(2)); } O3R.ar=0; return oc.apply(this,arguments); }; window.arenaClose=arenaClose;
-  arenaIntro=function(){ if(!MX||!G) return; if(!o3Real()) return old.apply(this,arguments); const a=arenaOf(MX.st); MX.arena=a; arenaTag(); if(arenaIntroOff()) return; const mx=MX, tk=O3R.ar=(O3R.arN=(O3R.arN||0)+1);
+  arenaIntro=function(){ if(!MX||!G) return; const a=arenaOf(MX.st); MX.arena=a; arenaTag(); if(arenaIntroOff()||!o3Real()) return; const mx=MX, tk=O3R.ar=(O3R.arN=(O3R.arN||0)+1);
     const me=T(G.team)||{}, op=T(MX.o)||{}, lab=(MX.st&&MX.st.label)||"", ref=AR_REF[a.lv]; let el=$("#arIntro"); if(!el){ el=document.createElement("div"); el.id="arIntro"; document.body.appendChild(el); }
     el.innerHTML=`<div class="arLd"><b>${esc(a.name)}</b><span>${L("경기장에 들어가는 중","Entering the arena","会場に入っています","正在进入场馆")}</span></div>
       <div class="arInfo"><div class="arEv">${esc(lab)}${arCity(a)}</div><div class="arName">${esc(a.name)}</div><div class="arTeams">${me.logo?`<img src="${me.logo}">`:""}<b>${esc(me.name||"")}</b><span>vs</span><b>${esc(op.name||"")}</b>${op.logo?`<img src="${op.logo}">`:""}</div>
@@ -14219,10 +14145,10 @@ AR_REF.forEach((r,i)=>{ if(r&&ARENAS[i]) ARENAS[i].cap=r[5]; });
       ${typeof spStrip==="function"?spStrip([G.team,MX.o],16):""}</div>
       <div class="arBtns"><label><input type="checkbox" onchange="try{localStorage.setItem('vctmgr_arena',this.checked?'0':'1')}catch(e){}"> ${L("다음부터 입장 연출 건너뛰기","Skip this next time","次回から入場演出をスキップ","下次跳过入场动画")}</label><button class="go" onclick="arenaClose()">${L("경기 시작","Start the match","試合開始","比赛开始")}</button></div>`;
     el.className="on real"; const alive=()=>O3R.ar===tk&&MX===mx&&$("#arIntro")&&$("#arIntro").classList.contains("on"); clearTimeout(MX.arT);
-    (async()=>{ await o3Load(); if(!alive()) return; if(O3R.st!=="on"){ O3R.ar=0; return old(); } if(R3.S.on) R3.pause(true); const DUR=9500, cnt=$("#arCnt");
+    (async()=>{ await o3Load(); if(!alive()) return; if(O3R.st!=="on"){ O3R.ar=0; return arenaClose(); } if(R3.S.on) R3.pause(true); const DUR=9500, cnt=$("#arCnt");
       let tro=null; if(a.gf) try{ const k=troVar((curPhase()||{}).k,G.sea&&G.sea.yr); tro={parts:TRO3D.geo(k),MAT:TRO3D.MAT}; }catch(e){}
       await R3.arena(el,{lv:a.lv,col:a.col,dec:a.dec,att:a.att,gf:a.gf&&!!tro,tro,label:lab,me:{name:me.name||"",logo:me.logo},op:{name:op.name||"",logo:op.logo},dur:DUR,on:(k,t)=>{ if(cnt) cnt.textContent=Math.round(a.att*Math.min(1,Math.max(0,(k-.1)/.6))).toLocaleString(); el.classList.toggle("sh",k>.12); }});
-      if(!alive()) return; const l=el.querySelector(".arLd"); if(l){ l.classList.add("off"); setTimeout(()=>l.remove(),700); }; MX.arT=setTimeout(arenaClose,DUR+4500); })().catch(e=>{ console.error("arena",e); if(alive()){ R3.arenaStop(); O3R.ar=0; old(); } }); try{ arenaSfx(a.lv); }catch(e){} }; window.arenaIntro=arenaIntro; })();
+      if(!alive()) return; const l=el.querySelector(".arLd"); if(l){ l.classList.add("off"); setTimeout(()=>l.remove(),700); }; MX.arT=setTimeout(arenaClose,DUR+4500); })().catch(e=>{ console.error("arena",e); if(alive()){ R3.arenaStop(); O3R.ar=0; arenaClose(); } }); try{ arenaSfx(a.lv); }catch(e){} }; window.arenaIntro=arenaIntro; })();
 (function(){ const st=document.createElement("style"); st.textContent=`
 #arIntro.real{background:#08090b}#arIntro .r3cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .arLd{transition:opacity .6s}.arLd.off{opacity:0!important;pointer-events:none}#arIntro .arLd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#08090b;z-index:1}#arIntro .arLd b{font-size:20px}#arIntro .arLd span{color:#a9a69f;font-size:13px}
@@ -14957,7 +14883,7 @@ function bcShow(lite){ bcClear(); if(!MX||!MX.map) return; const lg=bcLeague(), 
   const ai=arenaIntro; arenaIntro=function(){ if(!MX||!G) return; if(!MX.introGo){ try{ MX.arena=arenaOf(MX.st); arenaTag(); }catch(e){} return; } return ai.apply(this,arguments); }; window.arenaIntro=arenaIntro;
   const ac=arenaClose; arenaClose=function(){ const on=MX&&MX.bcHold&&!MX.bcLite; const r=ac.apply(this,arguments); if(on||!MX) bcEnd(); return r; }; window.arenaClose=arenaClose;
   const sm=startMap; startMap=function(){ const r=sm.apply(this,arguments); if(!MX||MX.practice||MX.skip||typeof AUTO!=="undefined"&&AUTO||document.body.classList.contains("tut")) return r; const mx=MX;
-    try{ MX.bcHold=1; MX.paused=true; const tour=!arenaIntroOff()&&(MX.mi===0||o3Real()), quick=MX.mi>0; MX.bcLite=!tour; if(!tour){ bcShow(1); return r; }
+    try{ MX.bcHold=1; MX.paused=true; const tour=!arenaIntroOff()&&o3Real(), quick=MX.mi>0; MX.bcLite=!tour; if(!tour){ bcShow(1); return r; }
       MX.introGo=1; arenaIntro(); MX.introGo=0; const el=document.getElementById("arIntro"); if(quick&&el) el.classList.add("qk"); if(!el||!el.classList.contains("on")){ MX.bcLite=1; bcShow(1); return r; }
       let n=0; const wait=()=>{ if(MX!==mx||!MX.bcHold) return; const e=document.getElementById("arIntro"); if(!e||!e.classList.contains("on")) return bcEnd(); const ready=e.classList.contains("real")?(quick?!!(R3.arenaCur&&R3.arenaCur()&&R3.arenaCur().t0):e.classList.contains("sh")):n>3; if(!ready&&n++<240) return BC.t.push(setTimeout(wait,200)); BC.t.push(setTimeout(()=>{ if(MX!==mx||!MX.bcHold) return; bcShow(0); clearTimeout(MX.arT); MX.arT=setTimeout(arenaClose,13500); },quick?100:2400)); }; wait();
     }catch(e){ console.error("bcast",e); bcEnd(); } return r; }; window.startMap=startMap;
